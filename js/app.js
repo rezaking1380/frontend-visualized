@@ -99,7 +99,7 @@
     if (kind === 'algorithms' && ALGO_ALL.length) return Promise.resolve();
     if (!bankPromises[kind]) {
       bankPromises[kind] = BANK_FILES[kind].reduce(function (chain, name) {
-        return chain.then(function () { return loadScript('js/data/' + name + '.js?v=16'); });
+        return chain.then(function () { return loadScript('js/data/' + name + '.js?v=17'); });
       }, Promise.resolve()).then(function () {
         if (kind === 'interview') buildInterview(); else buildAlgos();
         indexBankInSearch(kind);
@@ -429,6 +429,11 @@
         '<div class="fe-body"><b>آزمایشگاه عمیق: ' + fa(EXPLORER_TITLES.length) + ' درس قدم‌به‌قدم تصویری</b><p>هر موضوع نقشه راه، یک صحنه تعاملی هم دارد: اجرا را قدم‌به‌قدم ببین، قبل از هر قدم حدس بزن، آزمون بده و با مرور فاصله‌دار مسلط شو. از داخل هر درس هم مستقیم به آزمایشگاه همان موضوع می‌رسی.' +
         (function () { var s = explorerSummary(); return s ? ' مسلط‌شده‌ی تو: ' + fa(s.mastered) + ' از ' + fa(s.total) + '.' : ''; })() + '</p></div>' +
         '<a class="btn primary" href="explorer.html">ورود به آزمایشگاه ←</a>' +
+      '</div>' +
+      '<div class="iv-banner rnzone-banner">' +
+        '<div class="fe-ico">📡</div>' +
+        '<div class="fe-body"><b>RNZONE</b><p>این پروژه بخشی از RNZONE است؛ جایی برای خبرهای مرتبط فرانت‌اند و هوش مصنوعی، لاگ ساخت و تست‌های واقعی. همه لینک‌ها یکجا در هاب RNZONE است.</p></div>' +
+        '<a class="btn primary" href="https://rnzone.loc.cc/" target="_blank" rel="noopener">رفتن به RNZONE ←</a>' +
       '</div>' +
       '<div class="final-exam">' +
         '<div class="fe-ico">🏆</div>' +
