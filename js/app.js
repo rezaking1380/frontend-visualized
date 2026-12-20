@@ -99,7 +99,7 @@
     if (kind === 'algorithms' && ALGO_ALL.length) return Promise.resolve();
     if (!bankPromises[kind]) {
       bankPromises[kind] = BANK_FILES[kind].reduce(function (chain, name) {
-        return chain.then(function () { return loadScript('js/data/' + name + '.js?v=15'); });
+        return chain.then(function () { return loadScript('js/data/' + name + '.js?v=16'); });
       }, Promise.resolve()).then(function () {
         if (kind === 'interview') buildInterview(); else buildAlgos();
         indexBankInSearch(kind);
@@ -325,6 +325,28 @@
     cleanupDemo = null;
   }
 
+  /* ---------- آزمایشگاه عمیق (Frontend Explorer) ---------- */
+  var EXPLORER_TITLES = window.EXPLORER_TITLES || [];
+  var EXPLORER_MAP = window.EXPLORER_MAP || {};
+  function explorerSummary() {
+    try {
+      var s = JSON.parse(localStorage.getItem('fx-explorer:v1:summary') || 'null');
+      if (s && typeof s.mastered === 'number' && typeof s.total === 'number') return s;
+    } catch (e) {}
+    return null;
+  }
+  function deepLabHTML(lessonId) {
+    var nums = EXPLORER_MAP[lessonId];
+    if (!nums || !nums.length) return '';
+    var chips = nums.map(function (n) {
+      return '<a class="deep-chip" href="explorer.html?lesson=' + n + '">' +
+        '<span class="dc-num">' + fa(n) + '</span><span class="dc-title">' + (EXPLORER_TITLES[n - 1] || '') + '</span><span class="dc-go">باز کن ←</span></a>';
+    }).join('');
+    return '<section class="deep-lab"><div class="deep-lab-head"><span class="dl-ico">🔬</span>' +
+      '<div><b>آزمایشگاه عمیق</b><p>همین موضوع را قدم‌به‌قدم و تصویری ببین؛ با حدس، آزمون و چک‌لیست تسلط.</p></div></div>' +
+      '<div class="deep-chips">' + chips + '</div></section>';
+  }
+
   /* ================= HOME ================= */
   function renderHome() {
     unmountDemo();
@@ -402,6 +424,12 @@
         '<div class="fe-body"><b>الگوریتم‌های احتمالی مصاحبه + شبه‌کد کامل</b><p>' + fa(algoTotal()) + ' الگوریتم پرتکرار در ' + fa(algoCatsTotal()) + ' دسته: از Two Sum و پنجره‌ی لغزان تا درخت، گراف، بازگشت به عقب و DP — با صورت مسئله، شهود، شبه‌کد کامل، پیاده‌سازی جاوااسکریپت، پیچیدگی و اشتباهات رایج. ' + (algoMasteredCount() ? 'مرورشده‌ی تو: ' + fa(algoMasteredCount()) + ' از ' + fa(algoTotal()) + '.' : 'هنوز شروع نکردی.') + '</p></div>' +
         '<a class="btn primary" href="#/algorithms">یادگیری الگوریتم‌ها ←</a>' +
       '</div>' +
+      '<div class="iv-banner deep-banner">' +
+        '<div class="fe-ico">🔬</div>' +
+        '<div class="fe-body"><b>آزمایشگاه عمیق: ' + fa(EXPLORER_TITLES.length) + ' درس قدم‌به‌قدم تصویری</b><p>هر موضوع نقشه راه، یک صحنه تعاملی هم دارد: اجرا را قدم‌به‌قدم ببین، قبل از هر قدم حدس بزن، آزمون بده و با مرور فاصله‌دار مسلط شو. از داخل هر درس هم مستقیم به آزمایشگاه همان موضوع می‌رسی.' +
+        (function () { var s = explorerSummary(); return s ? ' مسلط‌شده‌ی تو: ' + fa(s.mastered) + ' از ' + fa(s.total) + '.' : ''; })() + '</p></div>' +
+        '<a class="btn primary" href="explorer.html">ورود به آزمایشگاه ←</a>' +
+      '</div>' +
       '<div class="final-exam">' +
         '<div class="fe-ico">🏆</div>' +
         '<div class="fe-body"><b>آزمون جامع پایان دوره</b><p>' + fa(20) + ' سؤال تصادفی از همه‌ی ' + fa(MODULES.length) + ' فصل؛ بسنج ببین کل مسیر را گرفته‌ای یا نه. ' + finalBest + '.</p></div>' +
@@ -448,6 +476,7 @@
           '<h1>' + lesson.title + '</h1>' +
           '<p class="lead">' + lesson.summary + '</p>' +
         '</header>' +
+        deepLabHTML(lesson.id) +
         '<div class="step-wrap">' +
           '<div class="step-bar">' +
             '<div class="step-dots" id="stepDots"></div>' +
@@ -1451,6 +1480,9 @@
     var extra = (l.tags || []).join(' ') + ' ' + (l.sections || []).map(function (s) { return s.t; }).join(' ');
     return { kind: 'lesson', lesson: l, title: l.title, text: (l.title + ' ' + (l.summary || '') + ' ' + l.module.title + ' ' + extra).toLowerCase() };
   });
+  EXPLORER_TITLES.forEach(function (t, i) {
+    searchIndex.push({ kind: 'explorer', n: i + 1, title: t, text: (t + ' آزمایشگاه عمیق').toLowerCase() });
+  });
   searchIndex.forEach(function (x) { x.norm = x.text.replace(/\u200c/g, ''); });
   var indexedBanks = {};
   function indexBankInSearch(kind) {
@@ -1491,12 +1523,12 @@
       res = searchIndex.filter(function (it) {
         return words.every(function (w) { return it.norm.indexOf(w) !== -1; });
       }).sort(function (a, b) {
-        var aTitle = (a.kind === 'iv' ? a.iv.q : a.kind === 'algo' ? a.algo.title : a.lesson.title).toLowerCase().replace(/\u200c/g, '');
-        var bTitle = (b.kind === 'iv' ? b.iv.q : b.kind === 'algo' ? b.algo.title : b.lesson.title).toLowerCase().replace(/\u200c/g, '');
+        var aTitle = (a.kind === 'iv' ? a.iv.q : a.kind === 'algo' ? a.algo.title : a.kind === 'explorer' ? a.title : a.lesson.title).toLowerCase().replace(/\u200c/g, '');
+        var bTitle = (b.kind === 'iv' ? b.iv.q : b.kind === 'algo' ? b.algo.title : b.kind === 'explorer' ? b.title : b.lesson.title).toLowerCase().replace(/\u200c/g, '');
         var at = aTitle.indexOf(query) !== -1 ? 0 : 1;
         var bt = bTitle.indexOf(query) !== -1 ? 0 : 1;
-        var ao = a.kind === 'iv' ? 1000 + a.iv.order : a.kind === 'algo' ? 2000 + a.algo.order : a.lesson.order;
-        var bo = b.kind === 'iv' ? 1000 + b.iv.order : b.kind === 'algo' ? 2000 + b.algo.order : b.lesson.order;
+        var ao = a.kind === 'iv' ? 1000 + a.iv.order : a.kind === 'algo' ? 2000 + a.algo.order : a.kind === 'explorer' ? 3000 + a.n : a.lesson.order;
+        var bo = b.kind === 'iv' ? 1000 + b.iv.order : b.kind === 'algo' ? 2000 + b.algo.order : b.kind === 'explorer' ? 3000 + b.n : b.lesson.order;
         return at - bt || ao - bo;
       });
     }
@@ -1520,6 +1552,12 @@
           '<span class="r-body"><b>' + it.algo.title + '</b><small>' + it.algo.cat.title + ' · زمان ' + it.algo.time + '</small></span>' +
           '<span class="r-mod">الگوریتم</span></button></li>';
       }
+      if (it.kind === 'explorer') {
+        return '<li><button data-kind="explorer" data-id="' + it.n + '" class="' + (idx === 0 ? 'sel' : '') + '">' +
+          '<span class="r-ico">🔬</span>' +
+          '<span class="r-body"><b>' + it.title + '</b><small>درس ' + fa(it.n) + ' آزمایشگاه عمیق</small></span>' +
+          '<span class="r-mod">آزمایشگاه عمیق</span></button></li>';
+      }
       var l = it.lesson;
       return '<li><button data-kind="lesson" data-id="' + l.id + '" class="' + (idx === 0 ? 'sel' : '') + '">' +
         '<span class="r-ico">' + (done.has(l.id) ? '✓' : '📘') + '</span>' +
@@ -1537,6 +1575,7 @@
   }
   function gotoFromSearch(kind, id) {
     closeSearch();
+    if (kind === 'explorer') { location.href = 'explorer.html?lesson=' + id; return; }
     if (kind === 'iv') {
       pendingIvOpen = id;
       if (state.view === 'interview') renderInterview('all');
@@ -1564,7 +1603,7 @@
   searchInput.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown') { e.preventDefault(); selectSearch(selIdx + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); selectSearch(selIdx - 1); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (currentResults[selIdx]) { var it = currentResults[selIdx]; gotoFromSearch(it.kind, it.kind === 'iv' ? it.iv.id : it.kind === 'algo' ? it.algo.slug : it.lesson.id); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (currentResults[selIdx]) { var it = currentResults[selIdx]; gotoFromSearch(it.kind, it.kind === 'iv' ? it.iv.id : it.kind === 'algo' ? it.algo.slug : it.kind === 'explorer' ? it.n : it.lesson.id); } }
   });
 
   /* ================= KEYS ================= */
