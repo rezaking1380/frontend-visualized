@@ -111,7 +111,7 @@ maxProfit([7, 6, 4, 3, 1]);     // 0`,
       complexity: '<p>یک عبور روی آرایه با کار ثابت در هر گام: زمان <code>O(n)</code> و حافظه‌ی کمکی <code>O(1)</code>. راه‌حل خام دو حلقه‌ای <code>O(n²)</code> است؛ اگر مصاحبه‌گر راه‌حل بهینه خواست، همین یک عبور کافی است.</p>',
       trace: '<p><code>prices = [7, 1, 5, 3, 6, 4]</code>:</p><ul><li>شروع: <code>minPrice = 7, best = 0</code>.</li><li>قیمت <code>1 &lt; 7</code> ← <code>minPrice = 1</code>.</li><li>5: سود 4 ← <code>best = 4</code>. قیمت 3: سود 2 (بهتر نشد).</li><li>6: سود 5 ← <code>best = 5</code>. قیمت 4: سود 3.</li><li>خروجی 5.</li></ul>',
       pitfalls: [
-        'فروش قبل از خرید: اگر اول <code>best</code> را حساب کنی و بعد <code>minPrice</code> را به‌روز کنی، ممکن است سود منفی یا خرید و فروش هم‌روز بسازی.',
+        'ترتیب به‌روزرسانی: فرم استاندارد این است که اول سود را با <code>minPrice</code> قبلی حساب کنی و بعد <code>minPrice</code> را به‌روز کنی؛ این سود هم‌روز یا منفی نمی‌سازد، چون سود امروز با کمینه‌ی روزهای قبل سنجیده می‌شود و <code>best</code> از صفر شروع می‌شود. خطر واقعی برعکس است: اگر اول <code>minPrice</code> را با قیمت امروز به‌روز کنی و بعد سود بگیری، خرید و فروش هم‌روز (سود صفر) وارد حساب می‌شود.',
         'مقدار اولیه‌ی <code>best</code> را صفر نگذاری و به جای آن منفی بی‌نهایت بگذاری؛ در این مسئله چون «نمی‌توانی سود کنی» صفر است، صفر درست است، ولی دلیلش را بگو.',
         'آرایه‌ی خالی یا یک‌عضوی؛ دسترسی به <code>prices[0]</code> بدون بررسی.',
         'قیمت‌های منفی یا اعشاری؛ در جاوااسکریپت محاسبه‌ی پول با اعشار خطای دقت دارد (اگر مسئله واقعی بود، از سنت صحیح استفاده کن).'
@@ -151,7 +151,10 @@ maxProfit([7, 6, 4, 3, 1]);     // 0`,
         counts[ch] = counts[ch] - 1
     return true`,
       js: `function isAnagram(s, t) {
-  if (s.length !== t.length) return false;
+  // نرمال‌سازی یونیکد اول از همه: «آ» و «آ» (الف + مد) باید یکی حساب شوند
+  s = s.normalize('NFC');
+  t = t.normalize('NFC');
+  if ([...s].length !== [...t].length) return false;
   const counts = new Map();
   for (const ch of s) counts.set(ch, (counts.get(ch) || 0) + 1);
   for (const ch of t) {
@@ -166,12 +169,16 @@ isAnagram('anagram', 'nagaram');  // true
 isAnagram('rat', 'car');          // false
 
 // نسخه‌ی مرتب‌سازی (کوتاه‌تر ولی کندتر)
-const isAnagramSort = (s, t) =>
-  s.length === t.length && [...s].sort().join('') === [...t].sort().join('');`,
+const isAnagramSort = (s, t) => {
+  s = s.normalize('NFC');
+  t = t.normalize('NFC');
+  return [...s].length === [...t].length &&
+    [...s].sort().join('') === [...t].sort().join('');
+};`,
       complexity: '<p>زمان <code>O(n)</code> چون هر رشته یک بار طی می‌شود و عملیات <code>Map</code> میانگین <code>O(1)</code> است (برای الفبای ثابت انگلیسی، حافظه عملاً <code>O(1)</code>؛ برای یونیکد <code>O(k)</code> که k تعداد حروف متمایز است). نسخه‌ی مرتب‌سازی <code>O(n log n)</code> زمان دارد و کوتاه‌تر است، ولی اگر مصاحبه‌گر دنبال بهینه‌بودن باشد، شمارش را توضیح بده.</p>',
       trace: '<p><code>s = "anagram"</code>، <code>t = "nagaram"</code>: شمارش <code>s</code> ← <code>{a:3, n:1, g:1, r:1, m:1}</code>. عبور روی <code>t</code>: n و a و g و a و r و a و m همه شمارنده‌ی مثبت دارند و در پایان به صفر می‌رسند ← <code>true</code>.</p>',
       pitfalls: [
-        'چک نکردن برابری طول؛ بدون آن هم باید تا آخر شمارش بروی، ولی زودتر رد کردن بهتر است.',
+        'چک طول قبل از نرمال‌سازی یونیکد: «آ» یک code point است ولی «آ» (الف + مد) دو تا؛ اگر اول طول خام را مقایسه کنی، آناگرام درست را رد می‌کنی. اول هر دو رشته را با <code>normalize(\'NFC\')</code> یکدست کن، بعد طول و شمارش را چک کن — این برای هر دو نسخه‌ی شمارشی و مرتب‌سازی لازم است.',
         'استفاده از <code>counts[ch]--</code> وقتی مقدار <code>undefined</code> است (در جاوااسکریپت <code>NaN</code> می‌شود)؛ همیشه مقدار پیش‌فرض صفر بگذار.',
         'مقایسه‌ی <code>s.split("").sort()</code> با <code>t.split("").sort()</code> درست است ولی <code>sort()</code> روی آرایه‌ی رشته‌ای بر اساس کد UTF-16 مرتب می‌کند؛ برای حروف فارسی یا ایموجی هم درست کار می‌کند ولی کاراکترهای ترکیبی (مثل آ با الف + مد) باید نرمال‌سازی شوند.',
         'اگر مسئله گفت «فقط حروف کوچک انگلیسی»، آرایه‌ی ۲۶تایی با <code>charCodeAt(i) - 97</code> سریع‌تر و ساده‌تر است؛ اگر یونیکد بود، از <code>Map</code> استفاده کن.',
@@ -226,7 +233,11 @@ groupAnagrams(['eat', 'tea', 'tan', 'ate', 'nat', 'bat']);
 // کلید O(k) با شمارش حروف (برای حروف کوچک انگلیسی)
 function countKey(word) {
   const counts = new Array(26).fill(0);
-  for (const ch of word) counts[ch.charCodeAt(0) - 97]++;
+  for (const ch of word) {
+    const i = ch.charCodeAt(0) - 97;
+    if (i < 0 || i > 25) throw new Error('countKey فقط برای حروف کوچک a تا z است: ' + word);
+    counts[i]++;
+  }
   return counts.join('#');           // جداکننده مهم است
 }`,
       complexity: '<p>اگر <code>n</code> تعداد کلمه‌ها و <code>k</code> طول هر کلمه باشد: زمان <code>O(n · k log k)</code> با کلید مرتب‌شده و <code>O(n · k)</code> با کلید شمارشی. حافظه <code>O(n · k)</code> برای نگه‌داشتن کلمه‌ها در خروجی و کلیدها. در مصاحبه بگو شمارش کلید را در <code>O(k)</code> می‌سازد و اگر الفبا بزرگ یا یونیکد بود، همچنان از <code>Map</code> استفاده می‌کنی.</p>',
@@ -234,7 +245,7 @@ function countKey(word) {
       pitfalls: [
         'مقایسه‌ی دو کلمه با هم به جای ساختن کلید؛ راه درست نرمال‌سازی هر کلمه و استفاده از هش‌مپ است.',
         'در کلید شمارشی بدون جداکننده: <code>[1, 11]</code> و <code>[11, 1]</code> به <code>"111"</code> تبدیل می‌شوند؛ از <code>#</code> یا آرایه‌ی ثابت استفاده کن.',
-        'در صورت مسئله ممکن است رشته‌ی خالی هم باشد؛ کلیدش <code>""</code> است و مشکلی ندارد.',
+        'کلید شمارشی <code>countKey</code> فقط برای حروف کوچک <code>a</code> تا <code>z</code> معتبر است؛ بیرون از این پیش‌شرط بی‌صدا جواب غلط می‌دهد (مثلاً <code>countKey(\'Eat\')</code> با <code>countKey(\'at\')</code> یکی می‌شود، چون <code>\'E\'</code> اندیس منفی می‌سازد و نادیده گرفته می‌شود). یا مثل کد بالا guard و خطا بگذار، یا برای ورودی عمومی از کلید مرتب‌شده با <code>Map</code> استفاده کن. رشته‌ی خالی هم ممکن است بیاید؛ کلیدش <code>""</code> است و مشکلی ندارد.',
         'کلید مرتب‌شده را برای همه‌ی رشته‌ها با هم نمی‌سازیم؛ هر کلمه کلید جدا دارد.',
         'در صورت نیاز به ترتیب خروجی مشخص، ترتیب درج در <code>Map</code> را حفظ کن یا در پایان مرتب کن.'
       ],
@@ -306,7 +317,7 @@ productExceptSelf([-1, 1, 0, -3, 3]); // [0, 0, 9, 0, 0]`,
       variants: [
         '<strong>با تقسیم و شمارش صفرها:</strong> تعداد صفرها را بشمار؛ اگر صفر نداشت تقسیم کن، اگر یک صفر داشت جوابش ضرب بقیه است، اگر بیش از یک صفر بود همه‌ی جواب‌ها صفرند.',
         '<strong>Maximum Product of Three Numbers:</strong> بعد از مرتب‌سازی، یا سه بزرگ‌ترین را ضرب کن یا بزرگ‌ترین و دو کوچک‌ترین (منفی‌ها).',
-        '<strong>Product of Last K Numbers:</strong> با جمع لگاریتم یا آرایه‌ی پیش‌محاسبه‌ی حاصل‌ضرب‌ها و معکوس‌هایشان.',
+        '<strong>Product of Last K Numbers:</strong> آرایه‌ی پیشوند حاصل‌ضرب نگه دار و هر بار که صفر آمد آن را reset کن (فهرست را از بعد از صفر از نو شروع کن)؛ حاصل‌ضرب k تای آخر نسبت دو پیشوند است، مگر اینکه در k تای آخر صفر بوده باشد که جواب صفر است. راه لگاریتم یا معکوس‌ها با صفر و عدد منفی و دقت عدد صحیح گمراه‌کننده و شکننده است.',
         '<strong>سؤال بعدی:</strong> «اگر عمل تقسیم مجاز بود، کدام حالت‌ها دردسر داشت؟» ← صفرها و دقت اعشار.'
       ]
     },
@@ -424,7 +435,7 @@ mergeIntervals([[1, 4], [4, 5]]);  // [[1, 5]]  (touching counts as overlap)`,
         '<strong>Insert Interval:</strong> بازه‌های غیرهم‌پوشان مرتب داده شده‌اند و یک بازه‌ی جدید باید درج و ادغام شود؛ <code>O(n)</code> بدون مرتب‌سازی مجدد.',
         '<strong>Meeting Rooms II:</strong> حداقل تعداد اتاق لازم = بیشترین هم‌پوشانی هم‌زمان؛ با جدا کردن شروع‌ها و پایان‌ها و دو اشاره‌گر، یا با هیپ کمینه، یا با sweep line.',
         '<strong>Non-overlapping Intervals:</strong> حریصانه بر اساس پایان مرتب کن و بیشترین بازه‌های سازگار را انتخاب کن (ببین الگوریتم Activity Selection).',
-        '<strong>Interval List Intersections:</strong> دو فهرست مرتب را با دو اشاره‌گر طی کن و اجتماع هر جفت را بردار.'
+        '<strong>Interval List Intersections:</strong> دو فهرست مرتب را با دو اشاره‌گر طی کن و <strong>اشتراک</strong> هر جفت هم‌پوشان را بردار: شروع اشتراک بیشینه‌ی دو شروع و پایانش کمینه‌ی دو پایان است؛ بعد بازه‌ای را جلو ببر که زودتر تمام می‌شود.'
       ]
     },
     {
@@ -461,7 +472,7 @@ function reverse(arr, left, right):
       js: `function rotate(nums, k) {
   const n = nums.length;
   if (n === 0) return;
-  k %= n;
+  k = ((k % n) + n) % n;   // k منفی هم درست کار کند (چرخش به چپ)
   if (k === 0) return;
 
   const reverse = (arr, l, r) => {
@@ -479,11 +490,13 @@ function reverse(arr, left, right):
 
 const arr = [1, 2, 3, 4, 5, 6, 7];
 rotate(arr, 3);            // arr = [5, 6, 7, 1, 2, 3, 4]
-rotate([1, 2], 5);         // [2, 1]  (k % 2 = 1)`,
+rotate([1, 2], 5);         // [2, 1]  (k % 2 = 1)
+const arr2 = [1, 2, 3];
+rotate(arr2, -1);          // arr2 = [2, 3, 1]  (چرخش به چپ)`,
       complexity: '<p>هر عضو حداکثر دو بار جابه‌جا می‌شود (در معکوس‌ها): زمان <code>O(n)</code> و حافظه‌ی کمکی <code>O(1)</code>. راه‌حل ساده‌ی <code>nums.unshift(nums.pop())</code> در هر گام <code>O(n)</code> است و <code>O(n·k)</code> می‌شود؛ از آن استفاده نکن.</p>',
       trace: '<p><code>[1,2,3,4,5,6,7]</code>، <code>k = 3</code>:</p><ul><li>معکوس کل ← <code>[7,6,5,4,3,2,1]</code>.</li><li>معکوس ۳ عضو اول ← <code>[5,6,7,4,3,2,1]</code>.</li><li>معکوس بقیه (از اندیس 3) ← <code>[5,6,7,1,2,3,4]</code>.</li></ul>',
       pitfalls: [
-        'mod نگرفتن <code>k</code> وقتی <code>k</code> از طول آرایه بزرگ‌تر است (مثلاً <code>k = 10</code> روی آرایه‌ی ۷تایی).',
+        'mod نگرفتن <code>k</code> وقتی <code>k</code> از طول آرایه بزرگ‌تر است (مثلاً <code>k = 10</code> روی آرایه‌ی ۷تایی) و فراموش کردن <code>k</code> منفی: <code>k % n</code> در جاوااسکریپت برای k منفی، منفی برمی‌گرداند و آرایه خراب می‌شود (<code>rotate([1,2,3], -1)</code> عضو <code>undefined</code> می‌سازد)؛ از <code>k = ((k % n) + n) % n</code> استفاده کن تا چرخش به چپ هم درست شود.',
         'آرایه‌ی خالی (<code>n = 0</code>) که در <code>k % n</code> خروجی <code>NaN</code> می‌دهد؛ اول بررسی کن.',
         'اشتباه در مرز معکوس‌ها: بخش اول <code>0..k-1</code> و بخش دوم <code>k..n-1</code>.',
         'فراموش کردن اینکه این مسئله آرایه را «در جا» تغییر می‌دهد و مقداری برنمی‌گرداند؛ قرارداد خروجی را با مصاحبه‌گر چک کن.',
@@ -646,7 +659,7 @@ twoSumSorted([-1, 0], -1);         // [1, 2]`,
       lvl: 'mid',
       tags: ['two pointers', 'sorting', 'array'],
       time: 'O(n²)',
-      space: 'O(1) extra',
+      space: 'O(n) (copy)',
       short: 'همه‌ی سه‌تایی‌های یکتا در آرایه پیدا کن که مجموعشان صفر است؛ جواب نباید سه‌تایی تکراری داشته باشد.',
       problem: '<p>آرایه‌ی <code>nums</code> از اعداد صحیح داری. همه‌ی سه‌تایی‌های <code>[nums[i], nums[j], nums[k]]</code> با <code>i &lt; j &lt; k</code> را پیدا کن که <code>nums[i] + nums[j] + nums[k] == 0</code>. مجموعه‌ی جواب‌ها نباید سه‌تایی تکراری داشته باشد.</p><p>مثال: <code>[-1, 0, 1, 2, -1, -4]</code> ← <code>[[-1, -1, 2], [-1, 0, 1]]</code>.</p>',
       idea: '<p>سه حلقه‌ی تودرتو <code>O(n³)</code> است. آرایه را مرتب می‌کنیم؛ بعد هر عضو <code>i</code> را «عدد اول» می‌گیریم و برای بقیه‌ی آرایه (که مرتب است) مسئله‌ی Two Sum را با دو اشاره‌گر حل می‌کنیم. پس <code>O(n²)</code> می‌شود. دو نکته‌ی حیاتی: (۱) بعد از پیدا کردن جواب، اشاره‌گرها را جابه‌جا کن تا حلقه بی‌پایان نشود؛ (۲) عددهای تکراری را رد کن تا جواب تکراری تولید نشود. مرتب‌سازی هم به دو اشاره‌گر کمک می‌کند و هم حذف تکراری‌ها را راحت می‌کند.</p>',
@@ -712,7 +725,7 @@ twoSumSorted([-1, 0], -1);         // [1, 2]`,
 
 threeSum([-1, 0, 1, 2, -1, -4]);  // [[-1, -1, 2], [-1, 0, 1]]
 threeSum([0, 0, 0, 0]);            // [[0, 0, 0]]`,
-      complexity: '<p>مرتب‌سازی <code>O(n log n)</code> و حلقه‌ی بیرونی با دو اشاره‌گر <code>O(n²)</code>؛ پس زمان <code>O(n²)</code>. حافظه‌ی کمکی <code>O(1)</code> به‌جز آرایه‌ی کپی/مرتب‌سازی و خروجی (اگر روی آرایه‌ی ورودی مرتب کنی و مرتب‌سازی درجا باشد، حافظه‌ی اضافه‌ی الگوریتم <code>O(1)</code> است).</p>',
+      complexity: '<p>مرتب‌سازی <code>O(n log n)</code> و حلقه‌ی بیرونی با دو اشاره‌گر <code>O(n²)</code>؛ پس زمان <code>O(n²)</code>. حافظه‌ی این پیاده‌سازی <code>O(n)</code> است، چون اول از ورودی کپی می‌گیرد (<code>[...nums]</code>) تا آن را تغییر ندهد و خود مرتب‌سازی هم در V8 (TimSort) تا <code>O(n)</code> حافظه‌ی موقت می‌خواهد؛ خروجی هم جدا حساب می‌شود. فقط اگر روی خود ورودی مرتب کنی و مرتب‌سازی را درجا فرض کنی، حافظه‌ی اضافه‌ی خود الگوریتم دو اشاره‌گر <code>O(1)</code> است — در مصاحبه همین تفکیک را بگو، نه «O(1)» مطلق.</p>',
       trace: '<p>آرایه‌ی مرتب: <code>[-4, -1, -1, 0, 1, 2]</code>.</p><ul><li><code>i = 0</code> (عدد -4): <code>left=1, right=5</code> ← <code>-4 + (-1) + 2 = -3 &lt; 0</code> ← <code>left++</code> ... تا آخر جوابی نمی‌دهد.</li><li><code>i = 1</code> (عدد -1): <code>left=2, right=5</code> ← <code>-1 + -1 + 2 = 0</code> ← <code>[-1,-1,2]</code>؛ <code>left++</code> و <code>right--</code>. حالا <code>left=3, right=4</code> ← <code>-1 + 0 + 1 = 0</code> ← <code>[-1,0,1]</code>.</li><li><code>i = 2</code> (عدد -1): تکراری، رد می‌شود. بقیه هم <code>i = 3</code> (0) که <code>left/right</code> جمع مثبت می‌دهند و ...</li></ul><p>خروجی دو سه‌تایی یکتاست.</p>',
       pitfalls: [
         'فراموش کردن <code>left++</code> و <code>right--</code> بعد از پیدا کردن جواب ← حلقه‌ی بی‌پایان.',
@@ -739,7 +752,7 @@ threeSum([0, 0, 0, 0]);            // [[0, 0, 0]]`,
       space: 'O(1)',
       short: 'بین دیوارهای آرایه‌ی ارتفاع، دو دیوار انتخاب کن که با فاصله‌شان بیشترین ظرف آب را بسازند.',
       problem: '<p>آرایه‌ی <code>height</code> از ارتفاع دیوارها داری. دو دیوار <code>i</code> و <code>j</code> را انتخاب کن؛ ظرفی که می‌سازند حجم آب <code>min(height[i], height[j]) × (j - i)</code> دارد. بیشترین حجم ممکن را برگردان.</p><p>مثال: <code>[1,8,6,2,5,4,8,3,7]</code> ← دیوارهای اندیس 1 (ارتفاع 8) و 8 (ارتفاع 7) ← <code>7 × 7 = 49</code>.</p>',
-      idea: '<p>عرض در ابتدا بزرگ‌ترین حالت است (دو سر آرایه). با کاهش عرض، برای بهتر شدن مساحت باید ارتفاع کمینه بزرگ‌تر شود. دیوار کوتاه‌تر را حرکت بده: اگر دیوار سمت چپ کوتاه‌تر است، با نگه داشتن آن و حرکت دادن سمت راست، ارتفاع کمینه هرگز از همین دیوار کوتاه‌تر بیشتر نمی‌شود و عرض هم کم می‌شود؛ پس هیچ جفت بهتری با آن دیوار وجود ندارد. حرکت دادن دیوار بلندتر به این امید است که دیوار کوتاه‌تر جایگزین بلندتری پیدا کند. این «حذف قطعی حالت‌های بدتر» پایه‌ی الگوریتم حریصانه است.</p>',
+      idea: '<p>عرض در ابتدا بزرگ‌ترین حالت است (دو سر آرایه). با کاهش عرض، برای بهتر شدن مساحت باید ارتفاع کمینه بزرگ‌تر شود. دیوار کوتاه‌تر را حرکت بده: اگر دیوار سمت چپ کوتاه‌تر است، با نگه داشتن آن و حرکت دادن سمت راست، ارتفاع کمینه هرگز از همین دیوار کوتاه‌تر بیشتر نمی‌شود و عرض هم کم می‌شود؛ پس هیچ جفت بهتری با آن دیوار وجود ندارد. پس دیوار کوتاه‌تر را حرکت می‌دهیم، به این امید که جایگزین بلندتری پیدا کند و ارتفاع کمینه بالا برود. این «حذف قطعی حالت‌های بدتر» پایه‌ی الگوریتم حریصانه است.</p>',
       steps: [
         '<code>left = 0</code>، <code>right = n - 1</code> و <code>best = 0</code> بگذار.',
         'تا وقتی <code>left &lt; right</code>: ارتفاع کمینه را حساب کن، مساحت را با عرض فعلی به دست آور و <code>best</code> را به‌روز کن.',
@@ -801,7 +814,7 @@ maxArea([1, 1]);                        // 1`,
       space: 'O(1)',
       short: 'بین ستون‌های آرایه‌ی ارتفاع، بعد از باران چقدر آب جمع می‌شود؟',
       problem: '<p>آرایه‌ی <code>height</code> ارتفاع ستون‌ها را نشان می‌دهد؛ عرض هر ستون 1 است. بعد از باران، آب در گودی‌ها جمع می‌شود. کل واحدهای آب جمع‌شده را برگردان.</p><p>مثال: <code>[0,1,0,2,1,0,1,3,2,1,2,1]</code> ← خروجی <code>6</code>.</p>',
-      idea: '<p>آبی که بالای ستون <code>i</code> می‌ایستد برابر است با <code>min(maxLeft, maxRight) - height[i]</code> که <code>maxLeft</code> بلندترین ستون سمت چپ و <code>maxRight</code> بلندترین ستون سمت راست است (اگر منفی شد، صفر). راه ساده: دو آرایه‌ی پیشوندی و پسوندی از بیشینه‌ها بساز، <code>O(n)</code> زمان و <code>O(n)</code> حافظه. راه بهینه با دو اشاره‌گر: تا وقتی چپ و راست به هم نرسیده‌اند، سمت کوتاه‌تر تعیین‌کننده است. اگر <code>height[left] &lt; height[right]</code> باشد، آب بالای <code>left</code> فقط به <code>leftMax</code> بستگی دارد (چون سمت راست دست‌کم به اندازه‌ی <code>height[right]</code> بلندتر است)؛ پس آب آن را حساب کن و جلو برو. برای راست هم قرینه‌ی آن. این ترفند حافظه را به <code>O(1)</code> می‌رساند.</p>',
+      idea: '<p>آبی که بالای ستون <code>i</code> می‌ایستد برابر است با <code>min(maxLeft, maxRight) - height[i]</code> که <code>maxLeft</code> بلندترین ستون سمت چپ و <code>maxRight</code> بلندترین ستون سمت راست است (اگر منفی شد، صفر). راه ساده: دو آرایه‌ی پیشوندی و پسوندی از بیشینه‌ها بساز، <code>O(n)</code> زمان و <code>O(n)</code> حافظه. راه بهینه با دو اشاره‌گر: تا وقتی چپ و راست به هم نرسیده‌اند، سمت کوتاه‌تر تعیین‌کننده است. اگر <code>height[left] &lt; height[right]</code> باشد، آب بالای <code>left</code> فقط به <code>leftMax</code> بستگی دارد؛ پس آب آن را حساب کن و جلو برو. دقت کن از خود این نامساوی نتیجه نمی‌شود که <code>rightMax &gt;= leftMax</code>؛ درستی از invariant الگوریتم می‌آید: <code>leftMax</code> و <code>rightMax</code> بیشینه‌ی بخش‌های دیده‌شده‌اند و هر بار سمت کوتاه‌تر پردازش می‌شود، پس وقتی نوبت <code>left</code> است، مرز سمت راستِ واقعی دست‌کم به بلندی <code>height[right]</code> و در نتیجه دست‌کم به بلندی <code>leftMax</code> است؛ یعنی عامل محدودکننده همان <code>leftMax</code> است. برای راست هم قرینه‌ی آن. این ترفند حافظه را به <code>O(1)</code> می‌رساند.</p>',
       steps: [
         '<code>left = 0</code>، <code>right = n - 1</code>، <code>leftMax = 0</code>، <code>rightMax = 0</code> و <code>water = 0</code> بگذار.',
         'تا وقتی <code>left &lt; right</code>: اگر <code>height[left] &lt; height[right]</code> بود:',
@@ -894,12 +907,13 @@ trap([4, 2, 0, 3, 2, 5]);                    // 9`,
         best = max(best, right - left + 1)
     return best`,
       js: `function lengthOfLongestSubstring(s) {
+  const chars = [...s];   // code point، نه code unit: ایموجی یک کاراکتر حساب شود
   const lastSeen = new Map();
   let left = 0;
   let best = 0;
 
-  for (let right = 0; right < s.length; right++) {
-    const ch = s[right];
+  for (let right = 0; right < chars.length; right++) {
+    const ch = chars[right];
     if (lastSeen.has(ch) && lastSeen.get(ch) >= left) {
       left = lastSeen.get(ch) + 1;
     }
@@ -912,13 +926,14 @@ trap([4, 2, 0, 3, 2, 5]);                    // 9`,
 lengthOfLongestSubstring('abcabcbb');  // 3
 lengthOfLongestSubstring('bbbbb');     // 1
 lengthOfLongestSubstring('pwwkew');    // 3
-lengthOfLongestSubstring('');          // 0`,
+lengthOfLongestSubstring('');          // 0
+lengthOfLongestSubstring('a😀b');       // 3  (طول برحسب code point)`,
       complexity: '<p><code>right</code> یک بار همه‌ی اندیس‌ها را می‌بیند و <code>left</code> هرگز عقب نمی‌رود: زمان <code>O(n)</code>. حافظه <code>O(min(n, k))</code> که k اندازه‌ی الفبای مجاز است (در بدترین حالت <code>O(n)</code>). نسخه‌ی Set با حلقه‌ی while هم <code>O(n)</code> است چون هر کاراکتر حداکثر یک بار از Set حذف می‌شود.</p>',
       trace: '<p><code>"abcabcbb"</code>:</p><ul><li><code>a</code>: <code>left=0</code>، طول 1 ← best=1.</li><li><code>b</code>: طول 2 ← best=2. <code>c</code>: طول 3 ← best=3.</li><li><code>a</code> در اندیس 3: آخرین بار در 0 که <code>&gt;= left</code> است ← <code>left=1</code>، طول 3.</li><li>ادامه: هر بار با تکرار، پنجره جمع می‌شود و طول از 3 بیشتر نمی‌شود ← خروجی 3.</li></ul>',
       pitfalls: [
         'قطع نکردن <code>left</code> با <code>max(left, last + 1)</code>: اگر تکراری قبل از پنجره باشد، نباید <code>left</code> را عقب ببری؛ شرط <code>lastSeen.get(ch) &gt;= left</code> همین را تضمین می‌کند.',
         'به‌روزرسانی <code>best</code> قبل از اصلاح <code>left</code> ← طول تکراری حساب می‌شود.',
-        'اشتباه گرفتن زیررشته (پیوسته) با زیرمجموعه (subsequence)؛ اینجا باید پیوسته باشد.',
+        'اشتباه گرفتن زیررشته (پیوسته) با زیرمجموعه (subsequence)؛ اینجا باید پیوسته باشد. طول هم برحسب code point حساب می‌شود، نه code unit: با پیمایش <code>s[right]</code> رشته‌ی <code>\'a😀b\'</code> طول 4 می‌داد، چون ایموجی دو code unit است؛ برای همین کد روی <code>[...s]</code> کار می‌کند.',
         'رشته‌ی خالی ← <code>best = 0</code> درست است.',
         'برای مصاحبه‌ی بعدی، سؤال «کوتاه‌ترین» یا «با حداکثر K کاراکتر متمایز» با همین اسکلت پنجره حل می‌شود ولی شرط جمع‌کردن پنجره فرق می‌کند.'
       ],
@@ -941,11 +956,11 @@ lengthOfLongestSubstring('');          // 0`,
       problem: '<p>دو رشته <code>s</code> و <code>t</code> داری. کوچک‌ترین زیررشته‌ی پیوسته‌ی <code>s</code> را پیدا کن که شامل همه‌ی کاراکترهای <code>t</code> با همان تعداد باشد. اگر چنین زیررشته‌ای نبود، رشته‌ی خالی برگردان.</p><p>مثال: <code>s = "ADOBECODEBANC"</code>، <code>t = "ABC"</code> ← <code>"BANC"</code>.</p>',
       idea: '<p>این مسئله «پنجره‌ی لغزان با شرط پوشش» است. یک <code>Map</code> از شمارش موردنیاز هر کاراکتر <code>t</code> می‌سازیم و با شمارنده‌ی <code>have</code> تعداد کاراکترهایی که به تعداد کافی در پنجره داریم را نگه می‌داریم. <code>right</code> را جلو می‌بریم تا پنجره معتبر شود (<code>have === required</code>)؛ بعد تا وقتی معتبر است، از چپ کوچک می‌کنیم و بهترین طول را ثبت می‌کنیم. هر بار که از چپ حذف می‌کنیم و شمارش آن کاراکتر از کافی به کم می‌رسد، <code>have</code> کم می‌شود و حلقه‌ی جمع‌کردن متوقف می‌شود. هر دو اشاره‌گر فقط جلو می‌روند، پس <code>O(n + m)</code>.</p>',
       steps: [
-        'اگر <code>t.length === 0</code> یا <code>t.length &gt; s.length</code> بود، رشته‌ی خالی برگردان.',
+        'اول <code>S = [...s]</code> و <code>T = [...t]</code> بگیر تا پیمایش برحسب code point باشد، نه code unit (وگرنه کاراکتر astral مثل ایموجی با <code>s[right]</code> نصف می‌شود و جواب خالی می‌گیری). اگر <code>T</code> خالی یا بلندتر از <code>S</code> بود، رشته‌ی خالی برگردان.',
         '<code>need = Map</code> شمارش کاراکترهای <code>t</code>، <code>required = need.size</code>، <code>have = 0</code>، <code>left = 0</code>، <code>bestLen = Infinity</code>، <code>bestLeft = -1</code>.',
         'برای <code>right</code> از 0 تا آخر <code>s</code>: اگر <code>s[right]</code> در <code>need</code> بود، شمارشش را کم کن؛ اگر به صفر رسید <code>have++</code> کن.',
         'تا وقتی <code>have === required</code>: اگر طول پنجره از <code>bestLen</code> کمتر بود، آن را ثبت کن؛ سپس <code>s[left]</code> را از پنجره کم کن (اگر در <code>need</code> بود، اگر شمارشش صفر بود <code>have--</code>، سپس شمارشش را یکی زیاد کن) و <code>left++</code>.',
-        'در پایان اگر <code>bestLeft === -1</code> بود رشته‌ی خالی، وگرنه <code>s.slice(bestLeft, bestLeft + bestLen)</code> را برگردان.'
+        'در پایان اگر <code>bestLeft === -1</code> بود رشته‌ی خالی، وگرنه <code>S.slice(bestLeft, bestLeft + bestLen).join(\'\')</code> را برگردان.'
       ],
       pseudo: `function minWindow(s, t):
     if length(t) == 0 or length(t) > length(s): return ""
@@ -972,10 +987,12 @@ lengthOfLongestSubstring('');          // 0`,
     if bestLeft == -1: return ""
     return substring of s from bestLeft to bestLeft + bestLen - 1`,
       js: `function minWindow(s, t) {
-  if (t.length === 0 || t.length > s.length) return '';
+  const S = [...s];   // code point، نه code unit: کاراکتر astral مثل ایموجی گم نشود
+  const T = [...t];
+  if (T.length === 0 || T.length > S.length) return '';
 
   const need = new Map();
-  for (const ch of t) need.set(ch, (need.get(ch) || 0) + 1);
+  for (const ch of T) need.set(ch, (need.get(ch) || 0) + 1);
   const required = need.size;
 
   let have = 0;
@@ -983,8 +1000,8 @@ lengthOfLongestSubstring('');          // 0`,
   let bestLen = Infinity;
   let bestLeft = -1;
 
-  for (let right = 0; right < s.length; right++) {
-    const ch = s[right];
+  for (let right = 0; right < S.length; right++) {
+    const ch = S[right];
     if (need.has(ch)) {
       need.set(ch, need.get(ch) - 1);
       if (need.get(ch) === 0) have++;
@@ -995,7 +1012,7 @@ lengthOfLongestSubstring('');          // 0`,
         bestLen = right - left + 1;
         bestLeft = left;
       }
-      const leftCh = s[left];
+      const leftCh = S[left];
       if (need.has(leftCh)) {
         if (need.get(leftCh) === 0) have--;
         need.set(leftCh, need.get(leftCh) + 1);
@@ -1003,14 +1020,15 @@ lengthOfLongestSubstring('');          // 0`,
       left++;
     }
   }
-  return bestLeft === -1 ? '' : s.slice(bestLeft, bestLeft + bestLen);
+  return bestLeft === -1 ? '' : S.slice(bestLeft, bestLeft + bestLen).join('');
 }
 
 minWindow('ADOBECODEBANC', 'ABC');  // 'BANC'
 minWindow('a', 'a');                 // 'a'
-minWindow('a', 'aa');                // ''`,
+minWindow('a', 'aa');                // ''
+minWindow('a😀b', '😀');              // '😀'`,
       complexity: '<p>هر کاراکتر <code>s</code> حداکثر یک بار وارد پنجره و یک بار خارج می‌شود: زمان <code>O(n + m)</code> (n طول s و m طول t) و حافظه <code>O(m)</code> برای <code>need</code> (تعداد کاراکترهای متمایز t). اگر الفبا ثابت باشد حافظه <code>O(1)</code>.</p>',
-      trace: '<p><code>s = "ADOBECODEBANC"</code>، <code>t = "ABC"</code>، <code>need = {A:1, B:1, C:1}</code>:</p><ul><li><code>right = 5</code> (<code>C</code>): پنجره‌ی <code>"ADOBEC"</code> کامل می‌شود (<code>have = 3</code>)؛ طول 6 با <code>bestLeft = 0</code> ثبت می‌شود. با حذف <code>A</code> از چپ، <code>have = 2</code> و پنجره نامعتبر می‌شود (<code>left = 1</code>).</li><li><code>right = 9</code> (<code>B</code>): پنجره‌ی <code>1..9</code> یعنی <code>"DOBECODEB"</code> کامل می‌شود ولی طول 9 بهتر از 6 نیست؛ با حذف <code>D</code>، <code>O</code> و <code>B</code> از چپ، پنجره دوباره نامعتبر می‌شود (<code>left = 4</code>).</li><li><code>right = 10</code> (<code>A</code>): پنجره‌ی <code>4..10</code> یعنی <code>"ECODEBA"</code> طول 7 دارد؛ با حذف <code>E</code> و <code>C</code> نامعتبر می‌شود (<code>left = 6</code>).</li><li><code>right = 12</code> (<code>C</code>): پنجره‌ی <code>6..12</code> طول 7 دارد؛ با حذف <code>O</code>، <code>D</code> و <code>E</code>، پنجره‌ی <code>"BANC"</code> (اندیس‌های 9 تا 12) با طول 4 ثبت می‌شود. جمع‌کردن از چپ دیگر پنجره‌ی کوتاه‌تری نمی‌سازد ← خروجی <code>"BANC"</code>.</li></ul>',
+      trace: '<p><code>s = "ADOBECODEBANC"</code>، <code>t = "ABC"</code>، <code>need = {A:1, B:1, C:1}</code>:</p><ul><li><code>right = 5</code> (<code>C</code>): پنجره‌ی <code>"ADOBEC"</code> کامل می‌شود (<code>have = 3</code>)؛ طول 6 با <code>bestLeft = 0</code> ثبت می‌شود. با حذف <code>A</code> از چپ، <code>have = 2</code> و پنجره نامعتبر می‌شود (<code>left = 1</code>).</li><li>از <code>right = 6</code> تا <code>right = 9</code> پنجره هنوز <code>A</code> ندارد و نامعتبر می‌ماند؛ shrinkی رخ نمی‌دهد و <code>left = 1</code> ثابت است. مثلاً در <code>right = 9</code> پنجره‌ی <code>1..9</code> یعنی <code>"DOBECODEB"</code> است که A ندارد، پس کامل نیست.</li><li><code>right = 10</code> (<code>A</code>): پنجره‌ی <code>1..10</code> با طول 10 کامل می‌شود؛ shrink از چپ شروع می‌شود و تا <code>left = 6</code> جلو می‌رود: با حذف <code>D</code>، <code>O</code>، <code>B</code>، <code>E</code> طول 6 دوباره ثبت می‌شود (بهتر از 6 قبلی نیست) و با حذف <code>C</code> در <code>left = 5</code> پنجره نامعتبر و shrink متوقف می‌شود.</li><li><code>right = 12</code> (<code>C</code>): پنجره‌ی <code>6..12</code> طول 7 دارد؛ با حذف <code>O</code>، <code>D</code> و <code>E</code>، پنجره‌ی <code>"BANC"</code> (اندیس‌های 9 تا 12) با طول 4 ثبت می‌شود. جمع‌کردن از چپ دیگر پنجره‌ی کوتاه‌تری نمی‌سازد ← خروجی <code>"BANC"</code>.</li></ul>',
       pitfalls: [
         'منفی شدن <code>have</code> یا زیاد شدن اشتباهی آن: وقتی شمارش به صفر رسید <code>have++</code>، و هنگام خروج از پنجره اگر شمارش صفر بود <code>have--</code>.',
         'ترتیب اشتباه در حلقه‌ی <code>while</code>: اول بهترین طول را ثبت کن، بعد از چپ حذف کن.',

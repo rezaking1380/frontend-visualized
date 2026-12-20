@@ -29,7 +29,7 @@
             '<pre data-lang="js"><code>1 == "1"    // true  (تبدیل نوع خودکار — خطرناک)\n1 === "1"   // false\nnull == undefined   // true\nnull === undefined  // false\nNaN === NaN         // false — از Number.isNaN استفاده کن\nObject.is(-0, 0)    // false\n\n// همیشه از === و !== استفاده کن</code></pre>' +
             '<h3>تبدیل نوع (Coercion)</h3>' +
             '<p>عملگرها گاهی نوع را خودکار عوض می‌کنند. نمونه‌های معروف: <code>"5" + 2 === "52"</code> (الحاق) اما <code>"5" - 2 === 3</code> (تفریق). برای تبدیل آگاهانه از <code>Number(x)</code>، <code>String(x)</code>، <code>Boolean(x)</code> و <code>parseInt(x, 10)</code> استفاده کن.</p>' +
-            '<div class="callout warn"><span class="ci">⚠️</span><div><b>مقادیر Falsy</b><p>فقط این هشت مقدار در شرط false هستند: <code>false</code>، <code>0</code>، <code>-0</code>، <code>0n</code>، <code>""</code>، <code>null</code>، <code>undefined</code>، <code>NaN</code>. حتی <code>"0"</code> و <code>[]</code> و <code>{}</code> truthy هستند!</p></div></div>'
+            '<div class="callout warn"><span class="ci">⚠️</span><div><b>مقادیر Falsy</b><p>در خود زبان فقط این هشت مقدار در شرط false هستند: <code>false</code>، <code>0</code>، <code>-0</code>، <code>0n</code>، <code>""</code>، <code>null</code>، <code>undefined</code>، <code>NaN</code> (یک استثنای تاریخی مرورگر هم هست: <code>document.all</code>). حتی <code>"0"</code> و <code>[]</code> و <code>{}</code> truthy هستند!</p></div></div>'
         },
         {
           t: 'عملگرهای پرکاربرد',
@@ -55,7 +55,7 @@
       sections: [
         {
           t: 'توابع: سه شکل و یک عادت',
-          h: '<pre data-lang="js"><code>// اعلان تابع (hoisted — قبل از تعریف قابل صدا زدن)\nfunction add(a, b = 0) { return a + b; }\n\n// عبارت تابعی / فلش (hoist نمی‌شود)\nconst multiply = (a, b) => a * b;\n\n// کاربرد پارامتر: callback\nconst numbers = [1, 2, 3];\nconst doubled = numbers.map((n) => n * 2);</code></pre>' +
+          h: '<pre data-lang="js"><code>// اعلان تابع (hoisted — قبل از تعریف قابل صدا زدن)\nfunction add(a, b = 0) { return a + b; }\n\n// عبارت تابعی / فلش (اعلانش hoist می‌شود ولی تا خط تعریف در TDZ است؛ قبل از آن قابل صدا زدن نیست)\nconst multiply = (a, b) => a * b;\n\n// کاربرد پارامتر: callback\nconst numbers = [1, 2, 3];\nconst doubled = numbers.map((n) => n * 2);</code></pre>' +
             '<p>تفاوت اصلی تابع معمولی و فلش، رفتار <code>this</code> است (در درس‌های بعدی). به‌طور کلی:</p>' +
             '<ul>' +
             '<li>برای توابع کوتاه و callback از فلش استفاده کن.</li>' +
@@ -110,9 +110,9 @@
         {
           t: 'Prototype: زیر پوسته‌ی ارث‌بری',
           h: '<p>جاوااسکریپت ارث‌بری کلاسی سنتی ندارد؛ هر شیء یک پیوند مخفی به شیء دیگری به نام <code>prototype</code> دارد. وقتی خاصیتی را روی شیء صدا بزنی و نباشد، در prototype آن و بعد در prototype آن می‌گردد.</p>' +
-            '<pre data-lang="js"><code>function Animal(name) {\n  this.name = name;\n}\nAnimal.prototype.speak = function () {\n  return this.name + " صدا می‌دهد";\n};\n\nconst dog = new Animal("سگ");\ndog.speak();                     // از prototype می‌آید\ndog.hasOwnProperty("name");      // true\ndog.hasOwnProperty("speak");     // false\nObject.getPrototypeOf(dog) === Animal.prototype; // true</code></pre>' +
+            '<pre data-lang="js"><code>function Animal(name) {\n  this.name = name;\n}\nAnimal.prototype.speak = function () {\n  return this.name + " صدا می‌دهد";\n};\n\nconst dog = new Animal("سگ");\ndog.speak();                     // از prototype می‌آید\nObject.hasOwn(dog, "name");      // true\nObject.hasOwn(dog, "speak");     // false\nObject.getPrototypeOf(dog) === Animal.prototype; // true</code></pre>' +
             '<p>پس متدها یک بار روی prototype تعریف می‌شوند و بین همه‌ی نمونه‌ها مشترک‌اند؛ روشی کم‌مصرف.</p>' +
-            '<div class="callout"><span class="ci">💡</span><div><b>زنجیره‌ی prototype</b><p>هر شیء ← prototype ← ... ← <code>Object.prototype</code> ← <code>null</code>. برای همین هر شیئی متدهایی مثل <code>toString</code> و <code>hasOwnProperty</code> دارد. خود <code>Object.prototype</code> جایی به null می‌رسد و زنجیره تمام می‌شود.</p></div></div>'
+            '<div class="callout"><span class="ci">💡</span><div><b>زنجیره‌ی prototype</b><p>هر شیء ← prototype ← ... ← <code>Object.prototype</code> ← <code>null</code>. برای همین بیشتر شیءها متدهایی مثل <code>toString</code> را از <code>Object.prototype</code> ارث می‌برند؛ استثنا شیء ساخته‌شده با <code>Object.create(null)</code> است که prototype ندارد. برای چک‌کردن مالکیت کلید از <code>Object.hasOwn(obj, key)</code> استفاده کن، نه <code>obj.hasOwnProperty</code> که روی چنین شیءهایی وجود ندارد. خود <code>Object.prototype</code> جایی به null می‌رسد و زنجیره تمام می‌شود.</p></div></div>'
         },
         {
           t: 'کلاس‌های مدرن',
@@ -146,7 +146,7 @@
           t: 'متدهای تغییرناپذیر آرایه',
           h: '<p>متدهای زیر آرایه‌ی اصلی را تغییر نمی‌دهند و آرایه‌ی جدید برمی‌گردانند؛ همین باعث می‌شود کد قابل پیش‌بینی‌تر باشد:</p>' +
             '<pre data-lang="js"><code>const products = [\n  { id: 1, name: "کتاب", price: 120, stock: 4 },\n  { id: 2, name: "خودکار", price: 15, stock: 0 },\n  { id: 3, name: "دفتر", price: 60, stock: 12 },\n];\n\n// map: تبدیل هر آیتم\nconst names = products.map((p) => p.name);\n\n// filter: انتخاب آیتم‌های شرط‌دار\nconst available = products.filter((p) => p.stock &gt; 0);\n\n// reduce: جمع کردن همه‌چیز در یک مقدار\nconst total = products.reduce((sum, p) => sum + p.price * p.stock, 0);\n\n// find / findIndex\nconst book = products.find((p) => p.id === 1);\n\n// some / every\nconst hasExpensive = products.some((p) => p.price &gt; 100);\nconst allInStock = products.every((p) => p.stock &gt; 0);\n\n// flat / flatMap\nconst flat = [[1, 2], [3, 4]].flat();\nconst tags = products.flatMap((p) => p.tags ?? []);</code></pre>' +
-            '<p>در <code>reduce</code> همیشه مقدار اولیه بده؛ برای آرایه‌ی خالی بدون مقدار اولیه خطا می‌دهد و در اشیاء هم باعث تغییر شیء اصلی می‌شود.</p>' +
+            '<p>در <code>reduce</code> همیشه مقدار اولیه بده؛ بدون آن، روی آرایه‌ی خالی خطا می‌گیری و اولین آیتم بی‌سروصدا نقش accumulator را می‌گیرد که معمولاً همان چیزی نیست که می‌خواهی.</p>' +
             '<h3>متدهایی که آرایه را تغییر می‌دهند</h3>' +
             '<p><code>push</code>، <code>pop</code>، <code>splice</code>، <code>sort</code>، <code>reverse</code> و <code>fill</code> مستقیم روی آرایه‌ی اصلی کار می‌کنند. قبل از تغییر در کد React/state، کپی بگیر:</p>' +
             '<pre data-lang="js"><code>const next = [...items, newItem];       // افزودن بدون mutation\nconst without = items.filter((x) => x.id !== id); // حذف\n\n// sort تغییرناپذیر\nconst sorted = [...items].sort((a, b) => a.price - b.price);</code></pre>'
@@ -196,7 +196,7 @@
             '<li><strong>با new:</strong> <code>new Fn()</code> ← <code>this</code> شیء تازه‌ساخته است.</li>' +
             '<li><strong>صریح:</strong> با <code>call</code>، <code>apply</code> یا <code>bind</code> خودت تعیین می‌کنی.</li>' +
             '</ol>' +
-            '<pre data-lang="js"><code>const user = {\n  name: "سارا",\n  greet() { return "سلام " + this.name; },\n  greetArrow: () => "سلام " + this.name, // ❌ this اینجا user نیست\n};\n\nuser.greet();        // "سلام سارا"\nconst fn = user.greet;\nfn();                // undefined (strict) — اینجا this گم شد\nconst bound = user.greet.bind(user);\nbound();             // "سلام سارا"</code></pre>' +
+            '<pre data-lang="js"><code>const user = {\n  name: "سارا",\n  greet() { return "سلام " + this.name; },\n  greetArrow: () => "سلام " + this.name, // ❌ this اینجا user نیست\n};\n\nuser.greet();        // "سلام سارا"\nconst fn = user.greet;\nfn();                // this گم شد: در strict و ماژول undefined، در اسکریپت کلاسیک غیر strict پنجره‌ی سراسری\nconst bound = user.greet.bind(user);\nbound();             // "سلام سارا"</code></pre>' +
             '<div class="callout warn"><span class="ci">⚠️</span><div><b>تابع فلش</b><p>تابع فلش <code>this</code> خودش را ندارد؛ از اسکوپ اطرافش قرض می‌گیرد. برای همین در متد شیء یا کلاس مناسب نیست، اما به‌عنوان callback داخل متد (مثل <code>setTimeout</code> یا <code>map</code>) عالی است.</p></div></div>'
         },
         {
@@ -218,15 +218,15 @@
             '<li>در کلاس، متدهای معمولی روی prototype هستند و <code>this</code> را در لحظه‌ی صدا زدن می‌گیرند؛ برای همین جدا کردنشان از شیء، <code>this</code> را از دست می‌دهد.</li>' +
             '<li>با فیلد فلش (<code>handleClick = () =&gt; {}</code>) هر نمونه یک تابع مخصوص خودش دارد که <code>this</code> را همیشه به همان نمونه می‌بندد. هزینه‌اش کمی حافظه‌ی بیشتر است.</li>' +
             '</ul>' +
-            '<div class="callout tip"><span class="ci">💡</span><div><b>در مصاحبه</b><p>سؤال محبوب: «چرا خروجی این کد..."</p><pre data-lang="js"><code>const obj = {\n  name: "A",\n  regular() { return this.name; },\n  arrow: () => this.name,\n};\nconsole.log(obj.regular(), obj.arrow());</code></pre><p>خروجی <code>"A undefined"</code> است، چون فلش <code>this</code> ماژول را می‌گیرد نه <code>obj</code> را.</p></div></div>' +
+            '<div class="callout tip"><span class="ci">💡</span><div><b>در مصاحبه</b><p>سؤال محبوب: «چرا خروجی این کد..."</p><pre data-lang="js"><code>const obj = {\n  name: "A",\n  regular() { return this.name; },\n  arrow: () => this.name,\n};\nconsole.log(obj.regular(), obj.arrow());</code></pre><p>با فرض این‌که کد داخل ES Module است، خروجی <code>"A undefined"</code> است، چون فلش <code>this</code> ماژول را می‌گیرد نه <code>obj</code> را. در اسکریپت کلاسیک مرورگر <code>this</code> بالای فایل <code>window</code> است و خروجی دومی معمولاً رشته‌ی خالی می‌شود.</p></div></div>' +
             '<p>در نهایت، <code>this</code> در کد مدرن کم‌تر دردسر دارد: در React با تابع‌های فلش و هوک‌ها، در ماژول‌ها با توابع مستقل و در کلاس‌ها با فیلدهای فلش. هر جا احساس کردی «this عجیب رفتار می‌کند»، ببین تابع چطور صدا زده شده است.</p>'
         }
       ],
       quiz: {
-        q: 'در obj.regular() و obj.arrow() (که arrow داخل همان شیء تعریف شده)، خروجی این دو چیست؟',
+        q: 'در obj.regular() و obj.arrow() (که arrow داخل همان شیء تعریف شده و کد داخل ES Module است)، خروجی این دو چیست؟',
         opts: ['"A" و "A"', '"A" و undefined', 'undefined و "A"', 'هر دو undefined'],
         a: 1,
-        why: 'متد معمولی this را از نحوه‌ی صدا زدن (obj) می‌گیرد؛ تابع فلش this را از اسکوپ تعریف خودش می‌گیرد که obj نیست.'
+        why: 'متد معمولی this را از نحوه‌ی صدا زدن (obj) می‌گیرد؛ تابع فلش this را از اسکوپ تعریف خودش می‌گیرد که در ماژول undefined است، نه obj.'
       }
     }
   ]

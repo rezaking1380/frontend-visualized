@@ -2,7 +2,7 @@
   id: 'architecture',
   num: '۱۲',
   title: 'معماری، پرفورمنس و کیفیت',
-  desc: 'کد تمیز و SOLID، الگوهای طراحی، معماری مقیاس‌پذیر، Core Web Vitals و مهارت کار با کد قدیمی؛ مرز جونیور و سنیور.',
+  desc: 'کد تمیز و SOLID، الگوهای طراحی، معماری مقیاس‌پذیر، Core Web Vitals و مهارت کار با کد قدیمی؛ مرز جونیور و سینیور.',
   lessons: [
     {
       id: 'clean-code-solid',
@@ -30,7 +30,7 @@
           h: '<div class="table-wrap"><table><thead><tr><th>اصل</th><th>معنی ساده</th><th>مثال فرانت</th></tr></thead><tbody>' +
             '<tr><td><strong>S</strong> — تک‌مسئولیتی</td><td>هر ماژول یک دلیل برای تغییر</td><td>کامپوننت ProductCard فقط نمایش محصول است؛ واکشی داده در هوک/لایه API</td></tr>' +
             '<tr><td><strong>O</strong> — باز/بسته</td><td>بدون تغییر کد قبلی قابل گسترش باشد</td><td>افزودن نوع اعلان جدید با یک رجیستری/آبجکت تنظیمات به‌جای زنجیره‌ی if در کامپوننت</td></tr>' +
-            '<tr><td><strong>L</strong> — جانشینی لیسکوف</td><td>پیش‌شرط‌ها را نشکن</td><td>کامپوننت سفارشی <code>Input</code> باید مثل input بومی همه‌ی propها و رفتار فرم را پشتیبانی کند</td></tr>' +
+            '<tr><td><strong>L</strong> — جانشینی لیسکوف</td><td>پیش‌شرط‌ها را نشکن</td><td>کامپوننت سفارشی <code>Input</code> باید قراردادی را که مصرف‌کننده از یک input انتظار دارد حفظ کند (propها و رفتار فرم مرتبط)، وگرنه جایگزینی‌اش رفتار را می‌شکند</td></tr>' +
             '<tr><td><strong>I</strong> — جداسازی رابط</td><td>به propهای کم‌تر و هدفمند تکیه کن</td><td>به‌جای پاس دادن کل <code>user</code> به هر کامپوننت، هر کدام <code>name</code> یا <code>id</code> که لازم دارد بگیرد</td></tr>' +
             '<tr><td><strong>D</strong> — وارونگی وابستگی</td><td>به انتزاع وابسته باش نه جزئیات</td><td>هوک <code>useProducts()</code> که می‌تواند از REST یا GraphQL یا mock تغذیه شود</td></tr>' +
             '</tbody></table></div>' +
@@ -114,7 +114,7 @@
       title: 'معماری فرانت‌اند و Design System',
       mins: '۱۰',
       lvl: 'senior',
-      summary: 'مرز ماژول‌ها، feature-based و Feature-Sliced، مونوریپو، Design System، بین‌المللی‌سازی و چندپلتفرمی؛ تصمیم‌های بزرگ سطح سنیور.',
+      summary: 'مرز ماژول‌ها، feature-based و Feature-Sliced، مونوریپو، Design System، بین‌المللی‌سازی و چندپلتفرمی؛ تصمیم‌های بزرگ سطح سینیور.',
       tags: ['architecture', 'monorepo', 'design system', 'i18n', 'fsd', 'scalability'],
       sections: [
         {
@@ -179,31 +179,33 @@
         {
           t: 'سه معیار اصلی',
           h: '<p>Core Web Vitals سه معیار تجربه‌ی کاربری است که گوگل هم به آن‌ها نگاه می‌کند:</p>' +
-            '<div class="table-wrap"><table><thead><tr><th>معیار</th><th>معنی</th><th>هدف خوب</th><th>عوامل بد</th></tr></thead><tbody>' +
+            '<div class="table-wrap"><table><thead><tr><th>معیار</th><th>معنی</th><th>هدف خوب (صدک ۷۵ داده‌ی میدانی)</th><th>عوامل بد</th></tr></thead><tbody>' +
             '<tr><td><strong>LCP</strong> — Largest Contentful Paint</td><td>چقدر طول می‌کشد بزرگ‌ترین المان محتوا دیده شود</td><td>زیر ۲.۵ ثانیه</td><td>تصویر قهرمان سنگین، CSS/JS بلاک‌کننده، سرور کند (TTFB)</td></tr>' +
             '<tr><td><strong>INP</strong> — Interaction to Next Paint</td><td>پاسخ صفحه به کلیک/تایپ چقدر سریع است</td><td>زیر ۲۰۰ میلی‌ثانیه</td><td>کارهای سنگین جاوااسکریپت روی رشته‌ی اصلی</td></tr>' +
             '<tr><td><strong>CLS</strong> — Cumulative Layout Shift</td><td>چقدر عناصر هنگام لود جابه‌جا می‌شوند</td><td>زیر ۰٫۱</td><td>تصویر/تبلیغ بدون ابعاد، فونت بدون تنظیم اندازه</td></tr>' +
             '</tbody></table></div>' +
-            '<p>این‌ها را در آزمایشگاه (Lighthouse) می‌سنجی، ولی منبع اصلی داده، کاربران واقعی است (RUM با <code>web-vitals</code> یا CrUX گوگل).</p>' +
+            '<p><strong>این آستانه‌ها برای صدک ۷۵ (p75) داده‌ی میدانی (field) هستند</strong>؛ یعنی دست‌کم ۷۵٪ بازدیدهای واقعی کاربران باید زیر آستانه باشند، نه این‌که میانگین یا یک اجرای منفرد خوب باشد. ارزیابی Core Web Vitals گوگل بر همین داده‌ی میدانی (CrUX) و به‌تفکیک موبایل و دسکتاپ انجام می‌شود.</p>' +
+            '<p><strong>lab در برابر field:</strong> Lighthouse یک اجرای آزمایشگاهی (lab) با دستگاه و شبکه‌ی شبیه‌سازی‌شده است؛ برای پیدا کردن گلوگاه و مقایسه‌ی قبل/بعد عالی است، ولی عددش با تجربه‌ی واقعی کاربران یکی نیست و نباید جای p75 میدانی را بگیرد. داده‌ی میدانی را از کاربران واقعی جمع کن (RUM با <code>web-vitals</code> یا CrUX). توجه: INP به تعامل واقعی نیاز دارد و Lighthouse آن را مستقیم اندازه نمی‌گیرد؛ در lab معمولاً Total Blocking Time (TBT) شاخص نزدیک و جانشین آن است.</p>' +
             '<div class="callout"><span class="ci">💡</span><div><b>قانون ۸۰/۲۰</b><p>در بیشتر سایت‌ها چند کار درشت، ۸۰٪ نتیجه را می‌دهند: تصاویر بهینه + تصویر قهرمان سریع، حذف JS غیرضروری از بسته‌ی اولیه، کاهش کارهای رشته‌ی اصلی. قبل از ریزه‌کاری، این‌ها را درست کن.</p></div></div>'
         },
         {
           t: 'بهینه‌سازی LCP و بارگذاری',
           h: '<ul>' +
             '<li><strong>تصویر قهرمان:</strong> فرمت AVIF/WebP، ابعاد درست، <code>srcset</code>، <code>fetchpriority="high"</code>، <code>preload</code> و بدون lazy.</li>' +
-            '<li><strong>فونت:</strong> فرمت woff2، فقط وزن‌های لازم، <code>font-display: swap</code> و preload فونت اصلی. یا از فونت سیستم استفاده کن.</li>' +
+            '<li><strong>فونت:</strong> فرمت woff2، فقط وزن‌های لازم، <code>font-display: swap</code> و preload فونت اصلی (برای فونت، <code>crossorigin</code> روی تگ preload لازم است، حتی اگر فونت هم‌دامنه باشد؛ وگرنه مرورگر فونت را دوبار دانلود می‌کند). یا از فونت سیستم استفاده کن.</li>' +
             '<li><strong>CSS بحرانی:</strong> استایل‌های بالای صفحه را inline کن یا حجم CSS را کم کن تا رندر اول زودتر شروع شود.</li>' +
-            '<li><strong>سرور:</strong> TTFB خوب (CDN، کش، SSR هوشمند). هر ۱۰۰ میلی‌ثانیه TTFB، LCP را عقب می‌اندازد.</li>' +
+            '<li><strong>سرور:</strong> TTFB خوب (CDN، کش، SSR هوشمند). TTFB بالا معمولاً LCP را هم عقب می‌اندازد، چون رندر تا رسیدن HTML شروع نمی‌شود.</li>' +
             '<li><strong>پاسخ‌های HTML با Streaming:</strong> در React 18+ و Next.js با <code>Suspense</code> بخش‌های آماده را زودتر بفرست و بخش‌های کند را بعداً (HTML Streaming).</li>' +
             '<li><strong>Third-partyها:</strong> اسکریپت‌های تحلیلی و چت را با <code>defer</code>/<code>async</code> یا بعد از تعامل کاربر بارگذاری کن.</li>' +
             '</ul>' +
-            '<pre data-lang="html"><code>&lt;link rel="preload" as="image" href="/hero-1200.avif" fetchpriority="high"&gt;\n&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;\n&lt;img src="/hero-800.avif" srcset="/hero-800.avif 800w, /hero-1200.avif 1200w"\n     alt="..." width="1200" height="630" fetchpriority="high"&gt;</code></pre>'
+            '<pre data-lang="html"><code>&lt;!-- preload تصویر قهرمان: imagesrcset/imagesizes دقیقاً همتای srcset/sizes خود تصویر --&gt;\n&lt;link rel="preload" as="image" fetchpriority="high"\n      imagesrcset="/hero-800.avif 800w, /hero-1200.avif 1200w"\n      imagesizes="(max-width: 800px) 100vw, 1200px"&gt;\n&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;\n&lt;img src="/hero-800.avif" srcset="/hero-800.avif 800w, /hero-1200.avif 1200w"\n     sizes="(max-width: 800px) 100vw, 1200px"\n     alt="..." width="1200" height="630" fetchpriority="high"&gt;</code></pre>' +
+            '<p>اگر تصویر <code>srcset</code> و <code>sizes</code> دارد، preload آن هم باید <code>imagesrcset</code> و <code>imagesizes</code> متناسب داشته باشد تا مرورگر همان فایلی را زود دانلود کند که بعداً برای <code>img</code> انتخاب می‌کند. یک <code>href</code> ثابت کنار <code>srcset</code> می‌تواند فایل دیگری را preload کند و به دانلود اضافی و بی‌استفاده منجر شود.</p>'
         },
         {
           t: 'INP، CLS و ابزارها',
           h: '<h3>INP: صفحه باید جواب بدهد</h3>' +
             '<ul>' +
-            '<li>کارهای سنگین را تکه‌تکه کن (chunking) و بین فریم‌ها فرصت بده (<code>scheduler.yield()</code> یا setTimeout).</li>' +
+            '<li>کارهای سنگین را تکه‌تکه کن (chunking) و بین فریم‌ها فرصت بده (مثلاً <code>scheduler.yield()</code> اگر در مرورگر هدف در دسترس است، وگرنه با fallback مثل setTimeout).</li>' +
             '<li>محاسبات سنگین را به Web Worker منتقل کن.</li>' +
             '<li>لیست‌های بزرگ را virtualization کن؛ DOM را کوچک نگه دار.</li>' +
             '<li>updateهای غیرفوری (فیلتر لیست بزرگ) را با <code>useDeferredValue</code> / <code>useTransition</code> عقب بینداز.</li>' +
@@ -214,7 +216,7 @@
             '<li>برای همه‌ی تصاویر، ویدیوها و iframeها <code>width</code> و <code>height</code> یا <code>aspect-ratio</code> بگذار.</li>' +
             '<li>برای بنرها، اعلان‌ها و اسکلتون‌ها فضای از پیش مشخص رزرو کن تا محتوای اصلی جابه‌جا نشود.</li>' +
             '<li>فونت‌ها را با <code>size-adjust</code> یا metric همخوان تنظیم کن تا هنگام تعویض فونت، متن نپرد.</li>' +
-            '<li>transition روی <code>height</code> و <code>top</code> را با transform جایگزین کن.</li>' +
+            '<li>برای انیمیشن، به‌جای تغییر <code>height</code> و <code>top</code> (که layout و جابه‌جایی عناصر اطراف را درگیر می‌کند) تا جای ممکن از <code>transform</code> و <code>opacity</code> استفاده کن.</li>' +
             '</ul>' +
             '<h3>ابزارها و سنجش</h3>' +
             '<pre data-lang="ts"><code>import { onCLS, onINP, onLCP } from "web-vitals";\n\nfunction report(metric: { name: string; value: number; rating: string }) {\n  // به سرویس analytics یا endpoint خودت بفرست\n  navigator.sendBeacon("/api/vitals", JSON.stringify(metric));\n}\nonLCP(report); onINP(report); onCLS(report);</code></pre>' +
@@ -277,7 +279,7 @@
             '<li>هر هفته/اسپرینت درصدی مشخص (مثلاً ۱۰–۲۰٪) برای بدهی و بازآرایی کنار قابلیت‌های جدید کنار بگذار.</li>' +
             '<li>هنگام کار روی یک بخش، «چمن‌زنی» کن: کمی بهترش کن و بعد برو (Boy Scout Rule). ولی بازآرایی نامرتبط با تسک را در PR قاطی نکن.</li>' +
             '</ul>' +
-            '<div class="callout tip"><span class="ci">💡</span><div><b>در مصاحبه‌ی سنیور</b><p>سؤال «با کد legacy چه می‌کنی؟» دنبال جوابی است که نشان دهد صبور و سیستماتیک هستی: ثبت رفتار فعلی، تغییر تدریجی، تست، فلگ، اولویت بر اساس ریسک و ارزش کسب‌وکار.</p></div></div>'
+            '<div class="callout tip"><span class="ci">💡</span><div><b>در مصاحبه‌ی سینیور</b><p>سؤال «با کد legacy چه می‌کنی؟» دنبال جوابی است که نشان دهد صبور و سیستماتیک هستی: ثبت رفتار فعلی، تغییر تدریجی، تست، فلگ، اولویت بر اساس ریسک و ارزش کسب‌وکار.</p></div></div>'
         }
       ],
       quiz: {
@@ -309,7 +311,7 @@
         {
           t: 'BFF: یک بک‌اند برای هر فرانت',
           h: '<p>در معماری Backend for Frontend، هر تجربه‌ی کاربری (وب، موبایل، پنل ادمین) یک لایه‌ی نازک روی APIهای داخلی دارد که داده را برای همان صفحه جمع، فیلتر و شکل‌دهی می‌کند.</p>' +
-            '<pre data-lang="js"><code>// BFF روی سرور (مثلاً Route Handler یا یک سرویس Node)\nexport async function GET(req) {\n  const userId = await auth(req);\n  if (!userId) return Response.json({ error: "unauthorized" }, { status: 401 });\n\n  const [user, orders, cart] = await Promise.all([\n    users.get(userId),\n    orders.latest(userId, 5),\n    cart.get(userId)\n  ]);\n\n  return Response.json({ user: toPublicUser(user), orders, cartCount: cart.items.length });\n}</code></pre>' +
+            '<pre data-lang="js"><code>// BFF روی سرور (مثلاً Route Handler یا یک سرویس Node)\nexport async function GET(req) {\n  const userId = await auth(req);\n  if (!userId) return Response.json({ error: "unauthorized" }, { status: 401 });\n\n  const [user, latestOrders, userCart] = await Promise.all([\n    userService.get(userId),\n    orderService.latest(userId, 5),\n    cartService.get(userId)\n  ]);\n\n  return Response.json({ user: toPublicUser(user), orders: latestOrders, cartCount: userCart.items.length });\n}</code></pre>' +
             '<ul>' +
             '<li><strong>مزیت:</strong> کلاینت به‌جای ۵ درخواست و چسباندن داده، یک درخواست می‌زند؛ توکن‌ها و سکرت‌ها در سرور می‌مانند؛ هر فرانت می‌تواند شکل داده‌ی خودش را داشته باشد.</li>' +
             '<li><strong>مرز امنیتی:</strong> BFF جای احراز هویت و مجوزدهی است، نه فقط جمع‌کننده‌ی داده؛ خروجی را همیشه برای همان کاربر فیلتر کن.</li>' +
@@ -358,12 +360,12 @@
         {
           t: 'ارزیابی: سمت کلاینت یا سرور؟',
           h: '<p>کیفیت تصمیم به محل ارزیابی بستگی دارد. برای Release Flagها یک سرویس متمرکز یا فایل پیکربندی کافی است؛ برای Experimentها تصمیم باید سمت سرور یا لبه گرفته شود تا کاربر با رفرش از گروهش خارج نشود و UI پرش نداشته باشد.</p>' +
-            '<pre data-lang="js"><code>// بخشی از سرویس ارزیابی (سطح سادگی بالا)\nfunction variantFor(userId, experimentKey, salt) {\n  // هش پایدار: همان کاربر همیشه همان گروه را می‌بیند\n  const hash = stableHash(`${salt}:${userId}`) % 100;\n  return hash &lt; 50 ? "A" : "B";\n}\n\nconst flags = await getFlags(user); // سمت سرور، یک بار\nif (flags.newCheckout) renderNewCheckout();</code></pre>' +
+            '<pre data-lang="js"><code>// بخشی از سرویس ارزیابی (سطح سادگی بالا)\nfunction variantFor(userId, experimentKey, salt, assignmentVersion = 1) {\n  // هش پایدار روی کلید آزمایش + نسخه‌ی تخصیص + salt + کاربر:\n  // همان کاربر در همین آزمایش همیشه همان گروه را می‌بیند،\n  // ولی در آزمایش دیگر مستقل تخصیص می‌گیرد.\n  // بالا بردن assignmentVersion یعنی تخصیص عمداً از نو چیده می‌شود.\n  const key = `${experimentKey}:v${assignmentVersion}:${salt}:${userId}`;\n  const bucket = (stableHash(key) &gt;&gt;&gt; 0) % 100;\n  return bucket &lt; 50 ? "A" : "B";\n}\n\nconst flags = await getFlags(user); // سمت سرور، یک بار\nif (flags.newCheckout) renderNewCheckout();</code></pre>' +
             '<ul>' +
             '<li><strong>پایداری:</strong> تخصیص گروه باید برای یک کاربر ثابت باشد؛ از <code>Math.random()</code> استفاده نکن.</li>' +
             '<li><strong>عدم پرش:</strong> پرچم را در HTML اولیه یا پاسخ API سرور بفرست تا کاربر ابتدا نسخه‌ی A و بعد B را نبیند.</li>' +
             '<li><strong>مقاوم در برابر خطا:</strong> اگر سرویس پرچم در دسترس نبود، مقدار پیش‌فرض امن (معمولاً خاموش) برگردان.</li>' +
-            '<li><strong>ارسال رویداد:</strong> نمایش، کلیک، خرید و متریک‌ها را با شناسه‌ی آزمایش و گروه ثبت کن؛ بدون داده، آزمایش فقط حدس است.</li>' +
+            '<li><strong>ثبت تخصیص و رویداد:</strong> به‌محض این‌که کاربر واقعاً در معرض آزمایش قرار گرفت، یک رویداد assignment/exposure ثبت کن (کلید آزمایش، گروه، <code>assignmentVersion</code>، شناسه‌ی مستعار کاربر و زمان) و نمایش، کلیک، خرید و متریک‌ها را به همان تخصیص وصل کن؛ تحلیل باید بر اساس گروهی باشد که کاربر واقعاً دیده است، نه بازمحاسبه‌ی بعدی هش. بدون این ثبت، آزمایش فقط حدس است.</li>' +
             '</ul>'
         },
         {

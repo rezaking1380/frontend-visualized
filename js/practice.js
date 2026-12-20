@@ -53,12 +53,13 @@
     title: 'گروه‌بندی با reduce',
     prompt: '<p>تابعی به نام <code>groupBy</code> بنویس که آرایه‌ای از شیءها و نام یک کلید را بگیرد و شیءای برگرداند که هر کلیدش یک گروه است.</p><p>مثال: <code>groupBy([{role:\'a\'},{role:\'b\'},{role:\'a\'}], \'role\')</code> → <code>{ a: [{role:\'a\'},{role:\'a\'}], b: [{role:\'b\'}] }</code></p>',
     starter: 'function groupBy(items, key) {\n  // کد خودت را اینجا بنویس\n  return {};\n}\n',
-    hint: 'با <code>reduce</code> یک شیء خالی شروع کن. برای هر آیتم، مقدار <code>item[key]</code> را به‌عنوان کلید گروه بگیر؛ اگر آن گروه نبود بسازش (<code>(acc[k] = acc[k] || []).push(item)</code>).',
-    solution: 'function groupBy(items, key) {\n  return items.reduce(function (acc, item) {\n    var k = item[key];\n    (acc[k] = acc[k] || []).push(item);\n    return acc;\n  }, {});\n}\n',
+    hint: 'با <code>reduce</code> و یک شیء بدون prototype شروع کن: <code>Object.create(null)</code>. شیء ساده <code>{}</code> برای کلیدهایی مثل <code>__proto__</code> و <code>constructor</code> می‌ترکد، چون <code>acc[k]</code> مقدار ارثی truthy برمی‌گرداند و <code>.push</code> ندارد. برای هر آیتم، مقدار <code>item[key]</code> را کلید گروه بگیر؛ اگر آن گروه نبود بسازش و آیتم را push کن.',
+    solution: 'function groupBy(items, key) {\n  return items.reduce(function (acc, item) {\n    var k = item[key];\n    if (!acc[k]) acc[k] = [];\n    acc[k].push(item);\n    return acc;\n  }, Object.create(null));  // شیء ساده روی کلید __proto__ می‌ترکد\n}\n',
     tests: [
       { title: 'دو گروه', check: function (fn) { var items = [{ role: 'a', n: 1 }, { role: 'b', n: 2 }, { role: 'a', n: 3 }]; eq(fn, [items, 'role'], { a: [{ role: 'a', n: 1 }, { role: 'a', n: 3 }], b: [{ role: 'b', n: 2 }] }); } },
       { title: 'آرایه‌ی خالی', check: function (fn) { eq(fn, [[], 'x'], {}); } },
-      { title: 'کلید عددی', check: function (fn) { var items = [{ id: 1, t: 'a' }, { id: 2, t: 'b' }, { id: 1, t: 'c' }]; eq(fn, [items, 'id'], { 1: [{ id: 1, t: 'a' }, { id: 1, t: 'c' }], 2: [{ id: 2, t: 'b' }] }); } }
+      { title: 'کلید عددی', check: function (fn) { var items = [{ id: 1, t: 'a' }, { id: 2, t: 'b' }, { id: 1, t: 'c' }]; eq(fn, [items, 'id'], { 1: [{ id: 1, t: 'a' }, { id: 1, t: 'c' }], 2: [{ id: 2, t: 'b' }] }); } },
+      { title: 'کلیدهای خاص __proto__ و constructor', check: function (fn) { var r = fn([{ role: '__proto__', n: 1 }, { role: 'constructor', n: 2 }, { role: '__proto__', n: 3 }], 'role'); if (!r || !Array.isArray(r['__proto__']) || r['__proto__'].length !== 2 || !Array.isArray(r['constructor']) || r['constructor'].length !== 1) throw new Error('کلیدهای خاص باید گروه واقعی بسازند، ولی خروجی ' + show(r) + ' شد. راه‌حل: Object.create(null) یا Map.'); } }
     ]
   };
 
@@ -112,7 +113,7 @@
   P['react-performance'] = {
     name: 'shallowEqual',
     title: 'مقایسه‌ی سطحی دو شیء (منطق React.memo)',
-    prompt: '<p><code>React.memo</code> و <code>useMemo</code> با مقایسه‌ی سطحی props تصمیم می‌گیرند. تابعی به نام <code>shallowEqual(a, b)</code> بنویس که اگر دو شیء همان تعداد کلید را داشتند و همه‌ی مقدارهایشان با <code>Object.is</code> برابر بود <code>true</code> برگرداند.</p><p>مثال: <code>shallowEqual({a: 1, b: 2}, {a: 1, b: 2})</code> → <code>true</code>، <code>shallowEqual({a: 1}, {a: 2})</code> → <code>false</code></p>',
+    prompt: '<p><code>React.memo</code> با مقایسه‌ی سطحی props تصمیم می‌گیرد کامپوننت را دوباره رندر کند یا نه. (<code>useMemo</code> props مقایسه نمی‌کند؛ وابستگی‌هایش را با <code>Object.is</code> چک می‌کند.) تابعی به نام <code>shallowEqual(a, b)</code> بنویس که اگر دو شیء همان تعداد کلید را داشتند و همه‌ی مقدارهایشان با <code>Object.is</code> برابر بود <code>true</code> برگرداند.</p><p>مثال: <code>shallowEqual({a: 1, b: 2}, {a: 1, b: 2})</code> → <code>true</code>، <code>shallowEqual({a: 1}, {a: 2})</code> → <code>false</code></p>',
     starter: 'function shallowEqual(a, b) {\n  // کد خودت را اینجا بنویس\n  return false;\n}\n',
     hint: 'اول اگر <code>Object.is(a, b)</code> بود <code>true</code> برگردان. بعد تعداد کلیدها را با <code>Object.keys(a).length</code> مقایسه کن. آخر با <code>every</code> چک کن هر کلید در <code>b</code> باشد و <code>Object.is(a[k], b[k])</code> برقرار باشد. یادت باشد <code>Object.is(NaN, NaN)</code> برابر است.',
     solution: 'function shallowEqual(a, b) {\n  if (Object.is(a, b)) return true;\n  if (typeof a !== \'object\' || a === null || typeof b !== \'object\' || b === null) return false;\n  var ka = Object.keys(a), kb = Object.keys(b);\n  if (ka.length !== kb.length) return false;\n  return ka.every(function (k) {\n    return Object.prototype.hasOwnProperty.call(b, k) && Object.is(a[k], b[k]);\n  });\n}\n',
@@ -146,7 +147,7 @@
   P['api-clients'] = {
     name: 'buildQuery',
     title: 'ساخت query string امن',
-    prompt: '<p>تابعی به نام <code>buildQuery(params)</code> بنویس که یک شیء پارامتر بگیرد و query string بسازد.</p><p>مثال: <code>buildQuery({ q: \'hello world\', page: 2 })</code> → <code>\'q=hello%20world&amp;page=2\'</code></p><p>مقدارهای <code>undefined</code> و <code>null</code> باید حذف شوند. کلیدها به همان ترتیب شیء بیایند.</p>',
+    prompt: '<p>تابعی به نام <code>buildQuery(params)</code> بنویس که یک شیء پارامتر بگیرد و query string بسازد.</p><p>مثال: <code>buildQuery({ q: \'hello world\', page: 2 })</code> → <code>\'q=hello%20world&amp;page=2\'</code></p><p>مقدارهای <code>undefined</code> و <code>null</code> باید حذف شوند. دامنه‌ی این تمرین فقط مقدارهای ساده‌ی رشته‌ای، عددی و بولین است؛ آرایه و شیء جزو قرارداد نیستند (با <code>String(...)</code> به <code>1,2</code> و <code>[object Object]</code> تبدیل می‌شوند که معمولاً خواسته‌ی API نیست؛ برای آن‌ها <code>URLSearchParams</code> با چند مقدار هم‌کلید راه درست است). ترتیب کلیدها ترتیب پیمایش شیء در جاوااسکریپت است؛ دقت کن کلیدهای عددی‌مانند طبق مشخصات زبان اول و به ترتیب عددی می‌آیند، نه ترتیب درج.</p>',
     starter: 'function buildQuery(params) {\n  // کد خودت را اینجا بنویس\n  return \'\';\n}\n',
     hint: 'با <code>Object.keys(params)</code> روی کلیدها بگرد. برای هر کلید که مقدارش <code>null</code> یا <code>undefined</code> نیست، <code>encodeURIComponent(key) + \'=\' + encodeURIComponent(value)</code> را به آرایه اضافه کن و آخر با <code>&amp;</code> به هم بچسبان.',
     solution: 'function buildQuery(params) {\n  return Object.keys(params)\n    .filter(function (k) { return params[k] !== undefined && params[k] !== null; })\n    .map(function (k) { return encodeURIComponent(k) + \'=\' + encodeURIComponent(String(params[k])); })\n    .join(\'&\');\n}\n',
@@ -162,7 +163,7 @@
   P['web-security'] = {
     name: 'escapeHtml',
     title: 'امن کردن متن کاربر برای HTML',
-    prompt: '<p>وقتی متن کاربر را داخل HTML می‌گذاری، کاراکترهای ویژه می‌توانند کد اجرا کنند (XSS). تابعی به نام <code>escapeHtml(str)</code> بنویس که این کاراکترها را جایگزین کند:</p><p><code>&amp;</code> → <code>&amp;amp;</code>، <code>&lt;</code> → <code>&amp;lt;</code>، <code>&gt;</code> → <code>&amp;gt;</code>، <code>"</code> → <code>&amp;quot;</code>، <code>\'</code> → <code>&amp;#39;</code></p><p>مثال: <code>escapeHtml(\'&lt;b&gt;hi&lt;/b&gt;\')</code> → <code>\'&amp;lt;b&amp;gt;hi&amp;lt;/b&amp;gt;\'</code></p>',
+    prompt: '<p>وقتی متن کاربر را داخل HTML می‌گذاری، کاراکترهای ویژه می‌توانند ساختار صفحه را بشکنند و راه XSS باز کنند. تابعی به نام <code>escapeHtml(str)</code> بنویس که این کاراکترها را جایگزین کند:</p><p><b>دامنه‌ی این escape:</b> فقط متن داخل عنصر و attribute نقل‌قول‌دار را امن می‌کند. برای <code>href</code> با <code>javascript:</code>، attribute بدون نقل‌قول یا داخل <code>&lt;script&gt;</code> کافی نیست و هر context راه‌حل خودش را می‌خواهد. در عمل، تا جای ممکن از <code>textContent</code> و escape خودکار فریم‌ورک استفاده کن، نه چسباندن رشته‌ی HTML.</p><p><code>&amp;</code> → <code>&amp;amp;</code>، <code>&lt;</code> → <code>&amp;lt;</code>، <code>&gt;</code> → <code>&amp;gt;</code>، <code>"</code> → <code>&amp;quot;</code>، <code>\'</code> → <code>&amp;#39;</code></p><p>مثال: <code>escapeHtml(\'&lt;b&gt;hi&lt;/b&gt;\')</code> → <code>\'&amp;lt;b&amp;gt;hi&amp;lt;/b&amp;gt;\'</code></p>',
     starter: 'function escapeHtml(str) {\n  // کد خودت را اینجا بنویس\n  return str;\n}\n',
     hint: '<code>&amp;</code> را <b>اول</b> جایگزین کن، وگرنه بقیه‌ی جایگزینی‌ها دوباره escape می‌شوند. یک نقشه (object) بساز و با <code>replace(/[&amp;&lt;&gt;"\']/g, function (ch) { return map[ch]; })</code> یک‌جا انجامش بده — این روش تمیزتر است.',
     solution: 'function escapeHtml(str) {\n  var map = { \'&\': \'&amp;\', \'<\': \'&lt;\', \'>\': \'&gt;\', \'"\': \'&quot;\', "\\\'": \'&#39;\' };\n  return String(str).replace(/[&<>"\']/g, function (ch) { return map[ch]; });\n}\n',
@@ -179,7 +180,7 @@
   P['algorithms-big-o'] = {
     name: 'twoSum',
     title: 'Two Sum در زمان O(n)',
-    prompt: '<p>تابعی به نام <code>twoSum(nums, target)</code> بنویس که ایندکس دو عدد از آرایه را برگرداند که جمعشان <code>target</code> می‌شود. اگر چنین جفتی نبود <code>null</code> برگردان. فرض کن دقیقاً یک جواب وجود دارد و یک عدد را دو بار نمی‌توانی استفاده کنی.</p><p>مثال: <code>twoSum([2, 7, 11, 15], 9)</code> → <code>[0, 1]</code></p><p>الگوریتم باید <b>O(n)</b> باشد: یک بار روی آرایه بگرد و با <code>Map</code> عددهای دیده‌شده و ایندکسشان را نگه دار.</p>',
+    prompt: '<p>تابعی به نام <code>twoSum(nums, target)</code> بنویس که ایندکس دو عدد از آرایه را برگرداند که جمعشان <code>target</code> می‌شود. اگر چنین جفتی نبود <code>null</code> برگردان. حداکثر یک جواب وجود دارد و یک عدد را دو بار نمی‌توانی استفاده کنی.</p><p>مثال: <code>twoSum([2, 7, 11, 15], 9)</code> → <code>[0, 1]</code></p><p>الگوریتم باید <b>O(n)</b> باشد: یک بار روی آرایه بگرد و با <code>Map</code> عددهای دیده‌شده و ایندکسشان را نگه دار.</p>',
     starter: 'function twoSum(nums, target) {\n  // کد خودت را اینجا بنویس\n  return null;\n}\n',
     hint: 'حلقه بزن؛ برای عدد فعلی حساب کن <code>need = target - nums[i]</code>. اگر <code>seen.has(need)</code> بود <code>[seen.get(need), i]</code> را برگردان. وگرنه <code>seen.set(nums[i], i)</code>.',
     solution: 'function twoSum(nums, target) {\n  var seen = new Map();\n  for (var i = 0; i < nums.length; i++) {\n    var need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return null;\n}\n',

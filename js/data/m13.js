@@ -24,7 +24,8 @@
           h: '<pre data-lang="js"><code>import { readFile, writeFile } from "node:fs/promises";\nimport path from "node:path";\nimport { fileURLToPath } from "node:url";\n\nconst __dirname = path.dirname(fileURLToPath(import.meta.url));\nconst data = JSON.parse(await readFile(path.join(__dirname, "data.json"), "utf8"));</code></pre>' +
             '<p>در Node مفاهیم مهم: <code>process.env</code> برای تنظیمات محیطی، <code>process.cwd()</code> برای پوشه‌ی اجرا، و <code>node:fs</code>، <code>node:path</code>، <code>node:crypto</code> و <code>node:events</code> به‌عنوان ماژول‌های داخلی.</p>' +
             '<p>برای وب فریم‌ورک‌ها: <strong>Express</strong> ساده و شناخته‌شده است؛ <strong>Fastify</strong> سریع‌تر با اعتبارسنجی اسکیما؛ <strong>Hono</strong> سبک و مدرن (مناسب Edge). مثال Express:</p>' +
-            '<pre data-lang="js"><code>import express from "express";\nconst app = express();\napp.use(express.json());\n\napp.get("/api/products", async (req, res) =&gt; {\n  const page = Number(req.query.page ?? 1);\n  const items = await db.products.findMany({ skip: (page - 1) * 20, take: 20 });\n  res.json({ items, page });\n});\n\napp.post("/api/products", async (req, res) =&gt; {\n  const product = await db.products.create({ data: req.body }); // اعتبارسنجی body فراموش نشود!\n  res.status(201).json(product);\n});\n\n// مدیریت خطای مرکزی\napp.use((err, req, res, next) =&gt; {\n  console.error(err);\n  res.status(err.status ?? 500).json({ message: err.message ?? "خطای سرور" });\n});\n\napp.listen(3000);</code></pre>' +
+            '<pre data-lang="js"><code>import express from "express";\n// db = کلاینت Prisma فرضی؛ wrapper یعنی در Express 4 هم خطای handler async به error handler می‌رسد\n// (در Express 5 این کار خودکار است، ولی wrapper کد را مستقل از نسخه می‌کند)\nconst asyncHandler = (fn) =&gt; (req, res, next) =&gt; Promise.resolve(fn(req, res, next)).catch(next);\n\nconst app = express();\napp.use(express.json({ limit: "100kb" }));\n\nfunction badRequest(message) {\n  return Object.assign(new Error(message), { status: 400, publicMessage: message });\n}\n\n// schema + whitelist: فقط همین فیلدها از body عبور می‌کنند؛\n// فیلدهای اضافه مثل id، isAdmin یا createdAt هرگز به دیتابیس نمی‌رسند (mass assignment)\nfunction parseProductInput(body) {\n  if (!body || typeof body !== "object" || Array.isArray(body)) throw badRequest("بدنه‌ی درخواست نامعتبر است");\n  const { name, price } = body;\n  if (typeof name !== "string" || !name.trim() || name.length &gt; 200) throw badRequest("نام محصول نامعتبر است");\n  if (!Number.isInteger(price) || price &lt; 0) throw badRequest("قیمت باید عدد صحیح نامنفی باشد");\n  return { name: name.trim(), price };\n}\n\napp.get("/api/products", asyncHandler(async (req, res) =&gt; {\n  // page/limit ورودی کاربرند: NaN، صفر، منفی و اعشاری را به بازه‌ی امن clamp کن\n  const parsedPage = Number(req.query.page ?? 1);\n  const parsedLimit = Number(req.query.limit ?? 20);\n  const page = Number.isInteger(parsedPage) ? Math.min(Math.max(parsedPage, 1), 10000) : 1;\n  const limit = Number.isInteger(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 100) : 20;\n  const items = await db.products.findMany({\n    skip: (page - 1) * limit, take: limit, orderBy: { id: "asc" },\n  });\n  res.json({ items, page, limit });\n}));\n\napp.post("/api/products", asyncHandler(async (req, res) =&gt; {\n  const data = parseProductInput(req.body); // نه خود req.body\n  const product = await db.products.create({ data });\n  res.status(201).json(product);\n}));\n\n// مدیریت خطای مرکزی: جزئیات فقط در لاگ سرور؛ به کلاینت پیام sanitize شده می‌رود\napp.use((err, req, res, next) =&gt; {\n  console.error(err);\n  const status = Number.isInteger(err.status) &amp;&amp; err.status &gt;= 400 &amp;&amp; err.status &lt; 500 ? err.status : 500;\n  const message = status &lt; 500 ? (err.publicMessage ?? "درخواست نامعتبر است") : "خطای سرور";\n  res.status(status).json({ error: { message } });\n});\n\napp.listen(3000);</code></pre>' +
+            '<p>در پروژه‌ی واقعی همین schema را با کتابخانه‌ای مثل zod یا valibot تعریف کن تا تایپ و اعتبارسنجی از یک منبع بیایند؛ اصل ثابت است: <strong>هرگز <code>req.body</code> را مستقیم به دیتابیس نده</strong> و <code>err.message</code> خام (که می‌تواند جزئیات داخلی مثل نام جدول یا مسیر فایل داشته باشد) را به کلاینت برنگردان.</p>' +
             '<p><strong>استریم‌ها</strong> برای فایل‌های بزرگ و پاسخ‌های حجیم: به‌جای خواندن کل فایل در حافظه، آن را تکه‌تکه منتقل کن (<code>fs.createReadStream</code>).</p>' +
             '<p><strong>ESM در برابر CommonJS:</strong> پروژه‌های جدید با <code>"type": "module"</code> و <code>import/export</code>. برخی کتابخانه‌های قدیمی فقط CommonJS هستند ولی معمولاً از ESM قابل import‌اند.</p>'
         },
@@ -100,6 +101,7 @@
             '<li><strong>CORS دقیق:</strong> فقط دامنه‌های مشخص را اجازه بده؛ <code>*</code> با کوکی و احراز هویت کار نمی‌کند و امن نیست.</li>' +
             '<li><strong>OAuth 2.0 / OIDC:</strong> وقتی می‌خواهی «ورود با گوگل» یا واگذاری دسترسی به سرویس دیگر را ممکن کنی.</li>' +
             '<li><strong>Versioning و مستندات زنده:</strong> API را مثل یک محصول با قرارداد روشن نگه دار؛ تغییر را به مصرف‌کننده‌ها اطلاع بده.</li>' +
+            '<li><strong>هماهنگی با درس‌های امنیت و احراز هویت:</strong> این درس محل مرجع مبانی API است و جزئیات توکن و کوکی در درس‌های «امنیت وب» و «احراز هویت» همین ماژول آمده است. نکته‌ی اتصال این دو: access token در حافظه و refresh token در کوکی HttpOnly یعنی endpoint تازه‌سازی کوکی‌محور است؛ پس برای آن بررسی <code>Origin</code> یا CSRF token هم بگذار و فقط به <code>SameSite</code> تکیه نکن.</li>' +
             '</ul>' +
             '<div class="callout tip"><span class="ci">💡</span><div><b>سؤال مصاحبه</b><p>«REST یا GraphQL؟» جواب خوب جواب مطلق نیست: به تعداد کلاینت‌ها، پیچیدگی داده، تیم و نیاز به کش بستگی دارد. مثال بزن که چرا در پروژه‌ات کدام را انتخاب کردی.</p></div></div>'
         }
@@ -136,14 +138,22 @@
           h: '<h3>CSRF — درخواست جعل‌شده از سایت دیگر</h3>' +
             '<p>وقتی احراز هویت با کوکی است، یک سایت مخرب می‌تواند فرمی بسازد که به API تو درخواست بفرستد و مرورگر کوکی کاربر را خودکار همراه کند. دفاع‌ها:</p>' +
             '<ul>' +
-            '<li>کوکی با <code>SameSite=Lax</code> یا <code>Strict</code>؛ برای درخواست‌های cross-site فرستاده نمی‌شود.</li>' +
+            '<li><strong><code>SameSite=Lax</code>:</strong> کوکی در درخواست‌های cross-site از نوع POST و fetch/XHR فرستاده نمی‌شود، اما در <strong>navigation سطح‌بالای cross-site با GET</strong> (کلیک روی لینک سایت دیگر به سمت سایت تو) فرستاده می‌شود. پس Lax به‌تنهایی کافی نیست.</li>' +
+            '<li><strong><code>SameSite=Strict</code>:</strong> حتی در navigation سطح‌بالای cross-site هم کوکی نمی‌رود؛ امن‌تر است ولی کاربری که از لینک ایمیل یا سایت دیگر می‌آید، در اولین بارگذاری «خارج از حساب» دیده می‌شود. برای کوکی نشست اصلی معمولاً Lax و برای کوکی‌های حساس (مثل refresh token) Strict انتخاب می‌شود.</li>' +
+            '<li><strong>endpoint تغییردهنده‌ی وضعیت با GET ممنوع:</strong> چون Lax در GET سطح‌بالا کوکی را می‌فرستد، اگر حذف/انتقال/تأیید با GET انجام شود، یک لینک یا حتی <code>&lt;img&gt;</code> در سایت مهاجم می‌تواند آن را به نام کاربر اجرا کند. عملیات تغییردهنده فقط با POST/PATCH/DELETE.</li>' +
+            '<li>برای عملیات حساس، علاوه بر SameSite، <strong>CSRF token</strong> در هدر سفارشی یا <strong>بررسی <code>Origin</code></strong> در سرور هم لازم است؛ SameSite یک لایه‌ی کاهنده‌ی ریسک است، نه جایگزین این دو.</li>' +
             '<li>توکن CSRF (مقدار یکتای هر session) در هدر سفارشی درخواست‌های تغییردهنده.</li>' +
             '<li>بررسی هدر <code>Origin</code>/<code>Referer</code> در سرور.</li>' +
             '<li>استفاده از Authorization: Bearer برای APIهای توکنی (چون مرورگر توکن را خودکار نمی‌فرستد).</li>' +
             '</ul>' +
             '<h3>Clickjacking و هدرهای امنیتی</h3>' +
-            '<pre data-lang="http"><code>Content-Security-Policy: default-src \'self\'; img-src \'self\' https://cdn.example.com data:; script-src \'self\' https://trusted.cdn.com; frame-ancestors \'none\'\nX-Content-Type-Options: nosniff\nReferrer-Policy: strict-origin-when-cross-origin\nStrict-Transport-Security: max-age=31536000; includeSubDomains</code></pre>' +
-            '<p><strong>CSP</strong> قوی‌ترین لایه‌ی دفاع در برابر XSS است: به مرورگر می‌گوید اسکریپت از کجاها مجاز است اجرا شود. inline script را ممنوع می‌کند (به‌جز nonce/hash) تا حتی اگر مهاجم HTML تزریق کند، اجرا نشود.</p>' +
+            '<pre data-lang="http"><code>Content-Security-Policy: default-src \'self\'; script-src \'self\' \'nonce-&lt;random-per-response&gt;\'; style-src \'self\'; img-src \'self\' data:; connect-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\'; frame-ancestors \'none\'\nX-Content-Type-Options: nosniff\nReferrer-Policy: strict-origin-when-cross-origin\nStrict-Transport-Security: max-age=31536000; includeSubDomains</code></pre>' +
+            '<p><strong>CSP دفاع اصلی در برابر XSS نیست؛ defense-in-depth است.</strong> دفاع اصلی همان output encoding درست در هر context (متن، attribute، URL) و sanitization با DOMPurify وقتی واقعاً HTML لازم داری است. CSP لایه‌ی دوم است: اگر با وجود آن‌ها تزریقی رخ داد، مرورگر جلوی اجرای اسکریپت تزریق‌شده را می‌گیرد و اثر حمله را کم می‌کند.</p>' +
+            '<ul>' +
+            '<li>منبع‌ها را تا جای ممکن محدود کن: <code>script-src \'self\'</code> به‌همراه <code>nonce</code> یکتا و تصادفی برای هر پاسخ (همان nonce روی تگ‌های script مجاز صفحه) یا <code>hash</code> اسکریپت‌های inline ثابت. اجازه دادن به یک CDN عمومی یعنی هر اسکریپتی که روی آن دامنه میزبانی شود (از جمله محتوای کاربر یا endpointهای JSONP) می‌تواند در صفحه‌ی تو اجرا شود؛ اسکریپت را خودت میزبانی کن.</li>' +
+            '<li>directiveهای پایه را فراموش نکن: <code>object-src \'none\'</code> (بدون plugin)، <code>base-uri \'self\'</code> (جلوگیری از دزدیدن آدرس‌های نسبی با تگ base تزریقی)، <code>form-action \'self\'</code> و <code>frame-ancestors</code> برای Clickjacking.</li>' +
+            '<li>اول با <code>Content-Security-Policy-Report-Only</code> شروع کن، گزارش تخلف‌ها را ببین و بعد enforce کن تا صفحه‌ی سالم را نشکنی.</li>' +
+            '</ul>' +
             '<p><strong>iframe:</strong> با <code>frame-ancestors \'none\'</code> یا <code>X-Frame-Options: DENY</code> جلوی قرار گرفتن سایتت داخل iframe دیگری را بگیر؛ برای embed کردن سرویس بیرونی هم از <code>sandbox</code> استفاده کن.</p>'
         },
         {
@@ -168,7 +178,7 @@
         q: 'کدام گزینه امن‌ترین محل نگه‌داری توکن نشست است؟',
         opts: ['localStorage', 'کوکی HttpOnly + Secure + SameSite', 'داخل کد جاوااسکریپت در فایل عمومی', 'در URL صفحه'],
         a: 1,
-        why: 'کوکی HttpOnly را جاوااسکریپت نمی‌تواند بخواند (ضد XSS) و Secure فقط روی HTTPS می‌فرستد؛ SameSite هم محافظت CSRF می‌دهد.'
+        why: 'کوکی HttpOnly را جاوااسکریپت نمی‌تواند بخواند (ضد XSS) و Secure فقط روی HTTPS می‌فرستد؛ SameSite هم ریسک CSRF را کم می‌کند، ولی برای عملیات حساس همچنان CSRF token یا بررسی Origin لازم است.'
       }
     },
     {
@@ -233,58 +243,47 @@
     },
     {
       id: 'algorithms-big-o',
-      title: 'الگوریتم‌ها، ساختار داده و Big-O',
+      title: 'Big-O و انتخاب ساختار داده در فرانت‌اند',
       mins: '۹',
       lvl: 'mid',
-      summary: 'چرا مهندس فرانت‌اند هم به Big-O نیاز دارد؟ آرایه، Map، Set، پشته، صف، درخت و الگوریتم‌های پرتکرار در مصاحبه و کد روزمره.',
+      summary: 'Big-O به زبان ساده و انتخاب ساختار داده برای مسئله‌ی واقعی فرانت‌اند: هزینه‌ی الگوریتم داخل UI کجا دیده می‌شود؟ تمرین مصاحبه در بانک ۶۶ الگوریتم سایت است و اینجا تکرار نمی‌شود.',
       tags: ['algorithms', 'data structures', 'big o', 'complexity', 'map', 'interview'],
       sections: [
         {
           t: 'Big-O: زبان سنجش رشد',
-          h: '<p>Big-O می‌گوید وقتی اندازه‌ی ورودی (n) بزرگ می‌شود، زمان یا حافظه‌ی الگوریتم چقدر رشد می‌کند. ثابت‌ها را نادیده می‌گیرد و بدترین حالت را می‌سنجد. برای nهای کوچک فرقی نمی‌کند؛ برای nهای بزرگ (مثلاً هزاران آیتم) تفاوت بین O(n²) و O(n log n) بین «فریز شدن» و «روان بودن» است.</p>' +
+          h: '<p>Big-O یک <strong>کران بالای مجانبی</strong> است: می‌گوید وقتی اندازه‌ی ورودی (n) بزرگ می‌شود، زمان یا حافظه‌ی الگوریتم حداکثر با چه نرخی رشد می‌کند. Big-O ذاتاً «بدترین حالت» نیست؛ همین نماد برای تحلیل best case، average case، worst case و حالت مستهلک (amortized) هم به کار می‌رود و باید بگویی کدام را منظورت است. ثابت‌ها و جمله‌های کوچک‌تر نادیده گرفته می‌شوند، پس برای nهای کوچک ممکن است الگوریتم «بدتر» سریع‌تر باشد؛ برای nهای بزرگ (هزاران آیتم در یک لیست) تفاوت O(n²) و O(n log n) تفاوت «فریز شدن» و «روان بودن» UI است.</p>' +
             '<div class="table-wrap"><table><thead><tr><th>پیچیدگی</th><th>نام</th><th>مثال روزمره</th></tr></thead><tbody>' +
-            '<tr><td><code>O(1)</code></td><td>ثابت</td><td>دسترسی به ایندکس آرایه، <code>Map.get</code>، <code>Set.has</code></td></tr>' +
+            '<tr><td><code>O(1)</code></td><td>ثابت</td><td>دسترسی به ایندکس آرایه؛ <code>Map.get</code> و <code>Set.has</code> به‌طور میانگین/مستهلک</td></tr>' +
             '<tr><td><code>O(log n)</code></td><td>لگاریتمی</td><td>جستجوی دودویی در آرایه‌ی مرتب</td></tr>' +
             '<tr><td><code>O(n)</code></td><td>خطی</td><td>یک بار گشتن آرایه (<code>map</code>/<code>filter</code>)</td></tr>' +
-            '<tr><td><code>O(n log n)</code></td><td>خطی-لگاریتمی</td><td>مرتب‌سازی خوب (<code>sort</code>)</td></tr>' +
+            '<tr><td><code>O(n log n)</code></td><td>خطی-لگاریتمی</td><td><code>sort</code> — وابسته به پیاده‌سازی موتور و شکل ورودی؛ موتورهای مدرن معمولاً در بدترین حالت O(n log n) و برای ورودی تقریباً مرتب نزدیک O(n) هستند، به‌علاوه‌ی هزینه‌ی خود comparator</td></tr>' +
             '<tr><td><code>O(n²)</code></td><td>مربعی</td><td>حلقه‌ی تو در تو؛ جستجوی خطی داخل حلقه</td></tr>' +
             '<tr><td><code>O(2ⁿ)</code> / <code>O(n!)</code></td><td>نمایی / فاکتوریل</td><td>زیرمسئله‌های تکراری بدون کش، جایگشت‌ها</td></tr>' +
             '</tbody></table></div>' +
             '<pre data-lang="js"><code>// O(n²) — برای هر آیتم کل آرایه را می‌گردد\nfunction hasDuplicateSlow(items) {\n  for (let i = 0; i &lt; items.length; i++)\n    for (let j = i + 1; j &lt; items.length; j++)\n      if (items[i] === items[j]) return true;\n  return false;\n}\n\n// O(n) — با Set\nfunction hasDuplicate(items) {\n  const seen = new Set();\n  for (const item of items) {\n    if (seen.has(item)) return true;\n    seen.add(item);\n  }\n  return false;\n}</code></pre>' +
-            '<div class="callout"><span class="ci">💡</span><div><b>قانون تجربه</b><p>در فرانت‌اند، هر جا حلقه‌ی تو در تو دیدی، به Map/Set فکر کن: به‌جای جستجوی خطی در آرایه، یک بار ایندکس بساز و بعد O(1) جستجو کن.</p></div></div>'
+            '<div class="callout"><span class="ci">💡</span><div><b>قانون تجربه</b><p>در فرانت‌اند، هر جا حلقه‌ی تو در تو یا <code>find</code>/<code>includes</code> داخل حلقه دیدی، به Map/Set فکر کن: یک بار ایندکس بساز و بعد هر جستجو به‌طور میانگین O(1) می‌شود. هزینه‌ی ساختن ایندکس O(n) و حافظه‌ی اضافه را هم در حساب بیاور.</p></div></div>'
         },
         {
-          t: 'ساختارهای داده در جاوااسکریپت',
+          t: 'انتخاب ساختار داده برای مسئله‌ی واقعی فرانت‌اند',
           h: '<ul>' +
-            '<li><strong>Array:</strong> دسترسی با ایندکس O(1)، جستجو O(n)، <code>push/pop</code> O(1)، <code>unshift/shift</code> O(n). برای صف از آرایه با shift در حلقه استفاده نکن؛ با یک اشاره‌گر (head index) یا ساختار مشابه کار کن.</li>' +
-            '<li><strong>Map:</strong> جفت کلید-مقدار با هر نوع کلید، حفظ ترتیب ورود، <code>get/set/has/delete</code> O(1). برای کش، ایندکس با id، شمارش تکرار.</li>' +
-            '<li><strong>Set:</strong> مجموعه‌ی یکتا با <code>add/has/delete</code> O(1). حذف تکراری‌ها و بررسی عضویت.</li>' +
+            '<li><strong>Array:</strong> وقتی ترتیب و رندر لیست مهم است. دسترسی با ایندکس O(1)، جستجو O(n)، <code>push/pop</code> به‌طور مستهلک O(1)، <code>unshift/shift</code> از O(n) چون بقیه‌ی عناصر جابه‌جا می‌شوند. برای صف از <code>shift</code> در حلقه استفاده نکن؛ اشاره‌گر head نگه دار.</li>' +
+            '<li><strong>Map:</strong> ایندکس با id برای join کردن دو لیست، کش نتیجه و شمارش تکرار. <code>get/set/has/delete</code> به‌طور میانگین/مستهلک O(1) است (در بدترین حالتِ برخوردهای hash می‌تواند بدتر شود) و ترتیب ورود حفظ می‌شود.</li>' +
+            '<li><strong>Set:</strong> آیتم‌های انتخاب‌شده، حذف تکراری‌ها و بررسی عضویت؛ <code>add/has/delete</code> به‌طور میانگین/مستهلک O(1).</li>' +
             '<li><strong>WeakMap/WeakSet:</strong> کلیدها شیء هستند و مانع Garbage Collection نمی‌شوند؛ مناسب متادیتای همراه شیء.</li>' +
-            '<li><strong>Stack و Queue:</strong> جاوااسکریپت مستقیم ندارد ولی با آرایه یا لیست پیوندی پیاده می‌شود؛ در الگوریتم‌ها (DFS، BFS، مسیریابی) پرکاربردند.</li>' +
-            '<li><strong>درخت و گراف:</strong> ساختار منو، دسته‌بندی محصولات، وابستگی‌ها و نمودارها. پیمایش با BFS (کوتاه‌ترین مسیر در گراف بدون وزن) و DFS (جستجوی عمیق، تشخیص چرخه).</li>' +
+            '<li><strong>Stack و Queue:</strong> تاریخچه‌ی undo/redo و ناوبری با Stack؛ صف کارهای پس‌زمینه و پردازش تکه‌ای لیست بزرگ با Queue (با اشاره‌گر head روی آرایه).</li>' +
+            '<li><strong>درخت:</strong> منو و دسته‌بندی تودرتو؛ برای رندر، اول آن را به لیست تختِ ردیف‌های قابل‌مشاهده تبدیل کن تا virtualization و صفحه‌بندی ساده شود. پیمایش عمیق (DFS) و سطحی (BFS) و بقیه‌ی الگوهای مصاحبه‌ای در بانک ۶۶ الگوریتم تمرین می‌شوند.</li>' +
             '</ul>' +
-            '<pre data-lang="js"><code>// الگوی پرکاربرد: گروه‌بندی با Map در یک پاس O(n)\nfunction groupBy(items, keyFn) {\n  const map = new Map();\n  for (const item of items) {\n    const key = keyFn(item);\n    if (!map.has(key)) map.set(key, []);\n    map.get(key).push(item);\n  }\n  return map;\n}\n\n// پنجره‌ی لغزان (Sliding Window): طولانی‌ترین زیررشته بدون تکرار O(n)\nfunction longestUnique(s) {\n  const last = new Map();\n  let start = 0, best = 0;\n  for (let i = 0; i &lt; s.length; i++) {\n    if (last.has(s[i]) &amp;&amp; last.get(s[i]) &gt;= start) start = last.get(s[i]) + 1;\n    last.set(s[i], i);\n    best = Math.max(best, i - start + 1);\n  }\n  return best;\n}\n\n// جستجوی دودویی O(log n) روی آرایه‌ی مرتب\nfunction binarySearch(arr, target) {\n  let lo = 0, hi = arr.length - 1;\n  while (lo &lt;= hi) {\n    const mid = (lo + hi) &gt;&gt; 1;\n    if (arr[mid] === target) return mid;\n    if (arr[mid] &lt; target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}</code></pre>'
+            '<pre data-lang="js"><code>// join دو لیست: O(n × m) با find داخل حلقه، در برابر O(n + m) با ایندکس Map\nconst userById = new Map(users.map((u) =&gt; [u.id, u]));\nconst rows = orders.map((o) =&gt; ({ ...o, user: userById.get(o.userId) }));\n\n// گروه‌بندی در یک پاس O(n) — مثلاً سفارش‌ها بر اساس وضعیت برای ستون‌های کانبان\nfunction groupBy(items, keyFn) {\n  const map = new Map();\n  for (const item of items) {\n    const key = keyFn(item);\n    if (!map.has(key)) map.set(key, []);\n    map.get(key).push(item);\n  }\n  return map;\n}</code></pre>'
         },
         {
-          t: 'الگوریتم‌های مصاحبه و راهبرد حل مسئله',
-          h: '<p>در مصاحبه‌های فرانت‌اند و مهندسی نرم‌افزار این موضوعات بیشتر تکرار می‌شوند:</p>' +
-            '<ul>' +
-            '<li><strong>قالب‌بندی و تحلیل داده:</strong> groupBy، شمارش تکرار، مرتب‌سازی سفارشی، ادغام لیست‌ها، حذف تکراری‌ها.</li>' +
-            '<li><strong>دو اشاره‌گر / پنجره‌ی لغزان:</strong> مجموع زیرآرایه، رشته‌ی پلیندروم، طولانی‌ترین زیررشته.</li>' +
-            '<li><strong>Hash Map:</strong> Two Sum، آناگرام، گروه‌بندی، cache با LRU (با Map و مرتب‌سازی ترتیب).</li>' +
-            '<li><strong>بازگشتی (Recursion) و درخت:</strong> پیمایش درخت منو، flatten کردن آبجکت تودرتو، clone عمیق، memoization.</li>' +
-            '<li><strong>صف و پشته:</strong> متعادل‌کننده‌ی پرانتزها، اعتبارسنجی مسیر، BFS/DFS.</li>' +
-            '<li><strong>Debounce/Throttle و Promise:</strong> الگوریتم‌های async هم در مصاحبه‌ی فرانت‌اند پرتکرارند (مثلاً پیاده‌سازی Promise.all به صورت دستی).</li>' +
+          t: 'هزینه‌ی الگوریتم داخل UI و تمرین مصاحبه',
+          h: '<ul>' +
+            '<li><strong>مسیر رندر را سبک نگه دار:</strong> filter/sort/groupBy روی لیست بزرگ در هر رندر یا هر keystroke یعنی کار تکراری روی main thread و افت فریم. نتیجه را با ورودی ثابت memoize کن (مثلاً <code>useMemo</code>)، جستجو را debounce کن و برای جستجوی متنی ایندکس از پیش بساز.</li>' +
+            '<li><strong>DOM هم هزینه دارد:</strong> حتی الگوریتم O(n) اگر هزاران گره DOM بسازد کند است؛ برای لیست بلند virtualization یا صفحه‌بندی، و برای درخت منو فقط ردیف‌های باز را رندر کن.</li>' +
+            '<li><strong>ثابت‌ها و تخصیص حافظه:</strong> Big-O ثابت‌ها را پنهان می‌کند؛ ساختن آبجکت و آرایه‌ی میانی زیاد یعنی فشار روی Garbage Collection. اول با Profiler اندازه بگیر، بعد بهینه کن؛ بهینه‌سازی حدسی روی n کوچک معمولاً فقط کد را پیچیده می‌کند.</li>' +
+            '<li><strong>کار سنگین را از main thread بیرون ببر:</strong> اگر محاسبه ذاتاً بزرگ است (پارس، تبدیل داده‌ی حجیم)، Web Worker یا سرور جای آن است، نه ریزبهینه‌سازی حلقه.</li>' +
             '</ul>' +
-            '<h3>روش حل در مصاحبه</h3>' +
-            '<ol>' +
-            '<li>سؤال را تکرار و مثال‌ها و ورودی‌های لبه (خالی، تکراری، منفی، بزرگ) را روشن کن.</li>' +
-            '<li>راه‌حل ساده‌ی درست را بگو (حتی O(n²)) و بعد بهبودش بده.</li>' +
-            '<li>قبل از کدنویسی، پیچیدگی زمانی و حافظه‌ی راه‌حل نهایی را بگو.</li>' +
-            '<li>کد را تمیز بنویس، با نام‌های معنادار؛ حین کد بلند فکر کن و فرض‌هایت را بگو.</li>' +
-            '<li>با مثال تست کن، بعد بهینه‌سازی کن.</li>' +
-            '</ol>' +
-            '<div class="callout tip"><span class="ci">🛠</span><div><b>تمرین روزانه</b><p>هفته‌ای ۲–۳ مسئله‌ی سطح آسان/متوسط (NeetCode، LeetCode) کافی است اگر مرتب باشد. هدف حفظ کردن جواب‌ها نیست؛ شناختن الگوها و توضیح شفاف راه‌حل است.</p></div></div>'
+            '<div class="callout tip"><span class="ci">🛠</span><div><b>تمرین مصاحبه اینجاست، نه در این درس</b><p>الگوهای مصاحبه‌ای — دو اشاره‌گر، پنجره‌ی لغزان، جستجوی دودویی، BFS/DFS، بازگشتی و memoization، LRU و بقیه — در <strong>بانک ۶۶ الگوریتم</strong> همین سایت با تمرین آمده‌اند؛ برای آماده‌سازی مصاحبه سراغ همان بانک برو. این درس فقط برای تصمیم روزمره است: کدام ساختار داده، با چه هزینه‌ای، داخل UI واقعی.</p></div></div>'
         }
       ],
       demo: 'big-o',
@@ -293,7 +292,7 @@
         q: 'یافتن تکراری در آرایه‌ای با n عنصر با Set چند وقت می‌برد؟',
         opts: ['O(n²)', 'O(n log n)', 'O(n)', 'O(1)'],
         a: 2,
-        why: 'آرایه را یک بار می‌گردیم و هر بررسی عضویت در Set از O(1) است؛ پس کل کار خطی است.'
+        why: 'آرایه را یک بار می‌گردیم و هر بررسی عضویت در Set به‌طور میانگین O(1) است؛ پس کل کار به‌طور میانگین خطی است.'
       }
     },
 {
@@ -336,7 +335,7 @@
             '<li><strong>الگوریتم را ثابت کن:</strong> سرور فقط الگوریتم انتظار رفته (مثلاً RS256) را قبول کند؛ به <code>alg: "none"</code> اعتماد نکن.</li>' +
             '<li><strong>الگوی توکن دوگانه:</strong> access token کوتاه‌عمر (۵ تا ۱۵ دقیقه) و refresh token بلندعمر که قابل ابطال است و با چرخش (rotation) و تشخیص استفاده‌ی مجدد کار می‌کند.</li>' +
             '<li><strong>رمز عبور:</strong> با الگوریتم کند و مناسب مثل Argon2id یا bcrypt با salt ذخیره کن؛ هرگز SHA-256 ساده.</li>' +
-            '<li><strong>CSRF و XSS:</strong> کوکی نشست را با <code>SameSite=Lax</code> یا <code>Strict</code> و در صورت نیاز CSRF token محافظت کن؛ توکن را در localStorage نگه ندار.</li>' +
+            '<li><strong>CSRF و XSS:</strong> کوکی نشست را با <code>SameSite=Lax</code> (یا <code>Strict</code> برای کوکی‌های حساس مثل refresh token) بگذار، اما یادت باشد Lax در navigation سطح‌بالای cross-site با GET کوکی را می‌فرستد؛ پس عملیات تغییردهنده با GET انجام نشود و برای عملیات حساس CSRF token یا بررسی <code>Origin</code> هم داشته باش. توکن را در localStorage نگه ندار.</li>' +
             '<li><strong>در کنترل دسترسی:</strong> هر endpoint باید مجوز را خودش چک کند؛ مخفی کردن دکمه در UI امنیت نیست.</li>' +
             '<li><strong>Identification:</strong> خطای ورود پیام مبهم «نام کاربری یا رمز اشتباه است» بده تا مشخص نشود کدام حساب وجود دارد؛ نرخ تلاش را محدود کن.</li>' +
             '</ul>' +
@@ -378,7 +377,8 @@
             '<li><strong>Stampede (Thundering Herd):</strong> وقتی یک کلید پرطرفدار منقضی می‌شود، صدها درخواست همزمان به دیتابیس می‌زنند. راه‌حل: قفل توزیع‌شده یا single-flight کردن محاسبه.</li>' +
             '<li><strong>TTL تصادفی:</strong> به مدت کش کمی نویز اضافه کن تا انقضاها همزمان نشوند.</li>' +
             '</ul>' +
-            '<pre data-lang="js"><code>async function getProduct(id) {\n  const key = `product:${id}`;\n  const hit = await redis.get(key);\n  if (hit) return JSON.parse(hit);\n\n  const product = await db.product.find(id);\n  await redis.set(key, JSON.stringify(product), "EX", 60 + Math.floor(Math.random() * 30));\n  return product;\n}\n\n// الگوی قفل برای جلوگیری از stampede\nconst lock = await redis.set(`lock:${key}`, "1", "NX", "EX", 5);</code></pre>' +
+            '<pre data-lang="js"><code>import { randomUUID } from "node:crypto";\n\nconst sleep = (ms) =&gt; new Promise((resolve) =&gt; setTimeout(resolve, ms));\n\n// release اتمیک: فقط اگر قفل هنوز مال ماست حذفش کن (چک و حذف در یک اسکریپت Lua)\nconst RELEASE_LOCK = `\n  if redis.call("get", KEYS[1]) == ARGV[1] then\n    return redis.call("del", KEYS[1])\n  end\n  return 0`;\n\nasync function getProduct(id) {\n  const key = `product:${id}`;\n  const hit = await redis.get(key);\n  if (hit) return JSON.parse(hit);\n\n  // token یکتا برای هر دارنده‌ی قفل؛ بدون آن ممکن است قفلِ دیگری را آزاد کنی\n  const token = randomUUID();\n  const acquired = await redis.set(`lock:${key}`, token, "NX", "EX", 5);\n\n  if (!acquired) {\n    // درخواست‌های دیگر: انتظار محدود برای پر شدن کش توسط دارنده‌ی قفل\n    for (let i = 0; i &lt; 20; i++) {\n      await sleep(50);\n      const filled = await redis.get(key);\n      if (filled) return JSON.parse(filled);\n    }\n    // بعد از مهلت: نسخه‌ی stale (اگر هست) بهتر از هجوم همزمان به دیتابیس است\n    const stale = await redis.get(`stale:${key}`);\n    if (stale) return JSON.parse(stale);\n    throw new Error("product cache is being rebuilt, retry shortly");\n  }\n\n  try {\n    // double-check: شاید بین خواندن اول و گرفتن قفل، کش پر شده باشد\n    const again = await redis.get(key);\n    if (again) return JSON.parse(again);\n    const product = await db.product.find(id);\n    const ttl = 60 + Math.floor(Math.random() * 30); // TTL تصادفی ضد stampede\n    await redis.set(key, JSON.stringify(product), "EX", ttl);\n    await redis.set(`stale:${key}`, JSON.stringify(product), "EX", 600);\n    return product;\n  } finally {\n    await redis.eval(RELEASE_LOCK, 1, `lock:${key}`, token);\n  }\n}</code></pre>' +
+            '<div class="callout warn"><span class="ci">⚠️</span><div><b>قفل توزیع‌شده جایگزین constraint دیتابیس نیست</b><p>این قفل فقط برای کم کردن stampede روی کش است. اگر TTL قفل تمام شود، ساعت‌ها اختلاف داشته باشند یا Redis failover کند، دو دارنده همزمان ممکن است. برای درستی داده (مثلاً «سفارش تکراری ساخته نشود») تکیه‌گاه باید unique constraint و تراکنش خود دیتابیس باشد، نه قفل Redis.</p></div></div>' +
             '<p>کش مناسب برای داده‌های پرخواننده و کم‌نویسنده مثل کاتالوگ، تنظیمات، پروفایل عمومی و نتیجه‌ی کوئری‌های سنگین. کش را همیشه با تغییر داده باطل کن (یا TTL کوتاه بگذار) و «آبدار بودن» پاسخ‌های شخصی‌سازی‌شده را فراموش نکن.</p>'
         },
         {
@@ -389,9 +389,12 @@
             '<li><strong>تلاش مجدد و Dead Letter Queue:</strong> برای خطاهای گذرا back-off نمایی بگذار و بعد از چند تلاش پیام را به DLQ بفرست تا بررسی دستی شود.</li>' +
             '<li><strong>Delay و زمان‌بندی:</strong> کارهای آینده (یادآوری، انقضای سبد) با delayed job یا cron.</li>' +
             '<li><strong>مشاهده‌پذیری صف:</strong> طول صف، نرخ پردازش، نرخ خطا و زمان انتظار را اندازه بگیر؛ هشدار روی رشد صف.</li>' +
-            '<li><strong>تراکنش + صف:</strong> پیام را بعد از commit دیتابیس بفرست (Outbox Pattern) تا در صورت خطا پیام گم یا تکراری نشود.</li>' +
+            '<li><strong>Transactional Outbox:</strong> «اول commit کن، بعد پیام را بفرست» غلط است؛ اگر پروسه بین commit و ارسال crash کند، پیام برای همیشه گم می‌شود (مشکل dual-write). در Outbox رکورد پیام <strong>داخل همان تراکنش دیتابیس</strong> و در جدول <code>outbox</code> نوشته می‌شود، پس یا هر دو با هم commit می‌شوند یا هیچ‌کدام. یک relay جداگانه رکوردهای منتشرنشده را می‌خواند، به صف منتشر می‌کند و وضعیت ارسال را در همان جدول ثبت می‌کند. crash بین commit و ارسال چیزی را گم نمی‌کند، چون رکورد پیام در دیتابیس مانده و relay بعد از برگشت آن را می‌فرستد.</li>' +
+            '<li><strong>Outbox هم at-least-once است:</strong> اگر relay بعد از انتشار و قبل از ثبت وضعیت crash کند، پیام دوباره منتشر می‌شود؛ پس مصرف‌کننده همچنان باید idempotent باشد (کلید یکتای پیام + جدول پردازش‌شده‌ها یا claim اتمیک، مثل مثال کارگر پایین).</li>' +
             '</ul>' +
-            '<pre data-lang="js"><code>// کارگر با BullMQ\nconst worker = new Worker("emails", async (job) => {\n  const { orderId } = job.data;\n  if (await processed(orderId, "order-email")) return; // idempotent\n  await mailer.sendOrderConfirmation(orderId);\n  await markProcessed(orderId, "order-email");\n}, { connection: redis, concurrency: 5 });\n\nworker.on("failed", (job, err) => log.error({ jobId: job.id, err }));</code></pre>' +
+            '<pre data-lang="js"><code>// کارگر با BullMQ — claim اتمیک قبل از side effect\n// جدول email_jobs: ستون order_id با unique constraint، status و claim_id و claimed_at\nimport { randomUUID } from "node:crypto";\n\nconst worker = new Worker("emails", async (job) =&gt; {\n  const { orderId } = job.data;\n  const claimId = randomUUID();\n\n  // یک دستور اتمیک: یا این کارگر رکورد را claim می‌کند، یا هیچ ردیفی برنمی‌گردد\n  // (کارگر دیگری در حال ارسال است، قبلاً sent شده، یا lease کارگر قبلی هنوز تمام نشده)\n  const claim = await db.query(\n    `INSERT INTO email_jobs (order_id, status, claim_id, claimed_at)\n     VALUES ($1, \'processing\', $2, now())\n     ON CONFLICT (order_id) DO UPDATE\n       SET status = \'processing\', claim_id = EXCLUDED.claim_id, claimed_at = now()\n       WHERE email_jobs.status = \'pending\'\n          OR (email_jobs.status = \'processing\'\n              AND email_jobs.claimed_at &lt; now() - interval \'5 minutes\')\n     RETURNING order_id`,\n    [orderId, claimId],\n  );\n  if (!claim.rows[0]) return; // دیگری گرفته یا قبلاً ارسال شده\n\n  try {\n    // idempotency key ثابت برای سرویس خارجی: تلاش مجدد همان کلید را می‌فرستد\n    await mailer.sendOrderConfirmation(orderId, {\n      idempotencyKey: `order-email:${orderId}`,\n    });\n    await db.query(\n      "UPDATE email_jobs SET status = \'sent\' WHERE order_id = $1 AND claim_id = $2",\n      [orderId, claimId],\n    );\n  } catch (err) {\n    // claim را آزاد کن تا تلاش مجدد BullMQ بتواند دوباره بگیردش\n    await db.query(\n      "UPDATE email_jobs SET status = \'pending\' WHERE order_id = $1 AND claim_id = $2 AND status = \'processing\'",\n      [orderId, claimId],\n    );\n    throw err;\n  }\n}, { connection: redis, concurrency: 5 });\n\nworker.on("failed", (job, err) =&gt; log.error({ jobId: job.id, err }));</code></pre>' +
+            '<p>ترتیب «اول بررسی کن پردازش شده یا نه، بعد بفرست، بعد ثبت کن» race دارد: دو کارگر همزمان هر دو «پردازش نشده» می‌بینند و هر دو ایمیل می‌فرستند، و crash بین ارسال و ثبت هم ارسال تکراری می‌سازد. برای همین claim باید <strong>قبل از side effect</strong> و به‌صورت اتمیک انجام شود (unique constraint یا تغییر وضعیت تراکنشی مثل بالا؛ lease پنج‌دقیقه‌ای هم رکورد کارگر crash‌کرده را قابل بازیابی می‌کند).</p>' +
+            '<div class="callout warn"><span class="ci">⚠️</span><div><b>ارسال دقیقاً یک‌بار (exactly-once) تضمین‌پذیر نیست</b><p>تحویل صف at-least-once است و ایمیل یک side effect بیرون از تراکنش دیتابیس توست؛ اگر پاسخ سرویس ایمیل در شبکه گم شود، نمی‌دانی ارسال انجام شده یا نه. هدف واقع‌بینانه effectively-once است: claim اتمیک + idempotency key ثابت نزد سرویس خارجی (اگر پشتیبانی کند، تلاش مجدد را خودش deduplicate می‌کند) + پذیرش اینکه بدون پشتیبانی سرویس، احتمال نادر ایمیل تکراری صفر نمی‌شود.</p></div></div>' +
             '<div class="callout info"><span class="ci">🔎</span><div><b>Rate Limiting</b><p>الگوریتم‌های رایج محدودسازی نرخ هم روی کش/Redis پیاده می‌شوند: Token Bucket یا Sliding Window. کلید را بر اساس کاربر، IP یا API Key بگذار و پاسخ 429 همراه با هدرهای <code>Retry-After</code> و <code>X-RateLimit-*</code> برگردان.</p></div></div>'
         }
       ],
@@ -404,54 +407,54 @@
     },
     {
       id: 'databases-in-practice',
-      title: 'SQL در عمل: ایندکس، تراکنش و انتخاب NoSQL',
+      title: 'SQL در عمل: نقشه‌ی اجرا، قفل و ایزولاسیون',
       mins: '۱۰',
       lvl: 'senior',
-      summary: 'فراتر از CRUD: ایندکس و نقشه‌ی اجرای کوئری، تراکنش و سطح ایزولاسیون، N+1، مهاجرت‌ها و اینکه کدام دیتابیس برای چه کاری ساخته شده است.',
-      tags: ['sql', 'index', 'transaction', 'acid', 'nosql', 'postgres', 'mongodb', 'migrations'],
+      summary: 'لایه‌ی عملیاتی پایگاه داده: خواندن query plan با EXPLAIN، ایندکس پیشرفته، locking و deadlock، سطح‌های isolation و تمرین. مبانی (SQL/NoSQL، ACID، مدل‌سازی) در درس «پایگاه داده و مدل‌سازی» همین ماژول آمده و اینجا تکرار نمی‌شود.',
+      tags: ['sql', 'explain', 'query plan', 'locking', 'isolation', 'postgres', 'index'],
       sections: [
         {
-          t: 'ایندکس و نقشه‌ی اجرا',
-          h: '<p>ایندکس مثل فهرست کتاب است: بدون آن دیتابیس باید همه‌ی ردیف‌ها را اسکن کند. اما هر ایندکس نوشتن را کمی کندتر و فضای دیسک را بیشتر می‌کند؛ پس فقط برای ستون‌هایی که در <code>WHERE</code>، <code>JOIN</code>، <code>ORDER BY</code> و <code>GROUP BY</code> استفاده می‌شوند و گزینش‌پذیری کافی دارند ساخته می‌شود.</p>' +
-            '<pre data-lang="sql"><code>-- کوئری پرتکرار: سفارش‌های یک کاربر به ترتیب تاریخ\nCREATE INDEX idx_orders_user_created ON orders (user_id, created_at DESC);\n\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE user_id = 42\nORDER BY created_at DESC\nLIMIT 20;</code></pre>' +
+          t: 'نقشه‌ی اجرا: EXPLAIN را چطور بخوانیم؟',
+          h: '<p>مفاهیم پایه‌ی ایندکس و تراکنش را در درس «پایگاه داده و مدل‌سازی» دیدی؛ اینجا سؤال عملی است: کوئری کند شده، از کجا بفهمم چرا؟ جواب نقشه‌ی اجراست، نه حدس.</p>' +
+            '<pre data-lang="sql"><code>-- ایندکس مرکب + covering: ستون‌های خروجی داخل خود ایندکس‌اند\nCREATE INDEX idx_orders_user_created\n  ON orders (user_id, created_at DESC) INCLUDE (status, total);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT id, status, total, created_at\nFROM orders\nWHERE user_id = 42\n  AND created_at &gt;= \'2026-01-01\'\n  AND created_at &lt;  \'2026-02-01\'\nORDER BY created_at DESC\nLIMIT 20;</code></pre>' +
             '<ul>' +
-            '<li><strong>Index مرکب:</strong> ترتیب ستون‌ها مهم است؛ <code>(user_id, status)</code> برای فیلتر روی <code>user_id</code> و هر دو خوب است، اما برای فیلتر فقط <code>status</code> نه.</li>' +
-            '<li><strong>Sargable:</strong> نوشتن <code>WHERE DATE(created_at) = "2026-01-01"</code> ایندکس را بی‌اثر می‌کند؛ بازه‌ی <code>created_at &gt;= ... AND &lt; ...</code> بنویس.</li>' +
-            '<li><strong>Covering Index:</strong> اگر ایندکس همه‌ی ستون‌های موردنیاز کوئری را داشته باشد، دیتابیس حتی به جدول اصلی نمی‌رود.</li>' +
-            '<li><strong>N+1:</strong> گرفتن لیست محصولات و بعد برای هر کدام یک کوئری برای دسته‌بندی، کلاسیک‌ترین مشکل فرانت+بک است؛ با <code>JOIN</code>، <code>IN</code> یا <code>include</code> در ORM حلش کن.</li>' +
-            '<li><strong>Nقشه‌ی اجرا:</strong> در Postgres با <code>EXPLAIN ANALYZE</code> ببین آیا Seq Scan روی جدول بزرگ داری، تخمین ردیف‌ها درست است و کدام مرحله بیشترین زمان را می‌برد.</li>' +
+            '<li><strong>Sargable بنویس:</strong> <code>WHERE DATE(created_at) = \'2026-01-01\'</code> ایندکس روی <code>created_at</code> را بی‌اثر می‌کند، چون تابع باید برای هر ردیف حساب شود؛ بازه‌ی مستقیم روی خود ستون بنویس: <code>created_at &gt;= \'2026-01-01\' AND created_at &lt; \'2026-01-02\'</code>. در PostgreSQL نقل‌قول دوتایی شناسه (نام ستون) است، نه رشته؛ رشته با نقل‌قول تکی نوشته می‌شود. مرز روز را هم با timezone مشخص کن، وگرنه «اول ژانویه» برای هر سرور یک لحظه‌ی متفاوت است.</li>' +
+            '<li><strong>Seq Scan همیشه بد نیست:</strong> روی جدول کوچک یا وقتی بیشتر ردیف‌ها برمی‌گردند، اسکن کامل انتخاب درست دیتابیس است. زنگ خطر وقتی است که جدول بزرگ است، فیلتر گزینش‌پذیر است و باز Seq Scan می‌بینی.</li>' +
+            '<li><strong>تخمین در برابر واقعیت:</strong> اختلاف زیاد <code>rows</code> تخمینی با <code>actual rows</code> یعنی آمار دیتابیس کهنه یا توزیع داده نامتوازن است؛ <code>ANALYZE</code> و بازبینی شرط‌ها را بررسی کن، چون انتخاب plan بر اساس همان تخمین‌هاست.</li>' +
+            '<li><strong><code>loops</code> بزرگ</strong> یعنی یک گره از plan بارها اجرا شده؛ همان‌جا N+1 خودش را نشان می‌دهد (درمانش در درس پایگاه داده آمد: join یا include، نه کوئری در حلقه).</li>' +
+            '<li><strong>ایندکس پیشرفته:</strong> partial index برای زیرمجموعه‌ی پرتکرار (<code>WHERE status = \'pending\'</code>)، expression index فقط اگر واقعاً همیشه با همان تابع فیلتر می‌کنی، و covering با <code>INCLUDE</code> تا دیتابیس به جدول اصلی نرود. هر ایندکس هزینه‌ی نوشتن و دیسک دارد؛ ایندکس استفاده‌نشده را از آمار پیدا و حذف کن.</li>' +
+            '<li><strong>هشدار:</strong> <code>EXPLAIN ANALYZE</code> کوئری را واقعاً اجرا می‌کند؛ برای UPDATE و DELETE آن را داخل <code>BEGIN</code> ... <code>ROLLBACK</code> اجرا کن.</li>' +
             '</ul>'
         },
         {
-          t: 'تراکنش، سازگاری و مهاجرت',
-          h: '<p>تراکنش مجموعه‌ای از عملیات را «همه یا هیچ» اجرا می‌کند و خواص ACID (اتمیک، سازگاری، ایزولاسیون، پایداری) را فراهم می‌کند.</p>' +
-            '<pre data-lang="sql"><code>BEGIN;\nUPDATE accounts SET balance = balance - 100 WHERE id = 1;\nUPDATE accounts SET balance = balance + 100 WHERE id = 2;\nINSERT INTO transfers (from_id, to_id, amount) VALUES (1, 2, 100);\nCOMMIT;</code></pre>' +
+          t: 'قفل، deadlock و سطح ایزولاسیون',
+          h: '<p>ACID و مثال انتقال وجه در درس پایگاه داده آمد؛ اینجا رفتار همزمانی در عمل مهم است: دو درخواست همزمان روی یک ردیف چه می‌شود؟</p>' +
+            '<pre data-lang="sql"><code>-- کسر موجودی اتمیک: خواندن و نوشتن جدا یعنی race\nUPDATE products\nSET stock = stock - 1\nWHERE id = $1 AND stock &gt; 0\nRETURNING stock;\n-- صفر ردیف برگشت؟ یعنی موجودی تمام شده؛ سفارش را رد کن</code></pre>' +
             '<ul>' +
-            '<li><strong>سطح ایزولاسیون:</strong> <code>READ COMMITTED</code> پیش‌فرض Postgres است. <code>SERIALIZABLE</code> جلوی ناهنجاری‌های پیچیده را می‌گیرد ولی ممکن است درخواست را مجبور به تلاش دوباره کند.</li>' +
-            '<li><strong>مهاجرت‌ها:</strong> تغییر ساختار دیتابیس را با ابزار (Prisma Migrate، Drizzle Kit، Flyway، Knex) و فایل‌های نسخه‌دار انجام بده. برای تغییرات بزرگ، الگوی «گسترش و جمع‌کردن»: اول ستون تازه را اضافه کن، کد را سازگار کن، داده را پر کن، بعد ستون قدیمی را حذف کن.</li>' +
-            '<li><strong>تراکنش کوتاه:</strong> تراکنش‌های طولانی قفل‌ها را نگه می‌دارند و سیستم را کند می‌کنند؛ کارهای بیرونی مثل ارسال ایمیل را از تراکنش بیرون بگذار.</li>' +
-            '<li><strong>ORM:</strong> Prisma و Drizzle کار را راحت می‌کنند، اما بدان کوئری چه SQLای تولید می‌کند؛ گاهی یک <code>include</code> به‌جای حل N+1، یک کوئری غول می‌سازد.</li>' +
+            '<li><strong>قفل ردیف:</strong> <code>SELECT ... FOR UPDATE</code> داخل تراکنش، ردیف را تا پایان تراکنش قفل می‌کند تا تراکنش دیگر منتظر بماند. تراکنش را کوتاه نگه دار و کار بیرونی (ارسال ایمیل، صدا زدن API) را داخلش نگذار؛ برای پیام همزمان با تراکنش از Outbox درس «کش و صف پیام» استفاده کن.</li>' +
+            '<li><strong>Deadlock:</strong> وقتی دو تراکنش منابع را با ترتیب مخالف قفل می‌کنند، دیتابیس یکی را قربانی و rollback می‌کند. پیشگیری: همیشه منابع را با ترتیب ثابت قفل کن (مثلاً حساب‌ها به ترتیب id صعودی) و در کد برای خطای deadlock تلاش مجدد محدود داشته باش.</li>' +
+            '<li><strong>Optimistic locking:</strong> ستون <code>version</code> نگه دار و با <code>UPDATE ... SET version = version + 1 WHERE id = $1 AND version = $2</code> بنویس؛ صفر ردیف یعنی کسی وسط کار داده را عوض کرده، دوباره بخوان و تصمیم بگیر. برای تعارض کم‌تکرار بهتر از قفل نگه داشتن است.</li>' +
+            '<li><strong>سطح ایزولاسیون:</strong> پیش‌فرض PostgreSQL یعنی <code>READ COMMITTED</code> است و هر دستور snapshot تازه می‌بیند. <code>REPEATABLE READ</code> کل تراکنش را روی یک snapshot می‌خواند. <code>SERIALIZABLE</code> سخت‌گیرانه‌ترین است و ناهنجاری‌هایی مثل write skew (هر دو پزشک آن‌کال می‌بینند دیگری هست و هر دو خارج می‌شوند) را هم می‌گیرد، ولی به قیمت خطای serialization و نیاز به retry در کد. سطح را آگاهانه انتخاب کن، نه از روی عادت.</li>' +
+            '<li><strong>Migration</strong> هم در درس پایگاه داده آمد؛ فقط یادآوری عملی: روی جدول بزرگ الگوی expand-contract (ستون تازه، سازگار کردن کد، پر کردن داده، حذف قدیمی) و ایندکس با <code>CREATE INDEX CONCURRENTLY</code> تا جدول قفل نشود.</li>' +
             '</ul>'
         },
         {
-          t: 'SQL یا NoSQL؟',
-          h: '<div class="table-wrap"><table><thead><tr><th>نوع</th><th>نمونه</th><th>برای چه داده‌ای</th><th>نکته</th></tr></thead><tbody>' +
-            '<tr><td>رابطه‌ای (SQL)</td><td>PostgreSQL، MySQL</td><td>داده‌ی ساختاریافته با روابط و نیاز به تراکنش</td><td>پیش‌فرض بیشتر پروژه‌ها. Postgres با JSONB حتی نیمه‌ساختاریافته را هم می‌پذیرد</td></tr>' +
-            '<tr><td>سندمحور</td><td>MongoDB</td><td>سندهای تودرتو با شکل متغیر، کاتالوگ محصول</td><td>روابط و تراکنش‌های چندسندی محدودتر است؛ برای join سنگین مناسب نیست</td></tr>' +
-            '<tr><td>کلید-مقدار / کش</td><td>Redis</td><td>کش، نشست، شمارنده، صف</td><td>حافظه‌ی فرار؛ برای منبع حقیقت دائمی نه</td></tr>' +
-            '<tr><td>جستجوی تمام‌متن / برداری</td><td>Elasticsearch، pgvector</td><td>جستجوی متنی پیشرفته، تشابه معنایی و RAG</td><td>معمولاً کنار دیتابیس اصلی نگه داشته می‌شود</td></tr>' +
-            '<tr><td>گرافی</td><td>Neo4j</td><td>روابط پیچیده و چندگامی (شبکه‌ی اجتماعی، توصیه)</td><td>برای کاربردهای خاص</td></tr>' +
-            '<tr><td>سری زمانی</td><td>TimescaleDB، InfluxDB</td><td>متریک و داده‌ی IoT</td><td>بهینه برای داده‌ی زمان‌دار حجیم</td></tr>' +
-            '</tbody></table></div>' +
-            '<p>الگوی رایج و حرفه‌ای: Postgres به‌عنوان دیتابیس اصلی + Redis برای کش و صف + یک موتور جستجو فقط وقتی واقعاً لازم شد. به دلایل مد روز دیتابیس اصلی را عوض نکن.</p>' +
-            '<div class="callout tip"><span class="ci">🧠</span><div><b>در مصاحبه</b><p>سؤال «کوئری کند است چه می‌کنی؟» جواب: با <code>EXPLAIN ANALYZE</code> نقشه‌ی اجرا را می‌بینم، ایندکس مناسب (و با ترتیب درست) اضافه می‌کنم، الگوی N+1 را حذف می‌کنم، ستون‌های لازم را انتخاب می‌کنم، و در صورت نیاز نتیجه را کش می‌کنم یا صفحه‌بندی مبتنی بر cursor را جایگزین offset می‌کنم.</p></div></div>'
+          t: 'تمرین و ابزارهای کنار دیتابیس اصلی',
+          h: '<p>مقایسه‌ی SQL و NoSQL در درس پایگاه داده انجام شد و اینجا تکرار نمی‌شود. قاعده‌ی عملی همان است: یک منبع حقیقت (معمولاً PostgreSQL)، Redis برای کش و صف، و موتور جستجو یا برداری فقط وقتی نیاز واقعی داری و همگام‌سازی‌اش را با Outbox حل کرده‌ای. هر دیتابیس اضافه یعنی یک سازگاری اضافه برای نگه داشتن.</p>' +
+            '<ol>' +
+            '<li>یک کوئری فیلترشده روی جدول نمونه بنویس، قبل از اجرا plan را حدس بزن، بعد با <code>EXPLAIN ANALYZE</code> بسنج؛ ایندکس مناسب اضافه کن و تفاوت را با عدد بگو.</li>' +
+            '<li>شرط <code>DATE(created_at) = \'2026-01-01\'</code> را به بازه‌ی sargable بازنویسی کن و در plan نشان بده ایندکس استفاده شده است.</li>' +
+            '<li>در دو session همزمان deadlock بساز (قفل دو ردیف با ترتیب مخالف)، خطا را ببین، بعد با ترتیب ثابت قفل اصلاحش کن.</li>' +
+            '<li>همان سناریوی خواندن-تغییر را با <code>READ COMMITTED</code> و <code>REPEATABLE READ</code> در دو session اجرا کن و تفاوت رفتار را یادداشت کن.</li>' +
+            '</ol>' +
+            '<div class="callout tip"><span class="ci">🧠</span><div><b>در مصاحبه</b><p>«کوئری کند است، چه می‌کنی؟» جواب قوی: اول <code>EXPLAIN ANALYZE</code> و خواندن plan (Seq Scan، تخمین غلط، loops)، بعد ایندکس با ترتیب و شکل درست یا بازنویسی sargable، حذف N+1، و فقط در آخر کش یا صفحه‌بندی cursor. بدون اندازه‌گیری ایندکس اضافه نمی‌کنم.</p></div></div>'
         }
       ],
       quiz: {
         q: 'کدام کارکرد باعث می‌شود ایندکس روی ستون created_at برای کوئری زیر بی‌استفاده بماند؟',
-        opts: ['SELECT * FROM orders WHERE created_at >= "2026-01-01"', 'WHERE DATE(created_at) = "2026-01-01"', 'ORDER BY created_at DESC', 'JOIN روی created_at'],
+        opts: ['SELECT * FROM orders WHERE created_at >= \'2026-01-01\'', 'WHERE DATE(created_at) = \'2026-01-01\'', 'ORDER BY created_at DESC', 'JOIN روی created_at'],
         a: 1,
-        why: 'اعمال تابع DATE روی ستون ایندکس را غیرقابل استفاده می‌کند چون دیتابیس باید تابع را برای هر ردیف حساب کند؛ به‌جای آن محدوده‌ی مستقیم روی ستون بنویس.'
+        why: 'اعمال تابع DATE روی ستون ایندکس را غیرقابل استفاده می‌کند چون دیتابیس باید تابع را برای هر ردیف حساب کند؛ به‌جای آن محدوده‌ی مستقیم روی ستون بنویس: created_at >= \'2026-01-01\' AND created_at < \'2026-01-02\'. در PostgreSQL هم رشته با نقل‌قول تکی نوشته می‌شود و نقل‌قول دوتایی شناسه است.'
       }
     }
   ]

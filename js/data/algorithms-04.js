@@ -14,8 +14,8 @@
       time: 'O(V + E)',
       space: 'O(V + E)',
       short: 'گراف را با صف (BFS) یا پشته/بازگشت (DFS) بپیمای، مؤلفه‌های متصل را بشمار و پایه‌ی همه‌ی مسائل گراف را یاد بگیر.',
-      problem: '<p>گرافی با لیست مجاورت <code>graph</code> داری؛ هر کلید یک گره و مقدارش فهرست همسایه‌های آن است. (۱) پیمایش BFS از یک گره‌ی شروع را برگردان؛ (۲) پیمایش DFS را برگردان؛ (۳) تعداد مؤلفه‌های متصل گراف را بشمار.</p><p>مثال: <code>{A: [B, C], B: [A, D], C: [A, D], D: [B, C, E], E: [D]}</code>. BFS از <code>A</code> ← <code>[A, B, C, D, E]</code>.</p>',
-      idea: '<p><strong>BFS</strong> از یک <strong>صف</strong> استفاده می‌کند: گره را از سر صف برمی‌داریم، به همسایه‌های دیده‌نشده‌اش اضافه می‌کنیم و آن‌ها را در صف می‌گذاریم. چون گره‌ها سطح‌به‌سطح کشف می‌شوند، BFS کوتاه‌ترین مسیر را در گراف بدون وزن پیدا می‌کند. <strong>DFS</strong> تا جای ممکن در یک مسیر جلو می‌رود و بعد برمی‌گردد؛ یا با بازگشت یا با پشته‌ی صریح. در هر دو باید مجموعه‌ی <code>visited</code> داشته باشیم تا در گراف‌های دارای چرخه هر گره یک بار دیده شود. برای شمردن مؤلفه‌های متصل، از هر گره‌ی دیده‌نشده یک پیمایش کامل انجام بده و شمارنده را یکی زیاد کن. گراف ممکن است جهت‌دار یا بی‌جهت باشد؛ کد یکی است، فقط لیست مجاورت فرق دارد.</p>',
+      problem: '<p>گرافی با لیست مجاورت <code>graph</code> داری؛ هر کلید یک گره و مقدارش فهرست همسایه‌های آن است. (۱) پیمایش BFS از یک گره‌ی شروع را برگردان؛ (۲) پیمایش DFS را برگردان؛ (۳) تعداد مؤلفه‌های متصل گراف <strong>بی‌جهت</strong> را بشمار (برای جهت‌دار، مؤلفه‌ی ضعیف و قوی تعریف جدا دارند و این کد هیچ‌کدام را نمی‌شمارد). برچسب گره‌ها را یکدست نگه دار؛ کد شمارش آن‌ها را به رشته تبدیل می‌کند تا کلید عددی شیء با همسایه‌ی عددی قاطی نشود.</p><p>مثال: <code>{A: [B, C], B: [A, D], C: [A, D], D: [B, C, E], E: [D]}</code>. BFS از <code>A</code> ← <code>[A, B, C, D, E]</code>.</p>',
+      idea: '<p><strong>BFS</strong> از یک <strong>صف</strong> استفاده می‌کند: گره را از سر صف برمی‌داریم، به همسایه‌های دیده‌نشده‌اش اضافه می‌کنیم و آن‌ها را در صف می‌گذاریم. چون گره‌ها سطح‌به‌سطح کشف می‌شوند، BFS کوتاه‌ترین مسیر را در گراف بدون وزن پیدا می‌کند. <strong>DFS</strong> تا جای ممکن در یک مسیر جلو می‌رود و بعد برمی‌گردد؛ یا با بازگشت یا با پشته‌ی صریح. در هر دو باید مجموعه‌ی <code>visited</code> داشته باشیم تا در گراف‌های دارای چرخه هر گره یک بار دیده شود. برای شمردن مؤلفه‌های متصل، از هر گره‌ی دیده‌نشده یک پیمایش کامل انجام بده و شمارنده را یکی زیاد کن. پیمایش BFS و DFS برای گراف جهت‌دار و بی‌جهت یکی است و فقط لیست مجاورت فرق دارد؛ ولی شمارش مؤلفه با همین پیمایش فقط برای گراف بی‌جهت درست است. روی گراف جهت‌دار، خروجی نه مؤلفه‌ی ضعیف (weak) است نه قوی (strong): مثلاً <code>{A:[], B:[A]}</code> دو مؤلفه می‌دهد در حالی که ضعیف یکی است، و <code>{A:[B], B:[]}</code> یکی می‌دهد در حالی که قوی دو تاست. برای ضعیف، یال‌های معکوس را هم اضافه کن و بعد بشمار؛ برای قوی، Kosaraju یا Tarjan لازم است.</p>',
       steps: [
         '<strong>BFS:</strong> <code>visited = new Set([start])</code>، <code>queue = [start]</code>، <code>head = 0</code>؛ تا وقتی صف خالی نیست گره را بردار، به جواب اضافه کن و همسایه‌های دیده‌نشده را علامت بزن و در صف بگذار.',
         '<strong>DFS (حلقه‌ای):</strong> <code>visited = new Set()</code>، <code>stack = [start]</code>؛ تا وقتی پشته خالی نیست گره را pop کن؛ اگر دیده نشده بود علامت بزن، به جواب اضافه کن و همسایه‌ها را push کن.',
@@ -102,10 +102,24 @@ function dfsRecursive(graph, node, visited = new Set(), order = []) {
   return order;
 }
 
+// فقط برای گراف بی‌جهت: مؤلفه‌ی جهت‌دار (ضعیف/قوی) تعریف جدا دارد.
 function countComponents(graph) {
+  // برچسب‌ها را یکدست کن: کلید شیء همیشه رشته است، همسایه ممکن است عدد باشد.
+  // گره‌ای که فقط همسایه است و کلید ندارد هم باید شمرده شود.
+  const adj = new Map();
+  const ensure = (node) => {
+    const key = String(node);
+    if (!adj.has(key)) adj.set(key, []);
+    return key;
+  };
+  for (const [node, neighbors] of Object.entries(graph)) {
+    const key = ensure(node);
+    for (const next of neighbors || []) adj.get(key).push(ensure(next));
+  }
+
   const visited = new Set();
   let count = 0;
-  for (const node of Object.keys(graph)) {
+  for (const node of adj.keys()) {
     if (visited.has(node)) continue;
     count++;
     const queue = [node];
@@ -113,7 +127,7 @@ function countComponents(graph) {
     let head = 0;
     while (head < queue.length) {
       const curr = queue[head++];
-      for (const next of graph[curr] || []) {
+      for (const next of adj.get(curr)) {
         if (!visited.has(next)) { visited.add(next); queue.push(next); }
       }
     }
@@ -125,7 +139,8 @@ const g = { A: ['B', 'C'], B: ['A', 'D'], C: ['A', 'D'], D: ['B', 'C', 'E'], E: 
 bfs(g, 'A');                        // ['A', 'B', 'C', 'D', 'E']
 dfsRecursive(g, 'A');               // ['A', 'B', 'D', 'C', 'E']
 countComponents(g);                 // 1
-countComponents({ A: ['B'], B: ['A'], C: ['D'], D: ['C'] });  // 2`,
+countComponents({ A: ['B'], B: ['A'], C: ['D'], D: ['C'] });  // 2
+countComponents({ 0: [1], 1: [0] });   // 1  (برچسب عددی یکدست می‌شود)`,
       complexity: '<p>با لیست مجاورت، هر گره یک بار دیده می‌شود و هر یال (در گراف بی‌جهت دو بار) بررسی می‌شود: زمان <code>O(V + E)</code> و حافظه <code>O(V + E)</code> برای لیست مجاورت به‌علاوه‌ی <code>O(V)</code> برای <code>visited</code> و صف/پشته. اگر گراف با ماتریس مجاورت ذخیره شود، حافظه <code>O(V²)</code> و زمان پیمایش <code>O(V²)</code> است؛ برای گراف‌های تُنُک (sparse) لیست مجاورت بهتر است.</p>',
       trace: '<p>گراف <code>A-B, A-C, B-D, C-D, D-E</code>:</p><ul><li>BFS از A: صف <code>[A]</code> ← A را بردار، B و C را اضافه کن ← <code>[A,B,C]</code> → B ← D اضافه ← <code>[A,B,C,D]</code> → C (D دیده شده) → D ← E اضافه → E. خروجی <code>[A,B,C,D,E]</code>.</li><li>DFS بازگشتی از A (همسایه‌ها به ترتیب): A ← B ← D ← C (همسایه‌های A و D دیده شده‌اند) ← E ← <code>[A,B,D,C,E]</code>.</li></ul>',
       pitfalls: [
@@ -134,7 +149,7 @@ countComponents({ A: ['B'], B: ['A'], C: ['D'], D: ['C'] });  // 2`,
         'در گراف‌های ناهمبند فقط از یک گره شروع کردن ← مؤلفه‌ها یا گره‌های دیگر را از دست می‌دهی؛ حلقه‌ی بیرونی روی همه‌ی گره‌ها بگذار.',
         'بازگشت عمیق روی گراف بزرگ (مثلاً یک خط هزارتایی) ← ممکن است پشته سرریز کند؛ نسخه‌ی حلقه‌ای با پشته‌ی صریح را بلد باش.',
         'فراموش کردن یال‌های دوطرفه در گراف بی‌جهت: <code>graph[u].push(v)</code> و <code>graph[v].push(u)</code>.',
-        'انتخاب BFS یا DFS بدون توجه به مسئله: «کوتاه‌ترین مسیر بدون وزن» همیشه BFS، «پیمایش کامل و مسیرها» DFS راحت‌تر است.'
+        'انتخاب BFS یا DFS بدون توجه به مسئله: «کوتاه‌ترین مسیر بدون وزن» همیشه BFS، «پیمایش کامل و مسیرها» DFS راحت‌تر است. و شمارش مؤلفه را روی گراف جهت‌دار با همین کد انجام نده؛ اول مشخص کن مؤلفه‌ی ضعیف می‌خواهی یا قوی. برچسب عددی هم دام است: کلیدهای شیء در جاوااسکریپت رشته‌اند ولی همسایه‌ها ممکن است عدد باشند و <code>{0:[1], 1:[0]}</code> بدون یکدست‌سازی دو مؤلفه شمرده می‌شود؛ کد این صفحه برچسب‌ها را با <code>String(...)</code> یکدست می‌کند و گره‌هایی را که فقط همسایه‌اند و کلید ندارند هم حساب می‌کند.'
       ],
       variants: [
         '<strong>Number of Provinces / Connected Components:</strong> دقیقاً همین <code>countComponents</code> روی ماتریس مجاورت یا لیست مجاورت؛ با Union-Find هم حل می‌شود.',
@@ -154,7 +169,7 @@ countComponents({ A: ['B'], B: ['A'], C: ['D'], D: ['C'] });  // 2`,
       time: 'O(R × C)',
       space: 'O(R × C)',
       short: 'در شبکه‌ای از خشکی (1) و آب (0)، تعداد جزیره‌ها (جزیره‌های متصل چهارجهته) را بشمار.',
-      problem: '<p>شبکه‌ی دوبعدی <code>grid</code> از کاراکترهای <code>"1"</code> (خشکی) و <code>"0"</code> (آب) داری. جزیره مجموعه‌ای از خشکی‌هاست که از چهار طرف (بالا، پایین، چپ، راست) به هم متصل‌اند. تعداد جزیره‌ها را برگردان.</p><p>مثال: <code>[["1","1","0","0"],["1","1","0","0"],["0","0","1","0"],["0","0","0","1"]]</code> ← <code>3</code>.</p>',
+      problem: '<p>شبکه‌ی دوبعدی <code>grid</code> از کاراکترهای <code>"1"</code> (خشکی) و <code>"0"</code> (آب) داری. جزیره مجموعه‌ای از خشکی‌هاست که از چهار طرف (بالا، پایین، چپ، راست) به هم متصل‌اند. تعداد جزیره‌ها را برگردان.</p><p>مثال: <code>[["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]</code> ← <code>3</code> (همان شبکه‌ی trace و کد).</p>',
       idea: '<p>شبکه را مثل یک گراف ببین که هر خانه‌ی خشکی یک گره است و به همسایه‌های خشکی‌اش یال دارد. کافی است همه‌ی خانه‌ها را اسکن کنی؛ هر بار که به <code>"1"</code> رسیدی، یک جزیره‌ی جدید پیدا کرده‌ای، پس شمارنده را زیاد کن و با <strong>DFS یا BFS</strong> تمام خشکی‌های متصل به آن را «غرق» کن (به <code>"0"</code> تغییر بده یا در <code>visited</code> علامت بزن) تا دیگر در اسکن دوباره شمرده نشوند. هر خانه حداکثر یک بار وارد پیمایش می‌شود، پس زمان <code>O(R × C)</code> است. تغییر دادن شبکه‌ی ورودی ساده‌ترین راه است ولی اگر قرار است شبکه‌ی اصلی دست‌نخورده بماند، یک <code>Set</code> از کلیدهای <code>"r,c"</code> یا آرایه‌ی <code>visited</code> جداگانه بساز و در مصاحبه این را بگو.</p>',
       steps: [
         'اگر شبکه خالی بود صفر برگردان؛ تعداد سطرها <code>rows</code> و ستون‌ها <code>cols</code> را بگیر.',
@@ -171,17 +186,17 @@ countComponents({ A: ['B'], B: ['A'], C: ['D'], D: ['C'] });  // 2`,
         for c from 0 to cols - 1:
             if grid[r][c] == "1":
                 count = count + 1
-                flood(grid, r, c)
+                flood(grid, r, c, rows, cols)
     return count
 
-function flood(grid, r, c):
+function flood(grid, r, c, rows, cols):
     if r < 0 or r >= rows or c < 0 or c >= cols: return
     if grid[r][c] != "1": return
     grid[r][c] = "0"                 // sink the land (mark visited)
-    flood(grid, r + 1, c)
-    flood(grid, r - 1, c)
-    flood(grid, r, c + 1)
-    flood(grid, r, c - 1)`,
+    flood(grid, r + 1, c, rows, cols)
+    flood(grid, r - 1, c, rows, cols)
+    flood(grid, r, c + 1, rows, cols)
+    flood(grid, r, c - 1, rows, cols)`,
       js: `function numIslands(grid) {
   if (!grid.length || !grid[0].length) return 0;
   const rows = grid.length;
@@ -455,7 +470,7 @@ findOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]);  // [0, 1, 2, 3]`,
       problem: '<p>(۱) در گراف بدون وزن، کوتاه‌ترین فاصله (تعداد یال‌ها) از گره‌ی <code>source</code> تا بقیه‌ی گره‌ها را برگردان.</p><p>(۲) در گراف جهت‌دار با وزن‌های نامنفی، همان کار را با <strong>دایکسترا</strong> انجام بده. مثال: یال‌های <code>A→B (4)</code>، <code>A→C (2)</code>، <code>C→B (1)</code>، <code>B→D (5)</code>، <code>C→D (8)</code> ← فاصله‌ها از A: <code>A:0, C:2, B:3, D:8</code>.</p>',
       idea: '<p>در گراف <strong>بدون وزن</strong>، BFS به ترتیب سطح پیش می‌رود؛ پس اولین باری که گرهی را کشف می‌کنیم، کوتاه‌ترین فاصله‌اش را پیدا کرده‌ایم. کافی است کنار <code>dist</code> یک آرایه/نگاشت داشته باشیم و هنگام اضافه کردن همسایه، <code>dist[next] = dist[node] + 1</code> بگذاریم.</p><p>وقتی یال‌ها <strong>وزن</strong> دارند، BFS کافی نیست. <strong>دایکسترا</strong> مثل BFS حریصانه است ولی به جای صف معمولی از <strong>هیپ کمینه</strong> استفاده می‌کند تا همیشه گرهی را که کمترین فاصله‌ی موقت را دارد بردارد. وقتی گرهی از هیپ بیرون آمد، فاصله‌اش نهایی است (با فرض وزن‌های نامنفی). بعد برای هر همسایه «آرام‌سازی» انجام بده: اگر <code>dist[node] + weight &lt; dist[next]</code> بود، فاصله را به‌روز کن و جفت جدید را در هیپ بگذار. چون بدون decrease-key هستیم، ممکن است یک گره چند بار در هیپ باشد؛ ورودی‌های کهنه را با شرط <code>d &gt; dist[node]</code> رد کن. با گراف دارای وزن منفی، دایکسترا جواب غلط می‌دهد و باید از Bellman-Ford استفاده کنی.</p>',
       steps: [
-        '<strong>BFS:</strong> <code>dist = {source: 0}</code>، <code>queue = [source]</code>؛ تا وقتی صف خالی نیست، همسایه‌های بدون فاصله را با <code>dist[node] + 1</code> اضافه کن.',
+        '<strong>BFS:</strong> <code>dist</code> را برای همه‌ی گره‌ها <code>Infinity</code> بگذار و <code>dist[source] = 0</code>؛ تا وقتی صف خالی نیست، همسایه‌هایی را که هنوز <code>Infinity</code>‌اند با <code>dist[node] + 1</code> به‌روز کن و در صف بگذار. دست‌نیافتنی‌ها در خروجی با <code>Infinity</code> می‌مانند.',
         '<strong>Dijkstra:</strong> <code>dist</code> را برای همه‌ی گره‌ها بی‌نهایت بگذار و <code>dist[source] = 0</code>؛ هیپ کمینه را با <code>(0, source)</code> پر کن.',
         'تا وقتی هیپ خالی نیست: <code>(d, node) = pop()</code>؛ اگر <code>d &gt; dist[node]</code> بود (ورودی کهنه) ادامه بده.',
         'برای هر یال <code>(next, weight)</code> از <code>node</code>: <code>newDist = d + weight</code>؛ اگر <code>newDist &lt; dist[next]</code> بود <code>dist[next] = newDist</code> و <code>(newDist, next)</code> را push کن.',
@@ -488,13 +503,16 @@ function dijkstra(graph, source):
     return dist`,
       js: `// 1) Unweighted graph: BFS
 function bfsShortestPath(graph, source) {
-  const dist = new Map([[source, 0]]);
+  // همه‌ی گره‌ها از اول در خروجی‌اند؛ دست‌نیافتنی‌ها Infinity می‌مانند
+  const dist = new Map();
+  for (const node of Object.keys(graph)) dist.set(node, Infinity);
+  dist.set(source, 0);
   const queue = [source];
   let head = 0;
   while (head < queue.length) {
     const node = queue[head++];
     for (const next of graph[node] || []) {
-      if (!dist.has(next)) {
+      if (dist.get(next) === undefined || dist.get(next) === Infinity) {
         dist.set(next, dist.get(node) + 1);
         queue.push(next);
       }
@@ -550,7 +568,8 @@ function dijkstra(graph, source) {
     if (d > dist.get(node)) continue;        // stale entry
     for (const [next, weight] of graph[node] || []) {
       const newDist = d + weight;
-      if (newDist < dist.get(next)) {
+      // گره sink ممکن است کلید نداشته باشد: dist.get(next) یعنی undefined
+      if (newDist < (dist.get(next) ?? Infinity)) {
         dist.set(next, newDist);
         heap.push([newDist, next]);
       }
@@ -568,14 +587,17 @@ const weighted = {
   C: [['B', 1], ['D', 8]],
   D: [],
 };
-dijkstra(weighted, 'A');   // Map { A:0, B:3, C:2, D:8 }`,
+dijkstra(weighted, 'A');   // Map { A:0, B:3, C:2, D:8 }
+dijkstra({ A: [['B', 5]] }, 'A');   // Map { A:0, B:5 }  (B کلید ندارد ولی گم نمی‌شود)
+bfsShortestPath({ A: ['B'], B: [], C: [] }, 'A');
+// Map { 'A' => 0, 'B' => 1, 'C' => Infinity }  (دست‌نیافتنی در خروجی هست)`,
       complexity: '<p><strong>BFS:</strong> زمان <code>O(V + E)</code> و حافظه <code>O(V + E)</code> (لیست مجاورت + صف + فاصله‌ها). <strong>Dijkstra با هیپ دودویی:</strong> هر یال یک بار (وقتی گره‌اش با فاصله‌ی نهایی از هیپ بیرون می‌آید) بررسی می‌شود و هر گره ممکن است با فاصله‌ای بهتر چند بار در هیپ قرار بگیرد؛ پس تعداد pushها <code>O(E)</code> و هر عملیات هیپ <code>O(log E)</code> است. زمان <code>O((V + E) log V)</code> و حافظه <code>O(V + E)</code>. با ماتریس مجاورت و پیاده‌سازی ساده‌ی بدون هیپ، دایکسترا <code>O(V²)</code> می‌شود که برای گراف‌های متراکم قابل قبول است.</p>',
       trace: '<p>Dijkstra روی گراف نمونه از A:</p><ul><li>هیپ <code>[(0,A)]</code>. بردار <code>(0,A)</code>: به B فاصله 4، به C فاصله 2 ← هیپ <code>[(2,C),(4,B)]</code>.</li><li>بردار <code>(2,C)</code>: به <code>B: 2+1=3 &lt; 4</code> به‌روز ← هیپ <code>[(3,B),(4,B)]</code>؛ به <code>D: 2+8=10</code> ← هیپ <code>[(3,B),(4,B),(10,D)]</code>.</li><li>بردار <code>(3,B)</code>: به <code>D: 3+5=8 &lt; 10</code> به‌روز ← هیپ <code>[(4,B),(8,D),(10,D)]</code>.</li><li>بردار <code>(4,B)</code>: <code>4 &gt; dist[B]=3</code> ← کهنه، رد. بردار <code>(8,D)</code> نهایی. بردار <code>(10,D)</code> کهنه رد.</li><li>فاصله‌ها: <code>A:0, C:2, B:3, D:8</code>.</li></ul>',
       pitfalls: [
         'استفاده از دایکسترا با یال منفی ← جواب غلط؛ در این حالت Bellman-Ford (<code>O(V·E)</code>) یا SPFA را نام ببر.',
         'فراموش کردن رد کردن ورودی‌های کهنه‌ی هیپ (<code>if (d &gt; dist[node]) continue</code>) ← کار اضافه، هرچند جواب نهایی درست می‌ماند؛ ولی بعضی نسخه‌ها بدون این شرط مسیر را دوبار باز می‌کنند.',
         'برای گراف بدون وزن استفاده از دایکسترا یا مرتب‌سازی ساده به جای BFS ← کندتر از لازم؛ BFS کافی است.',
-        'مقدار اولیه‌ی <code>Infinity</code> و بررسی گره‌های دست‌نیافتنی؛ در جمع <code>Infinity + weight</code> همچنان بی‌نهایت است ولی بهتر است آن‌ها را جدا نگه داری.',
+        'گره sink که در لیست مجاورت کلید ندارد: اگر <code>dist</code> را فقط برای کلیدها مقداردهی کنی، مقایسه‌ی <code>newDist &lt; dist.get(next)</code> با <code>undefined</code> همیشه false می‌شود و آن گره بی‌صدا گم می‌شود؛ با <code>dist.get(next) ?? Infinity</code> مقایسه کن. در BFS هم همه‌ی گره‌ها را از اول با <code>Infinity</code> در خروجی بگذار تا دست‌نیافتنی‌ها دیده شوند، چون صورت مسئله فاصله‌ی «بقیه‌ی گره‌ها» را می‌خواهد.',
         'گراف جهت‌دار در برابر بی‌جهت: برای بی‌جهت هر یال را در هر دو جهت اضافه کن.',
         'عدم پشتیبانی از <code>decrease-key</code>: با متن ساده‌ی «push دوباره» کار می‌کند ولی اندازه‌ی هیپ می‌تواند تا <code>O(E)</code> برسد؛ در مصاحبه این را بگو.',
         'اگر خواستند خود مسیر را هم برگردانی: هنگام به‌روزرسانی <code>prev[next] = node</code> را ذخیره کن و از مقصد به عقب برگرد.'
@@ -675,10 +697,10 @@ function countComponents(n, edges) {
   return dsu.components();
 }
 countComponents(5, [[0, 1], [1, 2], [3, 4]]);  // 2`,
-      complexity: '<p>با path compression و union by rank، هر عملیات <code>find/union</code> به‌طور سرشکن <code>O(α(n))</code> است که عملاً ثابت در نظر گرفته می‌شود (و در بدترین حالت <code>O(log n)</code>). حافظه <code>O(n)</code> برای دو آرایه. بدون این دو بهینه‌سازی، درخت‌ها می‌توانند زنجیره‌ای شوند و <code>find</code> در بدترین حالت <code>O(n)</code> شود.</p>',
+      complexity: '<p>با path compression و union by rank، هر عملیات <code>find/union</code> به‌طور سرشکن <code>O(α(n))</code> است که عملاً ثابت در نظر گرفته می‌شود (و در بدترین حالت <code>O(log n)</code>). حافظه <code>O(n)</code> برای دو آرایه. بدون هر دو بهینه‌سازی، درخت‌ها می‌توانند زنجیره‌ای شوند و <code>find</code> در بدترین حالت <code>O(n)</code> شود؛ با فقط یکی از آن‌ها هزینه <code>O(log n)</code> می‌ماند.</p>',
       trace: '<p><code>n = 5</code>: <code>parent = [0,1,2,3,4]</code>، <code>rank = [0,0,0,0,0]</code>، <code>count=5</code>.</p><ul><li><code>union(0,1)</code>: ریشه‌ها 0 و 1؛ رتبه برابر ← <code>parent[1]=0</code>، <code>rank[0]=1</code>، <code>count=4</code>.</li><li><code>union(2,3)</code>: <code>parent[3]=2</code>، <code>rank[2]=1</code>، <code>count=3</code>.</li><li><code>union(1,3)</code>: <code>find(1)=0</code>، <code>find(3)=2</code>؛ رتبه‌ها 1 و 1 ← <code>parent[2]=0</code>، <code>rank[0]=2</code>، <code>count=2</code>.</li><li><code>find(3)</code>: مسیر <code>3→2→0</code>؛ فشرده‌سازی: <code>parent[3]=0</code>.</li></ul>',
       pitfalls: [
-        'فراموش کردن path compression یا union by rank ← در بدترین حالت (اتحادهای زنجیره‌ای) درخت خطی و <code>O(n)</code> برای هر find.',
+        'حذف هر دو بهینه‌سازی با هم ← درخت می‌تواند زنجیره‌ای و <code>find</code> در بدترین حالت <code>O(n)</code> شود. حذف فقط یکی فاجعه نیست: با union by rank تنها، ارتفاع درخت <code>O(log n)</code> می‌ماند و خطی نمی‌شود؛ با path compression تنها هم هزینه‌ی سرشکن <code>O(log n)</code> است. هر دو با هم <code>O(α(n))</code> می‌دهند.',
         'اتحاد بر اساس خود عضو نه ریشه (<code>parent[a] = b</code> بدون <code>find</code>) ← ساختار خراب می‌شود و ممکن است چرخه بسازد.',
         'کم کردن <code>count</code> وقتی دو گره از قبل در یک مجموعه‌اند ← شمارش مؤلفه‌ها غلط می‌شود؛ فقط در اتحاد موفق کم کن.',
         'بازگشت <code>find</code> روی <code>n</code> بزرگ: عمق بازگشت با union by rank حداکثر <code>O(log n)</code> است، ولی نسخه‌ی حلقه‌ای هم می‌توانی بنویسی (پیدا کردن ریشه، بعد فشرده کردن در مسیر برگشت).',
@@ -989,7 +1011,7 @@ function combinationSum2(candidates, target) {
 }
 combinationSum2([10, 1, 2, 7, 6, 1, 5], 8);
 // [[1,1,6],[1,2,5],[1,7],[2,6]]  (one valid ordering)`,
-      complexity: '<p>تعداد ترکیب‌ها وابسته به ورودی است؛ کران رایج <code>O(n^(T/M + 1))</code> است که <code>n</code> تعداد کاندیدها، <code>T</code> مقدار هدف و <code>M</code> کوچک‌ترین عضو است: عمق درخت حداکثر <code>T/M</code> است، تعداد گره‌ها در حد <code>O(n^(T/M))</code> و در هر گره یک حلقه تا <code>n</code> بار اجرا می‌شود. عمق بازگشت <code>O(T/M)</code> و حافظه‌ی کمکی <code>O(T/M)</code> (به‌علاوه‌ی خروجی). مرتب‌سازی <code>O(n log n)</code>.</p>',
+      complexity: '<p>تعداد ترکیب‌ها وابسته به ورودی است؛ کران امن <code>O((T/M + 1) · n^(T/M + 1))</code> است که <code>n</code> تعداد کاندیدها، <code>T</code> مقدار هدف و <code>M</code> کوچک‌ترین عضو است: عمق درخت حداکثر <code>T/M</code> است و در هر گره حلقه‌ای تا <code>n</code> بار و کپی مسیر به طول حداکثر <code>T/M</code> داریم. ضریب <code>T/M</code> را حذف نکن: برای <code>n = 1</code> فرمول بدون آن <code>O(1)</code> می‌شود، در حالی که عمق و کپی‌ها واقعاً <code>Θ(T/M)</code>‌اند. عمق بازگشت <code>O(T/M)</code> و حافظه‌ی کمکی <code>O(T/M)</code> (به‌علاوه‌ی خروجی). مرتب‌سازی <code>O(n log n)</code>.</p>',
       trace: '<p><code>candidates = [2,3,6,7]</code> مرتب، <code>target = 7</code>:</p><ul><li><code>backtrack(start=0, rem=7)</code>: انتخاب 2 ← <code>rem=5</code>؛ انتخاب 2 ← <code>rem=3</code>؛ انتخاب 2 ← <code>rem=1</code> <code>2 &gt; 1</code> پس <code>break</code>) ← برگشت. حالا در <code>rem=3</code> انتخاب بعدی 3 ← <code>rem=0</code> ← <code>[2,2,3]</code> ثبت؛ برگشت و ادامه‌ی حلقه: <code>6 &gt; 3</code> پس <code>break</code>.</li><li>در <code>rem=5</code> انتخاب 3 ← <code>rem=2</code> (در سطح بعد <code>3 &gt; 2</code>، <code>break</code>) ← برگشت؛ <code>6 &gt; 5</code> پس <code>break</code>.</li><li>در <code>start=0</code> انتخاب 3 ← <code>rem=4</code>؛ از <code>start=1</code> فقط 3، 6، 7 بررسی می‌شوند (2 قبل از <code>start</code> است و دوباره انتخاب نمی‌شود تا ترکیب‌ها تکراری نشوند): انتخاب 3 ← <code>rem=1</code> (<code>break</code>)؛ <code>6 &gt; 4</code> پس <code>break</code>.</li><li>انتخاب 6 ← <code>rem=1</code> (<code>break</code>). انتخاب 7 ← <code>rem=0</code> ← <code>[7]</code> ثبت.</li><li>خروجی <code>[[2,2,3], [7]]</code>.</li></ul>',
       pitfalls: [
         'پاس دادن <code>i + 1</code> به جای <code>i</code> ← استفاده‌ی مکرر از یک عدد ممکن نمی‌شود (مثل <code>[2,2,3]</code>)؛ پاس دادن <code>0</code> ← ترکیب‌های تکراری با ترتیب‌های مختلف تولید می‌شود.',
@@ -1086,29 +1108,30 @@ generateParenthesis(0);  // ['']`,
       space: 'O(L)',
       short: 'در شبکه‌ای از حروف، بررسی کن آیا واژه‌ای با خانه‌های مجاور متصل (چهارجهته، بدون استفاده‌ی دوباره از خانه) وجود دارد یا نه.',
       problem: '<p>شبکه‌ی دوبعدی <code>board</code> از حروف و رشته‌ی <code>word</code> داری. اگر <code>word</code> را بتوان با پیمایش خانه‌های مجاور (افقی/عمودی) ساخت، به شرطی که هر خانه حداکثر یک بار استفاده شود، <code>true</code> برگردان.</p><p>مثال: شبکه‌ی <code>[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]</code>، <code>word = "ABCCED"</code> ← <code>true</code>؛ <code>"SEE"</code> ← <code>true</code>؛ <code>"ABCB"</code> ← <code>false</code>.</p>',
-      idea: '<p>از هر خانه‌ای که حرف اول واژه را دارد می‌توان شروع کرد. تابع <code>search(r, c, k)</code> بررسی می‌کند آیا از خانه‌ی <code>(r, c)</code> می‌شود ادامه‌ی واژه از اندیس <code>k</code> را ساخت: اول اگر <code>k === word.length</code> بود <code>true</code>؛ اگر خانه خارج از شبکه بود یا حرفش با <code>word[k]</code> نمی‌خواند <code>false</code>. بعد خانه را به صورت موقت «استفاده‌شده» علامت می‌زنیم (مثلاً <code>board[r][c] = "#"</code>)، چهار همسایه را با <code>k + 1</code> امتحان می‌کنیم، و مهم‌تر از همه <strong>بعد از جست‌وجو حرف اصلی را برمی‌گردانیم</strong>؛ چون این علامت موقت است و مسیرهای دیگر باید بتوانند از این خانه استفاده کنند. این تفاوت اصلی با «Number of Islands» است: آنجا علامت‌گذاری دائمی است چون فقط می‌خواهیم مؤلفه را غرق کنیم؛ اینجا بازگشت به عقب لازم است.</p>',
+      idea: '<p>از هر خانه‌ای که حرف اول واژه را دارد می‌توان شروع کرد. تابع <code>search(r, c, k)</code> بررسی می‌کند آیا از خانه‌ی <code>(r, c)</code> می‌شود ادامه‌ی واژه از اندیس <code>k</code> را ساخت: اول اگر <code>k === word.length</code> بود <code>true</code>؛ اگر خانه خارج از شبکه بود یا حرفش با <code>word[k]</code> نمی‌خواند <code>false</code>. بعد خانه را در یک <code>Set</code> به اسم <code>visited</code> علامت می‌زنیم، چهار همسایه را با <code>k + 1</code> امتحان می‌کنیم، و مهم‌تر از همه <strong>بعد از جست‌وجو علامت را برمی‌داریم</strong>؛ چون این علامت موقت است و مسیرهای دیگر باید بتوانند از این خانه استفاده کنند. علامت‌گذاری با نوشتن <code>"#"</code> روی خود شبکه هم رایج است، ولی اگر <code>#</code> خودش حرفی از شبکه یا واژه باشد، خانه دوباره استفاده می‌شود و جواب غلط می‌گیری؛ <code>Set</code> این دام را ندارد و شبکه را هم دست‌نخورده می‌گذارد. این تفاوت اصلی با «Number of Islands» است: آنجا علامت‌گذاری دائمی است چون فقط می‌خواهیم مؤلفه را غرق کنیم؛ اینجا بازگشت به عقب لازم است.</p>',
       steps: [
         'اگر <code>word</code> خالی است <code>true</code> برگردان.',
         'برای هر خانه‌ی <code>(r, c)</code> شبکه: اگر <code>board[r][c] === word[0]</code> بود و <code>search(r, c, 0)</code> درست بود <code>true</code> برگردان.',
         '<code>search(r, c, k)</code>: اگر <code>k === word.length</code> بود <code>true</code>.',
         'اگر خارج از شبکه بود یا حرف فعلی با <code>word[k]</code> نمی‌خواند <code>false</code> برگردان.',
-        '<code>saved = board[r][c]</code>؛ <code>board[r][c] = "#"</code>؛ در چهار جهت <code>search(r+dr, c+dc, k+1)</code> را امتحان کن؛ اگر یکی درست بود (بعد از بازگرداندن حرف) <code>true</code> برگردان.',
-        '<code>board[r][c] = saved</code> و <code>false</code> برگردان. اگر همه‌ی خانه‌ها تمام شدند <code>false</code> برگردان.'
+        'خانه را به <code>visited</code> اضافه کن؛ در چهار جهت <code>search(r+dr, c+dc, k+1)</code> را امتحان کن؛ بعد از برگشت، خانه را از <code>visited</code> حذف کن و نتیجه را برگردان.',
+        'اگر هیچ جهتی جواب نداد <code>false</code> برگردان. اگر همه‌ی خانه‌های شروع تمام شدند <code>false</code> برگردان.'
       ],
       pseudo: `function exist(board, word):
+    if length(word) == 0: return true      // even on an empty board
     rows = length(board); cols = length(board[0])
-    if length(word) == 0: return true
+    visited = empty set
     function search(r, c, k):
         if k == length(word): return true
         if r < 0 or r >= rows or c < 0 or c >= cols: return false
         if board[r][c] != word[k]: return false
-        saved = board[r][c]
-        board[r][c] = "#"                  // mark visited temporarily
+        if (r, c) in visited: return false
+        add (r, c) to visited              // mark visited temporarily
         found = search(r + 1, c, k + 1) or
                 search(r - 1, c, k + 1) or
                 search(r, c + 1, k + 1) or
                 search(r, c - 1, k + 1)
-        board[r][c] = saved                // restore (backtrack)
+        remove (r, c) from visited         // restore (backtrack)
         return found
     for r from 0 to rows - 1:
         for c from 0 to cols - 1:
@@ -1116,24 +1139,26 @@ generateParenthesis(0);  // ['']`,
                 return true
     return false`,
       js: `function exist(board, word) {
+  if (word.length === 0) return true;        // حتی روی شبکه‌ی خالی
   if (!board.length || !board[0].length) return false;
-  if (word.length === 0) return true;
   const rows = board.length;
   const cols = board[0].length;
+  const visited = new Set();                 // کلید r * cols + c
 
   function search(r, c, k) {
     if (k === word.length) return true;
     if (r < 0 || r >= rows || c < 0 || c >= cols) return false;
     if (board[r][c] !== word[k]) return false;
+    const key = r * cols + c;
+    if (visited.has(key)) return false;
 
-    const saved = board[r][c];
-    board[r][c] = '#';                       // mark visited (temporarily)
+    visited.add(key);                        // mark visited (temporarily)
     const found =
       search(r + 1, c, k + 1) ||
       search(r - 1, c, k + 1) ||
       search(r, c + 1, k + 1) ||
       search(r, c - 1, k + 1);
-    board[r][c] = saved;                     // restore: backtrack
+    visited.delete(key);                     // restore: backtrack
     return found;
   }
 
@@ -1152,9 +1177,11 @@ const board = [
 ];
 exist(board, 'ABCCED');   // true
 exist(board, 'SEE');      // true
-exist(board, 'ABCB');     // false`,
+exist(board, 'ABCB');     // false
+exist([], '');            // true  (واژه‌ی خالی)
+exist([['#', '#']], '###');  // false  (هر خانه فقط یک بار)`,
       complexity: '<p>در بدترین حالت از هر خانه شروع می‌کنیم و در هر گام حداکثر ۴ جهت را امتحان می‌کنیم: زمان <code>O(m · n · 4^L)</code> که L طول واژه است (عملاً کمتر چون شرط حرف و مرزها هرس می‌کند). حافظه‌ی کمکی <code>O(L)</code> برای عمق بازگشت. اگر شبکه‌ی بزرگ و واژه‌ی بلند باشد، این سقف نمایی است و در مصاحبه بهتر است بگویی انتظار بیشینه‌ی طول واژه محدود است یا از Trie برای چند واژه استفاده می‌شود.</p>',
-      trace: '<p><code>word = "ABCCED"</code>:</p><ul><li>از <code>(0,0)="A"</code> شروع: <code>(0,1)="B"</code> ✓ ← <code>(0,2)="C"</code> ✓ ← <code>(1,2)="C"</code> ✓ ← <code>(2,2)="E"</code> ✓ ← <code>(2,1)="D"</code> ✓ ← طول ۶ شد ← <code>true</code>. خانه‌های طی‌شده موقتاً <code>#</code> می‌شوند و بعد از هر برگشت حرف اصلی‌شان برمی‌گردد.</li><li>برای <code>"ABCB"</code>: از <code>(0,0)</code> مسیر <code>A→B→C</code> فقط تا <code>(0,2)</code> می‌رود؛ همسایه‌های <code>(0,2)</code> یا <code>(1,2)="C"</code> است (حرف بعدی <code>B</code> نیست) یا <code>(0,1)="B"</code> که <code>#</code> شده و نمی‌تواند دوباره استفاده شود. از <code>(2,0)="A"</code> هم همسایه‌ی <code>B</code> وجود ندارد ← <code>false</code>.</li></ul>',
+      trace: '<p><code>word = "ABCCED"</code>:</p><ul><li>از <code>(0,0)="A"</code> شروع: <code>(0,1)="B"</code> ✓ ← <code>(0,2)="C"</code> ✓ ← <code>(1,2)="C"</code> ✓ ← <code>(2,2)="E"</code> ✓ ← <code>(2,1)="D"</code> ✓ ← طول ۶ شد ← <code>true</code>. خانه‌های طی‌شده موقتاً در <code>visited</code> علامت می‌خورند و بعد از هر برگشت علامتشان برداشته می‌شود.</li><li>برای <code>"ABCB"</code>: از <code>(0,0)</code> مسیر <code>A→B→C</code> فقط تا <code>(0,2)</code> می‌رود؛ همسایه‌های <code>(0,2)</code> یا <code>(1,2)="C"</code> است (حرف بعدی <code>B</code> نیست) یا <code>(0,1)="B"</code> که در <code>visited</code> است و نمی‌تواند دوباره استفاده شود. مسیر دوم <code>A→B→C</code> از راه <code>(1,2)</code> هم به بن‌بست می‌رسد: همسایه‌های <code>(1,2)</code> هیچ‌کدام <code>B</code> نیستند (<code>C</code>، <code>E</code>، <code>F</code>، <code>S</code>). از <code>(2,0)="A"</code> هم همسایه‌ی <code>B</code> وجود ندارد ← <code>false</code>.</li></ul>',
       pitfalls: [
         'فراموش کردن برگرداندن حرف بعد از <code>search</code> ← مسیرهای بعدی خانه‌های استفاده‌شده را از دست می‌دهند و جواب‌های درست <code>false</code> می‌شوند.',
         'افزودن <code>visited</code> جداگانه بدون پاک کردن بعد از بازگشت ← همان مشکل؛ یا برعکس، علامت دائمی مثل Number of Islands ← غلط.',
@@ -1162,14 +1189,14 @@ exist(board, 'ABCB');     // false`,
         'بررسی نکردن مرزها یا خواندن <code>board[0].length</code> وقتی شبکه خالی است ← خطا.',
         'شرط <code>k + 1</code> در فراخوانی‌ها و <code>k === word.length</code> در ابتدا: اگر شرط پایه را بعد از بررسی حرف بگذاری، آخرین حرف دوباره چک می‌شود ولی معمولاً درست است؛ ترتیب را ثابت نگه دار.',
         'برای چندین واژه (Word Search II) اجرای جداگانه‌ی این تابع برای هر واژه کند است؛ از Trie + بازگشت استفاده کن.',
-        'ورودی <code>word</code> خالی ← <code>true</code> (یا طبق قرارداد مصاحبه‌گر).'
+        'ورودی <code>word</code> خالی ← <code>true</code>، حتی روی شبکه‌ی خالی؛ برای همین این چک قبل از چک شبکه می‌آید (یا طبق قرارداد مصاحبه‌گر). علامت visited را هم با کاراکتری مثل <code>#</code> روی شبکه نزن، مگر مطمئن باشی آن کاراکتر در شبکه و واژه نیست؛ وگرنه خانه دوباره استفاده می‌شود (<code>exist([[\'#\',\'#\']], \'###\')</code> غلط <code>true</code> می‌داد).'
       ],
       variants: [
         '<strong>Word Search II:</strong> تری از واژه‌ها بساز و در یک پیمایش شبکه، از تری استفاده کن و واژه‌های پیدا‌شده را جمع کن؛ خانه‌ها را موقتاً علامت بزن و برگردان.',
         '<strong>Number of Islands:</strong> همان شبکه با علامت‌گذاری دائمی (بدون بازگشت) و شمارش مؤلفه‌ها.',
         '<strong>Surrounded Regions / Flood Fill:</strong> پیمایش شبکه با BFS/DFS؛ بدون نیاز به بازگشت به عقب.',
         '<strong>Unique Paths III:</strong> همه‌ی مسیرهایی که از خانه‌ی شروع به پایان می‌روند و همه‌ی خانه‌های غیرمانع را می‌پیمایند؛ قالب بازگشت با <code>visited</code> و شرط پایان.',
-        '<strong>Robot Room Cleaner:</strong> بازگشت روی شبکه‌ی ناشناخته با تغییر جهت؛ سؤال سنیور.',
+        '<strong>Robot Room Cleaner:</strong> بازگشت روی شبکه‌ی ناشناخته با تغییر جهت؛ سؤال سینیور.',
         '<strong>سؤال بعدی:</strong> «اگر واژه‌های زیادی داشتیم چه؟» ← Trie؛ «اگر حرکت قطری هم مجاز بود؟» ← جهت‌ها را به ۸ اضافه کن.'
       ]
     },
@@ -1249,10 +1276,10 @@ solveNQueens(1);   // [['Q']]
 solveNQueens(2);   // []
 solveNQueens(3);   // []
 solveNQueens(5).length;   // 10`,
-      complexity: '<p>در بدترین حالت درخت جست‌وجو شبیه جایگشت‌هاست و <code>O(n!)</code> گره دارد (هرس قطرها تعداد را خیلی کم می‌کند؛ مثلاً برای n=8 فقط ۹۲ جواب از ۴۰۳۲۰ جایگشت). ساختن رشته‌های خروجی هر جواب <code>O(n²)</code> است. حافظه‌ی کمکی <code>O(n)</code> برای سه مجموعه و عمق بازگشت، به‌علاوه‌ی برد <code>O(n²)</code> و خروجی.</p>',
+      complexity: '<p>درخت جست‌وجو در بدترین حالت شبیه جایگشت‌هاست، ولی کران صادقانه <code>O(n · n!)</code> است، چون در هر گره حلقه‌ی ستون‌ها تا <code>n</code> بار می‌چرخد؛ هرس قطرها در عمل تعداد را خیلی کم می‌کند (برای n=8 فقط ۹۲ جواب از ۴۰۳۲۰ جایگشت). ساختن رشته‌های خروجی هر جواب هم <code>O(n²)</code> است و اگر تعداد جواب‌ها را <code>S</code> بگیری، خروجی <code>O(S · n²)</code> می‌شود. حافظه‌ی کمکی بدون خروجی <code>O(n)</code> برای سه مجموعه و عمق بازگشت است، به‌علاوه‌ی برد <code>O(n²)</code>؛ با خروجی، همان <code>O(S · n²)</code> هم اضافه می‌شود. این قرارداد «با/بدون خروجی» را مثل بقیه‌ی backtrackingها صریح بگو.</p>',
       trace: '<p><code>n = 4</code>:</p><ul><li>سطر 0، ستون 0: <code>(0,0)</code>؛ در سطر 1 دو گزینه هست: <code>(1,2)</code> و <code>(1,3)</code>. هر دو به بن‌بست می‌رسند: بعد از <code>(1,2)</code> هیچ ستونی برای سطر 2 آزاد نیست و بعد از <code>(1,3)</code> فقط <code>(2,1)</code> ممکن است که سطر 3 را بی‌جواب می‌گذارد ← برگشت.</li><li>سطر 0، ستون 1: <code>(0,1)</code>؛ سطر 1 فقط ستون 3: <code>(1,3)</code>؛ سطر 2 فقط ستون 0: <code>(2,0)</code>؛ سطر 3 فقط ستون 2: <code>(3,2)</code> ← جواب <code>[".Q..","...Q","Q...","..Q."]</code>.</li><li>سطر 0، ستون 2 ← جواب قرینه <code>["..Q.","Q...","...Q",".Q.."]</code>. ستون 3 مثل ستون 0 به بن‌بست می‌خورد. پس ۲ جواب.</li></ul>',
       pitfalls: [
-        'اشتباه گرفتن شناسه‌ی قطرها: خانه‌های یک قطر مورب یا اختلاف سطر و ستون یکسان دارند (<code>row - col</code>) یا مجموع سطر و ستون یکسان (<code>row + col</code>)؛ اگر این دو را یکی بگیری یا علامت را اشتباه بزنی، تعارض‌ها تشخیص داده نمی‌شوند؛ اگر هر دو را یکسان بگیری یا علامت را اشتباه بزنی، تعارض‌ها تشخیص داده نمی‌شوند.',
+        'اشتباه گرفتن شناسه‌ی قطرها: خانه‌های یک قطر مورب یا اختلاف سطر و ستون یکسان دارند (<code>row - col</code>) یا مجموع سطر و ستون یکسان (<code>row + col</code>)؛ اگر این دو را یکی بگیری یا علامت را اشتباه بزنی، تعارض‌ها تشخیص داده نمی‌شوند.',
         'فراموش کردن پاک کردن مجموعه‌ها و صفحه بعد از بازگشت ← سطرهای بعدی محدودیت‌های اشتباه می‌گیرند.',
         'حلقه زدن روی ستون‌ها به جای سطرها و مدیریت تعارض سطر؛ هر دو درست است ولی اگر هم‌زمان هر دو را چک کنی کد پیچیده و کند می‌شود.',
         'برگشت ندادن <code>board[row][col]</code> به <code>"."</code> ← در جواب‌های بعدی ملکه‌های قبلی باقی می‌مانند.',
@@ -1264,7 +1291,7 @@ solveNQueens(5).length;   // 10`,
         '<strong>Sudoku Solver:</strong> همان قالب با سه مجموعه‌ی سطر/ستون/خانه و انتخاب خانه‌ی خالی؛ هرس با «تنها گزینه‌ی ممکن».',
         '<strong>Word Search / Unique Paths III:</strong> بازگشت روی شبکه با علامت‌گذاری موقت.',
         '<strong>Permutations / Combinations:</strong> قالب‌های پایه‌ی همین دسته.',
-        '<strong>N-Queens با بیت‌ماسک:</strong> برای سرعت بیشتر، سه مجموعه را با ماسک بیتی نگه دار: <code>cols</code>، <code>diag1</code>، <code>diag2</code> و جابه‌جایی بیتی؛ سؤال امتیازی در مصاحبه‌های سنیور.'
+        '<strong>N-Queens با بیت‌ماسک:</strong> برای سرعت بیشتر، سه مجموعه را با ماسک بیتی نگه دار: <code>cols</code>، <code>diag1</code>، <code>diag2</code> و جابه‌جایی بیتی؛ سؤال امتیازی در مصاحبه‌های سینیور.'
       ]
     }
   ]

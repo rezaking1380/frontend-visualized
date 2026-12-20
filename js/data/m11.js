@@ -64,21 +64,21 @@
       sections: [
         {
           t: 'package.json و فایل قفل',
-          h: '<pre data-lang="json"><code>{\n  "name": "my-shop",\n  "version": "1.4.2",\n  "type": "module",\n  "scripts": {\n    "dev": "vite",\n    "build": "tsc --noEmit &amp;&amp; vite build",\n    "test": "vitest run",\n    "lint": "eslint .",\n    "preview": "vite preview"\n  },\n  "dependencies": {\n    "react": "^19.0.0",\n    "react-dom": "^19.0.0"\n  },\n  "devDependencies": {\n    "typescript": "~5.6.0",\n    "vite": "^6.0.0"\n  }\n}</code></pre>' +
+          h: '<pre data-lang="json"><code>{\n  "name": "my-shop",\n  "version": "1.4.2",\n  "type": "module",\n  "scripts": {\n    "dev": "vite",\n    "build": "tsc --noEmit &amp;&amp; vite build",\n    "test": "vitest run",\n    "lint": "eslint .",\n    "preview": "vite preview"\n  },\n  "dependencies": {\n    "react": "^19.0.0",\n    "react-dom": "^19.0.0"\n  },\n  "devDependencies": {\n    "typescript": "~7.1.0",\n    "vite": "^8.0.0"\n  }\n}</code></pre>' +
             '<ul>' +
             '<li><strong>dependencies:</strong> کد لازم برای اجرای برنامه در production (React، کتابخانه‌ی فرم، روتر).</li>' +
             '<li><strong>devDependencies:</strong> ابزارهای ساخت و تست (TypeScript، Vite، ESLint، Vitest).</li>' +
             '<li><strong>peerDependencies:</strong> برای کتابخانه‌ها؛ می‌گوید «من با این نسخه از React کار می‌کنم، خودت نصبش کن».</li>' +
             '<li><strong>package-lock.json / pnpm-lock.yaml:</strong> نسخه‌ی دقیق کل درخت وابستگی‌ها را قفل می‌کند. همیشه کامیتش کن تا همه (و CI) دقیقاً همان نسخه‌ها را نصب کنند.</li>' +
             '</ul>' +
-            '<div class="callout"><span class="ci">💡</span><div><b>SemVer</b><p>نسخه سه بخش است: <code>MAJOR.MINOR.PATCH</code>. MAJOR برای تغییر ناسازگار، MINOR برای قابلیت جدید سازگار، PATCH برای رفع باگ. در package.json: <code>^1.4.2</code> یعنی تا قبل از 2.0.0 مجاز است؛ <code>~1.4.2</code> فقط تا قبل از 1.5.0؛ بدون علامت یعنی دقیقاً همان نسخه.</p></div></div>'
+            '<div class="callout"><span class="ci">💡</span><div><b>SemVer</b><p>نسخه سه بخش است: <code>MAJOR.MINOR.PATCH</code>. MAJOR برای تغییر ناسازگار، MINOR برای قابلیت جدید سازگار، PATCH برای رفع باگ. در package.json: <code>^1.4.2</code> یعنی تا قبل از 2.0.0 مجاز است؛ <code>~1.4.2</code> فقط تا قبل از 1.5.0؛ بدون علامت یعنی دقیقاً همان نسخه. <strong>استثنای مهم نسخه‌های 0.x:</strong> در <code>^0.2.3</code> فقط patch مجاز است (تا قبل از 0.3.0)، چون در SemVer قبل از 1.0.0 تغییر minor هم می‌تواند ناسازگار باشد؛ و <code>^0.0.3</code> عملاً فقط خود 0.0.3 را می‌پذیرد.</p></div></div>'
         },
         {
           t: 'نصب، اسکریپت‌ها و ابزارها',
-          h: '<pre data-lang="bash"><code>npm install                     # نصب بر اساس lockfile\nnpm install -D vitest           # به‌عنوان devDependency\nnpm install react@18.3.1        # نسخه دقیق\nnpm ci                          # نصب تمیز و سریع در CI (از lockfile)\nnpm outdated                    # چه وابستگی‌هایی قدیمی شده‌اند؟\nnpm audit                       # بررسی آسیب‌پذیری‌های شناخته‌شده\nnpx create-vite@latest app      # اجرای ابزار بدون نصب دائمی\n\nnpm run dev                     # اجرای اسکریپت‌ها با npm run</code></pre>' +
+          h: '<pre data-lang="bash"><code>npm install                     # نصب؛ می‌تواند package.json و lockfile را به‌روز کند\nnpm install -D vitest           # به‌عنوان devDependency\nnpm install react@18.3.1        # نسخه دقیق\nnpm ci                          # نصب تمیز و قطعی دقیقاً از lockfile (بدون تغییر آن)\nnpm outdated                    # چه وابستگی‌هایی قدیمی شده‌اند؟\nnpm audit                       # بررسی آسیب‌پذیری‌های شناخته‌شده\nnpx create-vite@latest app      # اجرای ابزار بدون نصب دائمی\n\nnpm run dev                     # اجرای اسکریپت‌ها با npm run</code></pre>' +
             '<p><strong>npm، pnpm یا yarn؟</strong> npm پیش‌فرض و کافی است. pnpm با ذخیره‌سازی مشترک و نصب سریع‌تر، حافظه‌ی کمتری مصرف می‌کند و مناسب monorepo است. مهم این است که تیم روی یک ابزار و یک lockfile بماند.</p>' +
             '<ul>' +
-            '<li>در CI به‌جای <code>npm install</code> از <code>npm ci</code> استفاده کن تا نصب قابل تکرار و سریع باشد.</li>' +
+            '<li>در CI به‌جای <code>npm install</code> از <code>npm ci</code> استفاده کن: <code>ci</code> پوشه‌ی <code>node_modules</code> را پاک و دقیقاً همان نسخه‌های lockfile را نصب می‌کند و lockfile و <code>package.json</code> را تغییر نمی‌دهد؛ اگر این دو با هم ناسازگار باشند خطا می‌دهد. در مقابل <code>npm install</code> برای توسعه و افزودن/به‌روزرسانی وابستگی است و می‌تواند lockfile را بازنویسی کند.</li>' +
             '<li>وابستگی‌های غیرضروری را سبک نگه دار؛ هر پکیج سطح حمله و هزینه‌ی نگه‌داری دارد. قبل از افزودن، به اندازه، به‌روز بودن و تعداد نگه‌دارنده نگاه کن.</li>' +
             '<li>قبل از آپدیت عمده‌ی MAJOR، changelog را بخوان و روی برنچ جدا تست کن.</li>' +
             '<li>برای کتابخانه‌های حیاتی، نسخه را دقیق قفل کن یا از lockfile مطمئن شو.</li>' +
@@ -92,7 +92,7 @@
             '<li><strong>Dependabot / Renovate:</strong> به‌روزرسانی‌های امنیتی را خودکار کن؛ دستی به‌روز نگه داشتن ده‌ها پکیج دوام نمی‌آورد.</li>' +
             '<li><strong>Monorepo:</strong> با workspaces در npm/pnpm یا ابزارهایی مثل Nx و Turborepo می‌توانی چند اپ و پکیج مشترک را با هم مدیریت کنی: <code>packages/ui</code>، <code>apps/web</code>، <code>apps/admin</code>. فقط وقتی سراغش برو که واقعاً کد مشترک بین چند اپ داری.</li>' +
             '</ul>' +
-            '<div class="callout warn"><span class="ci">⚠️</span><div><b>چک‌لیست وابستگی جدید</b><p>آیا واقعاً لازم است؟ حجمش چقدر است؟ چند وقت است منتشر شده؟ نگه‌دارنده فعال دارد؟ لایسنسش چیست؟ اگر در ۵ دقیقه خودت می‌توانی ننویس، شاید نباید پکیج اضافه کرد.</p></div></div>'
+            '<div class="callout warn"><span class="ci">⚠️</span><div><b>چک‌لیست وابستگی جدید</b><p>آیا واقعاً لازم است؟ حجمش چقدر است؟ چند وقت است منتشر شده؟ نگه‌دارنده فعال دارد؟ لایسنسش چیست؟ اگر در ۵ دقیقه خودت می‌توانی بنویسی، شاید نباید پکیج اضافه کرد.</p></div></div>'
         }
       ],
       quiz: {
@@ -108,7 +108,7 @@
       mins: '۹',
       lvl: 'mid',
       summary: 'چرا باندلر لازم است؟ Dev Server و HMR، تفاوت dev و build، تقسیم کد، درخت‌تکانی (tree shaking) و پیکربندی Vite.',
-      tags: ['vite', 'webpack', 'bundler', 'hmr', 'esbuild', 'rollup', 'build'],
+      tags: ['vite', 'webpack', 'bundler', 'hmr', 'rolldown', 'oxc', 'build'],
       sections: [
         {
           t: 'باندلر چه کاری می‌کند؟',
@@ -123,15 +123,16 @@
         },
         {
           t: 'Vite: تجربه‌ی توسعه‌ی سریع',
-          h: '<p>Vite در حالت توسعه اصلاً همه‌چیز را باندل نمی‌کند؛ کد را با ESM بومی به مرورگر می‌دهد و فایل‌ها را در لحظه تبدیل می‌کند. برای همین سرور توسعه در کمتر از یک ثانیه بالا می‌آید و HMR (به‌روزرسانی داغ) تقریباً فوری است.</p>' +
-            '<pre data-lang="js"><code>// vite.config.ts\nimport { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nimport path from "node:path";\n\nexport default defineConfig({\n  plugins: [react()],\n  resolve: {\n    alias: { "@": path.resolve(__dirname, "src") },\n  },\n  server: {\n    port: 3000,\n    proxy: {\n      "/api": { target: "http://localhost:8080", changeOrigin: true },\n    },\n  },\n  build: {\n    sourcemap: true,\n    rollupOptions: {\n      output: {\n        manualChunks: { vendor: ["react", "react-dom"] },\n      },\n    },\n  },\n});</code></pre>' +
+          h: '<p>Vite در حالت توسعه کد منبع اپ را از پیش به یک باندل بزرگ تبدیل نمی‌کند؛ ماژول‌ها را با ESM بومی به مرورگر می‌دهد و هر فایل را هنگام درخواست تبدیل می‌کند (وابستگی‌های npm برای سرعت، از پیش بهینه‌سازی می‌شوند). برای همین سرور توسعه سریع بالا می‌آید و HMR (به‌روزرسانی داغ) تقریباً فوری است؛ باندل کامل کارِ زمان build است.</p>' +
+            '<p><strong>تفاوت نسخه‌ها مهم است:</strong> تا Vite 7 موتور توسعه و بهینه‌سازی وابستگی‌ها esbuild و موتور build تولیدی Rollup بود. از <strong>Vite 8</strong> هر دو مسیر روی <strong>Rolldown</strong> (باندلر Rust با API سازگار با Rollup) و ابزارهای <strong>Oxc</strong> یکپارچه شده‌اند؛ به همین دلیل در پیکربندی Vite 8 به‌جای <code>build.rollupOptions</code> باید <code>build.rolldownOptions</code> بنویسی و شکل object قدیمی <code>manualChunks</code> دیگر پشتیبانی نمی‌شود (جایگزینش گروه‌های <code>codeSplitting</code> است). اگر پروژه‌ات هنوز روی Vite 7 یا قدیمی‌تر است، مثال‌های Rollup و <code>manualChunks</code> همان نسخه را در مستندات همان نسخه ببین و آن‌ها را عیناً به Vite 8 منتقل نکن.</p>' +
+            '<pre data-lang="js"><code>// vite.config.ts — Vite 8\nimport { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nimport { fileURLToPath, URL } from "node:url";\n\nexport default defineConfig({\n  plugins: [react()],\n  resolve: {\n    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },\n  },\n  server: {\n    port: 3000,\n    proxy: {\n      "/api": { target: "http://localhost:8080", changeOrigin: true },\n    },\n  },\n  build: {\n    sourcemap: true,\n    // Vite 8: rolldownOptions (نه rollupOptions قدیمی)\n    // و codeSplitting.groups به‌جای manualChunks به شکل object\n    rolldownOptions: {\n      output: {\n        codeSplitting: {\n          groups: [\n            {\n              name: "vendor",\n              test: /node_modules[\\/](react|react-dom)[\\/]/,\n            },\n          ],\n        },\n      },\n    },\n  },\n});</code></pre>' +
             '<div class="table-wrap"><table><thead><tr><th></th><th>حالت dev</th><th>حالت build</th></tr></thead><tbody>' +
-            '<tr><td>باندل</td><td>بدون باندل؛ ESM بومی</td><td>Rollup: بسته‌های بهینه</td></tr>' +
-            '<tr><td>سرعت</td><td>بالا، استارت آنی</td><td>چند ثانیه تا دقیقه</td></tr>' +
+            '<tr><td>باندل</td><td>کد منبع بدون باندل کامل؛ ESM بومی و تبدیل هنگام درخواست (وابستگی‌ها از پیش بهینه می‌شوند)</td><td>در Vite 8 با Rolldown: بسته‌های بهینه و تقسیم‌شده (در Vite 7 و قبل‌تر: Rollup)</td></tr>' +
+            '<tr><td>سرعت</td><td>بالا، استارت سریع</td><td>بسته به اندازه‌ی پروژه؛ از چند ثانیه تا چند دقیقه</td></tr>' +
             '<tr><td>فشرده‌سازی</td><td>خیر</td><td>minify + hash + split</td></tr>' +
             '<tr><td>HMR</td><td>بله</td><td>—</td></tr>' +
             '</tbody></table></div>' +
-            '<p><strong>webpack</strong> هنوز در پروژه‌های قدیمی و Next.js (نسخه‌های قبل‌تر) رایج است و انعطاف زیادی دارد، ولی پیکربندی‌اش پیچیده‌تر و شروع توسعه کندتر است. <strong>esbuild</strong> و <strong>SWC</strong> موتورهای فوق‌سریع مبتنی بر Go و Rust هستند.</p>'
+            '<p><strong>webpack</strong> هنوز در پروژه‌های قدیمی رایج است و انعطاف زیادی دارد، ولی پیکربندی‌اش معمولاً پیچیده‌تر و شروع توسعه‌اش کندتر است. <strong>esbuild</strong> (با Go) و <strong>SWC</strong>، <strong>Oxc</strong> و <strong>Rolldown</strong> (با Rust) موتورهای بومی سریع این اکوسیستم‌اند؛ Vite 8 روی Rolldown/Oxc بنا شده است.</p>'
         },
         {
           t: 'خروجی build، متغیرهای محیطی و تحلیل بسته',
@@ -141,7 +142,7 @@
             '<li>نام فایل‌ها با هش محتوا ساخته می‌شود؛ یعنی می‌توانی برای همیشه کششان کنی (فصل کش و CDN را ببین).</li>' +
             '<li><strong>Source map:</strong> خطای production را به کد اصلی نگاشت می‌کند؛ خوب است در سرویس مانیتورینگ آپلود شود، ولی در فایل عمومی ممکن است کد منبع را لو بدهد.</li>' +
             '<li><strong>متغیرهای محیطی:</strong> در Vite فقط متغیرهایی که با <code>VITE_</code> شروع شوند در سمت کلاینت قابل دسترسی‌اند: <code>import.meta.env.VITE_API_URL</code>. هر چیزی که در کد فرانت می‌گذاری برای کاربر قابل دیدن است — راز واقعی را اینجا نگذار.</li>' +
-            '<li><strong>تحلیل حجم:</strong> با <code>rollup-plugin-visualizer</code> یا ابزارهای DevTools ببین کدام پکیج بسته را سنگین کرده. گاهی یک کتابخانه‌ی ۱۰۰ کیلوبایتی فقط برای یک تابع وارد شده.</li>' +
+            '<li><strong>تحلیل حجم:</strong> با یک ابزار تحلیل باندل سازگار با نسخه‌ی Vite پروژه‌ات (یا ابزارهای DevTools) ببین کدام پکیج بسته را سنگین کرده؛ قبل از نصب پلاگین، سازگاری‌اش با Vite 8 و Rolldown را بررسی کن. گاهی یک کتابخانه‌ی ۱۰۰ کیلوبایتی فقط برای یک تابع وارد شده.</li>' +
             '<li><strong>Dynamic import:</strong> با <code>import()</code> مسیرها و کامپوننت‌های سنگین جدا می‌شوند و بسته‌ی اولیه کوچک می‌ماند.</li>' +
             '<li><strong>اهداف مدرن:</strong> هدف build را روی مرورگرهای مدرن (ES2020+) بگذار؛ ترنسپایل زیاد قدیمی کد و حجم را بی‌دلیل زیاد می‌کند.</li>' +
             '</ul>' +
@@ -172,7 +173,7 @@
             '<li><strong>tsc --noEmit:</strong> بررسی تایپ‌ها.</li>' +
             '<li><strong>Stylelint:</strong> برای CSS در پروژه‌های بزرگ.</li>' +
             '</ul>' +
-            '<pre data-lang="json"><code>// eslint.config.js (فرمت flat — نسخه‌های جدید)\nimport js from "@eslint/js";\nimport tseslint from "typescript-eslint";\nimport reactHooks from "eslint-plugin-react-hooks";\nimport prettier from "eslint-config-prettier";\n\nexport default tseslint.config(\n  { ignores: ["dist", "node_modules"] },\n  js.configs.recommended,\n  ...tseslint.configs.recommended,\n  {\n    plugins: { "react-hooks": reactHooks },\n    rules: {\n      "react-hooks/rules-of-hooks": "error",\n      "react-hooks/exhaustive-deps": "warn",\n      "@typescript-eslint/no-explicit-any": "warn",\n      "no-console": ["warn", { allow: ["warn", "error"] }],\n    },\n  },\n  prettier\n);</code></pre>' +
+            '<pre data-lang="js"><code>// eslint.config.js (فرمت flat — نسخه‌های جدید)\nimport js from "@eslint/js";\nimport tseslint from "typescript-eslint";\nimport reactHooks from "eslint-plugin-react-hooks";\nimport prettier from "eslint-config-prettier";\n\nexport default tseslint.config(\n  { ignores: ["dist", "node_modules"] },\n  js.configs.recommended,\n  ...tseslint.configs.recommended,\n  {\n    plugins: { "react-hooks": reactHooks },\n    rules: {\n      "react-hooks/rules-of-hooks": "error",\n      "react-hooks/exhaustive-deps": "warn",\n      "@typescript-eslint/no-explicit-any": "warn",\n      "no-console": ["warn", { allow: ["warn", "error"] }],\n    },\n  },\n  prettier\n);</code></pre>' +
             '<p><strong>نکته:</strong> <code>eslint-config-prettier</code> قوانین فرمت‌دهی ESLint را خاموش می‌کند تا با Prettier تضاد نداشته باشند.</p>'
         },
         {
@@ -181,7 +182,8 @@
             '<pre data-lang="json"><code>// package.json\n"lint-staged": {\n  "*.{ts,tsx}": ["eslint --fix", "prettier --write"],\n  "*.{css,md,json}": ["prettier --write"]\n}</code></pre>' +
             '<p>با pre-commit فقط فایل‌های تغییرکرده بررسی می‌شوند (سریع). برای commit message هم می‌توانی commitlint بگذاری تا پیام‌ها استاندارد Conventional Commits باشند.</p>' +
             '<p><strong>CI (ادغام پیوسته):</strong> هر pull request باید خودکار اجرا کند:</p>' +
-            '<pre data-lang="yaml"><code># .github/workflows/ci.yml\nname: CI\non: [push, pull_request]\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22, cache: npm }\n      - run: npm ci\n      - run: npm run lint\n      - run: npm run typecheck\n      - run: npm run test -- --run\n      - run: npm run build</code></pre>' +
+            '<pre data-lang="yaml"><code># .github/workflows/ci.yml\nname: CI\non: [push, pull_request]\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v5\n        with: { node-version: 24, cache: npm }\n      - run: npm ci\n      - run: npm run lint\n      - run: npm run typecheck\n      - run: npm run test -- --run\n      - run: npm run build</code></pre>' +
+            '<p>اینجا مکانیک CI و بازبینی کد مرجع است؛ راه‌اندازی کامل خط لوله، انتشار و زیرساخت را در <strong>فصل DevOps</strong> ادامه می‌دهیم.</p>' +
             '<div class="callout"><span class="ci">💡</span><div><b>هوک‌ها را دور نزن</b><p>اگر در تیم کسی با <code>--no-verify</code> کامیت می‌کند، CI جلوی merge را می‌گیرد. قانون طلایی: روی برنچ اصلی فقط کد سبز CI وارد شود.</p></div></div>'
         },
         {
@@ -201,7 +203,7 @@
             '<li>سریع جواب بده؛ PR بازمانده، هزینه‌ی merge را زیاد می‌کند.</li>' +
             '<li>هر چیزی که قابل خودکارسازی است (فرمت، lint، تست ساده) را به ابزار بسپار نه به کامنت.</li>' +
             '</ul>' +
-            '<div class="callout tip"><span class="ci">💡</span><div><b>برای سطح سنیور</b><p>سؤال «چطور کیفیت کد را در تیم تضمین می‌کنی؟» جواب خوب: لایه‌ای فکر کن — ابزار خودکار (lint/format/types) + تست‌ها + CI + بازبینی کد + مستندسازی تصمیم‌ها + گفت‌وگوی منظم درباره‌ی معماری.</p></div></div>'
+            '<div class="callout tip"><span class="ci">💡</span><div><b>برای سطح سینیور</b><p>سؤال «چطور کیفیت کد را در تیم تضمین می‌کنی؟» جواب خوب: لایه‌ای فکر کن — ابزار خودکار (lint/format/types) + تست‌ها + CI + بازبینی کد + مستندسازی تصمیم‌ها + گفت‌وگوی منظم درباره‌ی معماری.</p></div></div>'
         }
       ],
       quiz: {
@@ -247,9 +249,9 @@
           h: '<pre data-lang="ts"><code>// e2e/checkout.spec.ts\nimport { test, expect } from "@playwright/test";\n\ntest("کاربر می‌تواند محصول را به سبد اضافه کند", async ({ page }) =&gt; {\n  await page.goto("/products");\n  await page.getByRole("button", { name: "افزودن کتاب" }).click();\n  await expect(page.getByTestId("cart-count")).toHaveText("۱");\n\n  await page.getByRole("link", { name: "سبد خرید" }).click();\n  await expect(page.getByText("کتاب")).toBeVisible();\n});</code></pre>' +
             '<ul>' +
             '<li>E2E را برای مسیرهای حیاتی کسب‌وکار بنویس: ورود، ثبت‌نام، جستجو، خرید، پرداخت. نه برای هر دکمه.</li>' +
-            '<li>Playwright در مقایسه با Cypress سریع‌تر، چندمرورگری (Chromium/Firefox/WebKit) و دارای auto-wait است.</li>' +
+            '<li>Playwright چندمرورگری است (Chromium/Firefox/WebKit) و برای آماده شدن المان‌ها auto-wait دارد؛ انتخاب بین آن و Cypress را با نیاز تیم و تجربه‌ی واقعی بسنج، نه با ادعای سرعت مطلق.</li>' +
             '<li>تست‌های E2E را در CI روی هر PR یا حداقل قبل از انتشار اجرا کن؛ تست ناپایدار (flaky) را همان روز درست کن یا حذف کن.</li>' +
-            '<li>واتر‌فال و اسکرین‌شات از شکست‌ها ذخیره کن تا دیباگ راحت باشد.</li>' +
+            '<li>trace و اسکرین‌شات شکست‌ها را ذخیره کن تا دیباگ راحت باشد.</li>' +
             '</ul>' +
             '<h3>چه چیزی را تست نکنیم؟</h3>' +
             '<p>جزئیات پیاده‌سازی، کتابخانه‌های بیرونی، و حالت‌هایی که منطق مهمی ندارند. پوشش ۱۰۰٪ هدف نیست؛ هدف اطمینان از رفتارهای مهم است. برای منطق پیچیده (محاسبه‌ی قیمت، دسترسی‌ها، تاریخ‌ها) تست دقیق بنویس؛ برای صفحه‌ی معرفی ساده وقت تلف نکن.</p>' +
@@ -258,9 +260,9 @@
       ],
       quiz: {
         q: 'کدام تست با تغییر نام متغیرهای داخلی کامپوننت نباید بشکند؟',
-        opts: ['تستی که state داخلی را با دسترسی مستقیم بررسی می‌کند', 'تستی که دکمه را با نقش و نام قابل دسترس پیدا می‌کند، کلیک می‌کند و پیام روی صفحه را بررسی می‌کند', 'تستی که کلاس CSS دقیق را چک می‌کند', 'تستی که snapshot کامل DOM را مقایسه می‌کند'],
+        opts: ['تستی که state داخلی را با دسترسی مستقیم بررسی می‌کند', 'تستی که دکمه را با نقش و نام قابل دسترس پیدا می‌کند، کلیک می‌کند و پیام روی صفحه را بررسی می‌کند', 'تستی که کلاس CSS دقیق را چک می‌کند', 'تستی که snapshot از state و ساختار داخلی کامپوننت (نه خروجی قابل مشاهده برای کاربر) را مقایسه می‌کند'],
         a: 1,
-        why: 'تست رفتار کاربر به پیاده‌ی داخلی وابسته نیست و با refactorهای سالم نمی‌شکند.'
+        why: 'تست رفتار کاربر به پیاده‌سازی داخلی وابسته نیست و با refactorهای سالم (مثل تغییر نام متغیر داخلی) نمی‌شکند؛ تست‌هایی که به state داخلی، کلاس دقیق یا snapshot ساختار داخلی گره خورده‌اند با چنین تغییرهایی می‌شکنند، حتی وقتی رفتار کاربر هیچ تغییری نکرده است.'
       }
     }
   ]

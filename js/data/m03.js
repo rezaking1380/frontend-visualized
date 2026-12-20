@@ -38,9 +38,11 @@
           t: 'Specificity و آبشار',
           h: '<p>وقتی چند قانون یک عنصر را هدف می‌گیرند، مرورگر تصمیم می‌گیرد کدام برنده باشد:</p>' +
             '<ol>' +
-            '<li><strong>منبع و ترتیب:</strong> قانونی که دیرتر نوشته شود (در cascade ثابت‌شده) برنده است.</li>' +
-            '<li><strong>Specifity:</strong> وزن انتخابگر؛ ترتیب قدرت: inline style <code>&gt;</code> <code>#id</code> <code>&gt;</code> <code>.class</code> / <code>[attr]</code> / <code>:hover</code> <code>&gt;</code> <code>element</code>. ترکیب‌ها جمع می‌شوند.</li>' +
-            '<li><strong>!important:</strong> همه‌چیز را شکست می‌دهد — و به همین دلیل باید تقریباً هیچ‌وقت استفاده نشود.</li>' +
+            '<li><strong>منبع و اهمیت (origin و importance):</strong> اول مشخص می‌شود قانون از کجاست (مرورگر، کاربر یا نویسنده‌ی صفحه) و <code>!important</code> دارد یا نه؛ قوانین مهم بر قوانین عادی برنده‌اند و در میان مهم‌ها ترتیب منبع برعکس می‌شود.</li>' +
+            '<li><strong>لایه (cascade layer):</strong> بعد نوبت <code>@layer</code> است؛ استایل بدون لایه از استایل لایه‌دار عادی قوی‌تر است و در <code>!important</code> ترتیب لایه‌ها برعکس می‌شود.</li>' +
+            '<li><strong>Specificity:</strong> وزن انتخابگر؛ ترتیب قدرت: inline style <code>&gt;</code> <code>#id</code> <code>&gt;</code> <code>.class</code> / <code>[attr]</code> / <code>:hover</code> <code>&gt;</code> <code>element</code>. ترکیب‌ها جمع می‌شوند.</li>' +
+            '<li><strong>ترتیب نوشتن:</strong> فقط وقتی همه‌ی مراحل بالا مساوی باشند، قانونی که دیرتر نوشته شده برنده است.</li>' +
+            '<li><strong>!important مطلق نیست:</strong> مثلاً inline style با <code>!important</code> و قوانین مهم کاربر یا مرورگر بالاتر از <code>!important</code> نویسنده‌اند؛ با این حال تقریباً هیچ‌وقت لازمش نداری.</li>' +
             '<li><strong>ارث‌بری:</strong> بعضی ویژگی‌ها (مثل <code>color</code> و <code>font-family</code>) از والد به فرزند ارث می‌رسند؛ ویژگی‌های جعبه‌ای (margin, border) نه.</li>' +
             '</ol>' +
             '<pre data-lang="css"><code>/* اگه کلاس کافی نیست، دنبال !important نگرد؛ دنبال انتخابگر درست بگرد */\n.nav a { color: gray; }          /* 0,1,1 */\n.nav .active { color: tomato; }   /* 0,2,0 ← برنده */\n\n/* :where حذف‌کننده‌ی وزن است — عالی برای استایل پایه */\n:where(ul, ol) { margin: 0; padding: 0; }\n\n/* :is وزن بالاترین انتخابگرش را می‌گیرد */\n:is(h1, h2, h3) { line-height: 1.4; }</code></pre>' +
@@ -51,10 +53,10 @@
       demo: 'box-model',
       demoNote: 'اسلایدرها را جابه‌جا کن و box-sizing را عوض کن تا تفاوت را ببینی.',
       quiz: {
-        q: 'با box-sizing: border-box، عنصری با width: 300px و padding: 20px چقدر عرض کل جعبه دارد؟',
+        q: 'با box-sizing: border-box، عنصری با width: 300px و padding: 20px و بدون border چقدر عرض کل جعبه دارد؟',
         opts: ['۳۴۰ پیکسل', '۳۰۰ پیکسل', '۲۶۰ پیکسل', 'بستگی به border دارد'],
         a: 1,
-        why: 'در border-box عرض شامل content، padding و border است؛ پس کل جعبه ۳۰۰ پیکسل می‌ماند و محتوا ۲۶۰ پیکسل می‌شود.'
+        why: 'در border-box عرض شامل content، padding و border است؛ پس کل جعبه ۳۰۰ پیکسل می‌ماند و چون border نداریم، محتوا ۲۶۰ پیکسل می‌شود (با border، محتوا کمتر از این بود).'
       }
     },
     {
@@ -211,7 +213,7 @@
           h: '<p><strong>Transition</strong> وقتی است که وضعیت عنصر عوض می‌شود (:hover، افزودن کلاس) و می‌خواهی تغییر نرم باشد. <strong>Animation</strong> با <code>@keyframes</code> وقتی است که می‌خواهی چند مرحله یا تکرار داشته باشی و به تغییر وضعیت وابسته نباشد.</p>' +
             '<pre data-lang="css"><code>.btn {\n  transition: transform .15s ease, background-color .2s ease;\n}\n.btn:hover { transform: translateY(-2px); }\n\n@keyframes pulse {\n  0%, 100% { opacity: 1; }\n  50% { opacity: .45; }\n}\n.skeleton { animation: pulse 1.4s ease-in-out infinite; }</code></pre>' +
             '<p>برای انیمیشن روان فقط <code>transform</code> و <code>opacity</code> را تغییر بده؛ بقیه ویژگی‌ها Layout یا Paint را دوباره اجرا می‌کنند.</p>' +
-            '<pre data-lang="css"><code>/* در 1/3 زمان: سریع شروع، آرام تمام */\n.modal { animation: slideIn .3s cubic-bezier(.2, .8, .2, 1) both; }\n@keyframes slideIn { from { transform: translateY(12px); opacity: 0; } }\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }\n}</code></pre>' +
+            '<pre data-lang="css"><code>/* در 1/3 زمان: سریع شروع، آرام تمام */\n.modal { animation: slideIn .3s cubic-bezier(.2, .8, .2, 1) both; }\n@keyframes slideIn { from { transform: translateY(12px); opacity: 0; } }\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: .01ms !important;\n    animation-iteration-count: 1 !important; /* وگرنه انیمیشن بی‌نهایت چشمک می‌زند */\n    transition-duration: .01ms !important;\n    scroll-behavior: auto !important;\n  }\n}</code></pre>' +
             '<div class="callout"><span class="ci">💡</span><div><b>سه قانون انیمیشن خوب</b><p>۱) کوتاه باشد (۱۵۰–۳۰۰ میلی‌ثانیه برای تعامل‌ها). ۲) هدفش کمک به فهم باشد نه خودنمایی. ۳) در حالت کاهش حرکت، خاموش یا کم شود.</p></div></div>'
         },
         {
@@ -284,7 +286,7 @@
             '<p>نستینگ بومی CSS حالا در همه‌ی مرورگرهای مدرن پشتیبانی می‌شود و لازم نیست همیشه برای آن به Sass پناه ببری.</p>' +
             '<h3>@layer، @supports و @starting-style</h3>' +
             '<ul>' +
-            '<li><strong>@layer:</strong> ترتیب وزن استایل‌ها را صریح می‌کند: <code>@layer reset, base, components, utilities;</code>؛ استایل‌های layerهای بعدی بر قبلی‌ها برنده می‌شوند، مستقل از specificity.</li>' +
+            '<li><strong>@layer:</strong> ترتیب وزن استایل‌ها را صریح می‌کند: <code>@layer reset, base, components, utilities;</code>؛ در قوانین عادی، layer بعدی بر قبلی برنده است، مستقل از specificity. دو استثنا را یادت باشد: استایل بدون لایه از استایل لایه‌دار عادی قوی‌تر است و در <code>!important</code> ترتیب لایه‌ها برعکس می‌شود.</li>' +
             '<li><strong>@supports:</strong> استفاده‌ی امن از قابلیت‌های تازه: <code>@supports (display: grid) { ... }</code>.</li>' +
             '<li><strong>@starting-style:</strong> انیمیشن ورود عناصری که تازه نمایش داده می‌شوند (مثل dialog و popover).</li>' +
             '<li><strong>popover و dialog بومی:</strong> مودال‌ها و منوها را با HTML و CSS بدون کتابخانه هم می‌شود ساخت.</li>' +
@@ -313,7 +315,7 @@
             '<pre data-lang="scss"><code>@use "sass:math";\n\n@mixin button($bg) {\n  background: $bg;\n  border-radius: 8px;\n  padding: 8px 16px;\n  &:hover { filter: brightness(0.95); }\n}\n\n.btn-primary { @include button(#d6744a); }</code></pre>' +
             '<ul>' +
             '<li><strong>مزیت باقی‌مانده‌ی Sass:</strong> mixinها و حلقه‌های <code>@each</code>/<code>@for</code> برای تولید کلاس‌های تکراری (مثل فاصله‌ها یا ستون‌های گرید).</li>' +
-            '<li><strong>PostCSS:</strong> CSS را با پلاگین‌ها پردازش می‌کند: autoprefixer (پیشوند مرورگرها)، cssnano (فشرده‌سازی) و پلاگین‌های مدرن‌سازی. Vite از آن زیر پوسته استفاده می‌کند.</li>' +
+            '<li><strong>PostCSS:</strong> CSS را با پلاگین‌ها پردازش می‌کند: autoprefixer (پیشوند مرورگرها)، cssnano (فشرده‌سازی) و پلاگین‌های مدرن‌سازی. Vite وقتی کانفیگ PostCSS در پروژه باشد آن را به کار می‌گیرد.</li>' +
             '<li><strong>Lightning CSS:</strong> جایگزین سریع‌تر و نوشته‌شده به Rust که نستینگ، تبدیل واحدها و فشرده‌سازی را انجام می‌دهد.</li>' +
             '</ul>'
         },
@@ -322,7 +324,7 @@
           h: '<p>در رویکرد Utility-First، به‌جای نوشتن کلاس‌های معنایی، از کلاس‌های کوچک تک‌کاره استفاده می‌کنی: <code>flex items-center gap-2 px-4 py-2</code>.</p>' +
             '<pre data-lang="html"><code>&lt;button class="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-50"&gt;\n  افزودن به سبد\n&lt;/button&gt;</code></pre>' +
             '<ul>' +
-            '<li><strong>مزیت‌ها:</strong> دیگر اسم نمی‌سازی، CSS بی‌استفاده تولید نمی‌شود (فقط کلاس‌های استفاده‌شده در باندل می‌روند)، تغییر طراحی سریع است و همه‌ی تیم یک زبان مشترک دارند.</li>' +
+            '<li><strong>مزیت‌ها:</strong> دیگر اسم نمی‌سازی، CSS کلاس‌های استفاده‌نشده تولید نمی‌شود و فقط کلاس‌های استفاده‌شده به‌همراه preflight و CSS پایه در باندل می‌روند، تغییر طراحی سریع است و همه‌ی تیم یک زبان مشترک دارند.</li>' +
             '<li><strong>معایب:</strong> HTML طولانی می‌شود، منطق شرطی به رشته‌های کلاس می‌آید و کامپوننت‌سازی و ابزارهایی مثل <code>cva</code> یا <code>tailwind-merge</code> لازم می‌شود.</li>' +
             '<li><strong>وقتی کامپوننت‌های خودت را می‌سازی:</strong> کلاس‌های تکراری را در یک کامپوننت (React یا با <code>@apply</code>) جمع کن.</li>' +
             '<li><strong>پیکربندی:</strong> رنگ‌ها، فاصله‌ها و فونت‌ها را در theme به‌عنوان Design Token تعریف کن؛ نه مقدار جادویی پراکنده.</li>' +
@@ -344,7 +346,7 @@
         q: 'کدام گزینه درست‌ترین توضیح درباره‌ی Tailwind است؟',
         opts: ['یک پیش‌پردازنده‌ی CSS مثل Sass است', 'در بیلد فقط کلاس‌هایی را تولید می‌کند که در کد استفاده شده‌اند', 'برای اجرا به زمان اجرای جاوااسکریپت در مرورگر نیاز دارد', 'فقط با React کار می‌کند'],
         a: 1,
-        why: 'Tailwind در زمان بیلد کد را اسکن می‌کند و فقط CSS کلاس‌های استفاده‌شده را در خروجی می‌گذارد؛ برای همین حجم خروجی معمولاً کوچک می‌ماند.'
+        why: 'Tailwind در زمان بیلد کد را اسکن می‌کند و CSS کلاس‌های استفاده‌شده را به‌همراه preflight و CSS پایه در خروجی می‌گذارد؛ برای همین حجم خروجی معمولاً کوچک می‌ماند.'
       }
     }
   ]

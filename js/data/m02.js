@@ -18,7 +18,7 @@
             '<pre data-lang="html"><code>&lt;!doctype html&gt;\n&lt;html lang="fa" dir="rtl"&gt;\n&lt;head&gt;\n  &lt;meta charset="UTF-8"&gt;\n  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;\n  &lt;title&gt;فروشگاه من&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n  &lt;header&gt;...&lt;/header&gt;\n  &lt;main&gt;...&lt;/main&gt;\n  &lt;footer&gt;...&lt;/footer&gt;\n&lt;/body&gt;\n&lt;/html&gt;</code></pre>' +
             '<ul>' +
             '<li><code>lang</code> و <code>dir</code> را جدی بگیر؛ برای سایت فارسی <code>lang="fa" dir="rtl"</code> ضروری است.</li>' +
-            '<li><code>meta charset</code> باید اولین تگ <code>head</code> باشد تا حروف فارسی درست نمایش داده شوند.</li>' +
+            '<li><code>meta charset</code> باید در ۱۰۲۴ بایت اول سند بیاید؛ در عمل آن را اولین تگ <code>head</code> بگذار تا حروف فارسی درست نمایش داده شوند.</li>' +
             '<li><code>title</code> در تب مرورگر، نتایج گوگل و بوکمارک دیده می‌شود؛ برای هر صفحه یکتا باشد.</li>' +
             '<li>در هر صفحه فقط یک <code>main</code> وجود دارد.</li>' +
             '</ul>'
@@ -114,7 +114,7 @@
       sections: [
         {
           t: 'چرا و برای چه کسی؟',
-          h: '<p>حدود یک‌چهارم کاربران نوعی ناتوانی موقت یا دائمی دارند: نابینایی، کم‌بینایی، ناشنوایی، محدودیت حرکتی یا حتی کسی که در نور آفتاب با گوشی کار می‌کند. دسترس‌پذیری فقط «کار خیر» نیست؛ بخشی از کیفیت محصول است.</p>' +
+          h: '<p>طبق برآورد WHO حدود ۱۶٪ جمعیت جهان ناتوانی قابل‌توجه دارند و جدا از آن، ناتوانی موقت یا موقعیتی هم هست: دست شکسته، یا کسی که در نور آفتاب با گوشی کار می‌کند. دسترس‌پذیری فقط «کار خیر» نیست؛ بخشی از کیفیت محصول است.</p>' +
             '<h3>اصول POUR</h3>' +
             '<ul>' +
             '<li><strong>Perceivable (قابل ادراک):</strong> اطلاعات باید با حواس مختلف در دسترس باشد؛ متن جانشین تصویر، زیرنویس ویدیو، کنتراست کافی.</li>' +
@@ -136,8 +136,8 @@
             '<li>منوی کشویی باید با Enter/Space باز و با کلیدهای جهت‌نما پیمایش شود.</li>' +
             '</ul>' +
             '<h3>۳) محتوای پویا</h3>' +
-            '<p>وقتی داده‌ای بدون تغییر صفحه اضافه می‌شود (پیام موفقیت، تعداد آیتم‌های سبد خرید)، با <code>aria-live</code> به صفحه‌خوان خبر بده:</p>' +
-            '<pre data-lang="html"><code>&lt;div aria-live="polite" role="status"&gt;سبد خرید به‌روز شد&lt;/div&gt;</code></pre>' +
+            '<p>وقتی داده‌ای بدون تغییر صفحه اضافه می‌شود (پیام موفقیت، تعداد آیتم‌های سبد خرید)، با <code>aria-live</code> به صفحه‌خوان خبر بده. ناحیه‌ی live باید از قبل و خالی در DOM باشد و بعد متن داخلش عوض شود تا اعلان مطمئن باشد:</p>' +
+            '<pre data-lang="html"><code>&lt;!-- از اول صفحه، خالی در DOM هست --&gt;\n&lt;div id="cart-status" aria-live="polite" role="status"&gt;&lt;/div&gt;\n\n&lt;script&gt;\n  // بعد از افزودن به سبد، فقط متن را عوض کن:\n  document.getElementById("cart-status").textContent = "سبد خرید به‌روز شد";\n&lt;/script&gt;</code></pre>' +
             '<h3>۴) کنتراست و اندازه</h3>' +
             '<p>حداقل کنتراست متن معمولی ۴.۵ به ۱ و متن بزرگ ۳ به ۱ است (WCAG AA). اندازه‌ی متن را با <code>rem</code> بده تا با تنظیمات مرورگر بزرگ شود و تا جای ممکن روی hover تنها تکیه نکن.</p>'
         },
@@ -151,7 +151,7 @@
             '<li><strong>صفحه‌خوان داخلی DevTools:</strong> در تب Elements ← Accessibility می‌توانی نام و نقش درست را ببینی.</li>' +
             '</ul>' +
             '<div class="callout tip"><span class="ci">✅</span><div><b>چک‌لیست سریع قبل از تحویل هر کامپوننت</b><p>با کیبورد کار می‌کند؟ فوکوس دیده می‌شود؟ نقش و نام درست دارد؟ تصاویر alt دارند؟ فرم‌ها label دارند؟ خطاها با متن توضیح داده شده‌اند؟</p></div></div>' +
-            '<p>در مصاحبه‌های سنیور، سؤال «دسترس‌پذیری را چطور در تیم جا می‌اندازید؟» رایج است. جواب خوب: در Definition of Done تیم، در کامپوننت‌های مشترک (Design System)، در تست‌های خودکار و در بازبینی کد.</p>'
+            '<p>در مصاحبه‌های سینیور، سؤال «دسترس‌پذیری را چطور در تیم جا می‌اندازید؟» رایج است. جواب خوب: در Definition of Done تیم، در کامپوننت‌های مشترک (Design System)، در تست‌های خودکار و در بازبینی کد.</p>'
         }
       ],
       quiz: {
@@ -237,11 +237,11 @@
         {
           t: 'بهینه‌سازی و تصمیم‌های عملی',
           h: '<h3>Lazy Loading</h3>' +
-            '<p>با <code>loading="lazy"</code> تصاویر پایین صفحه فقط وقتی نزدیک دید کاربر رسیدند دانلود می‌شوند. تصویر اصلی بالای صفحه (LCP) را lazy نکن؛ آن را با <code>fetchpriority="high"</code> و <code>preload</code> سریع‌تر کن.</p>' +
+            '<p>با <code>loading="lazy"</code> تصاویر پایین صفحه فقط وقتی نزدیک دید کاربر رسیدند دانلود می‌شوند. تصویر اصلی بالای صفحه (LCP) را lazy نکن و به آن <code>fetchpriority="high"</code> بده. <code>preload</code> فقط وقتی لازم است که مرورگر تصویر را دیر کشف کند و باید با <code>imagesrcset</code> و <code>imagesizes</code> هماهنگ با خود تصویر باشد، وگرنه دانلود تکراری می‌سازد.</p>' +
             '<h3>عنصر picture</h3>' +
             '<pre data-lang="html"><code>&lt;picture&gt;\n  &lt;source srcset="hero.avif" type="image/avif"&gt;\n  &lt;source srcset="hero.webp" type="image/webp"&gt;\n  &lt;img src="hero.jpg" alt="..."&gt;\n&lt;/picture&gt;</code></pre>' +
             '<p>مرورگر اولین فرمت پشتیبانی‌شده را انتخاب می‌کند؛ <code>img</code> آخر همیشگی است (هم fallback، هم alt و هم ابعاد).</p>' +
-            '<div class="callout"><span class="ci">💡</span><div><b>نکته آیکون‌ها</b><p>آیکون‌ها را به‌صورت SVG درون‌خطی یا آیکون‌فونت قرار بده تا با <code>currentColor</code> رنگ متن را بگیرند. Sprite SVG هم برای مجموعه‌های بزرگ عالی است.</p></div></div>'
+            '<div class="callout"><span class="ci">💡</span><div><b>نکته آیکون‌ها</b><p>آیکون‌ها را به‌صورت SVG درون‌خطی قرار بده تا با <code>currentColor</code> رنگ متن را بگیرند؛ آیکون‌فونت انتخاب قدیمی و از نظر دسترس‌پذیری ضعیف است. Sprite SVG هم برای مجموعه‌های بزرگ عالی است.</p></div></div>'
         },
         {
           t: 'ویدیو، iframe و استانداردها',
@@ -261,7 +261,7 @@
       ],
       quiz: {
         q: 'تصویر اصلی بالای صفحه (LCP) را چطور بارگذاری می‌کنی؟',
-        opts: ['loading="lazy" برای اینکه بعداً لود شود', 'با loading="eager" و fetchpriority="high" و preload', 'حتماً با فرمت PNG', 'با iframe'],
+        opts: ['loading="lazy" برای اینکه بعداً لود شود', 'با loading="eager" و fetchpriority="high" (و preload هماهنگ، فقط اگر مرورگر تصویر را دیر کشف می‌کند)', 'حتماً با فرمت PNG', 'با iframe'],
         a: 1,
         why: 'تصویر LCP باید سریع‌ترین حالت را داشته باشد؛ lazy loading آن را عقب می‌اندازد و به معیار LCP آسیب می‌زند.'
       }

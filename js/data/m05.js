@@ -23,7 +23,7 @@
             '<li><strong>Macrotask Queue:</strong> <code>setTimeout</code>، <code>setInterval</code>، رویدادها و I/O.</li>' +
             '</ul>' +
             '<p><strong>قانون حلقه رویداد:</strong> وقتی پشته خالی شد، <em>تمام</em> میکروتسک‌ها را یکی‌یکی اجرا می‌کند (و میکروتسک‌های جدیدی که در این حین ساخته شوند هم در همان دور اجرا می‌شوند)؛ بعد <em>یک</em> ماکروتسک را برمی‌دارد و دوباره از اول.</p>' +
-            '<div class="callout"><span class="ci">💡</span><div><b>نتیجه‌ی عملی</b><p>Promise همیشه زودتر از setTimeout (حتی با تأخیر صفر) اجرا می‌شود. این یک تصمیم طراحی است، نه تصادف.</p></div></div>'
+            '<div class="callout"><span class="ci">💡</span><div><b>نتیجه‌ی عملی</b><p>وقتی Promise و setTimeout در یک task زمان‌بندی شده‌اند، میکروتسک Promise زودتر از تایمر (حتی با تأخیر صفر) اجرا می‌شود. این یک تصمیم طراحی است، نه تصادف.</p></div></div>'
         },
         {
           t: 'مثال‌های کلاسیک و محاسبه‌ها',
@@ -40,7 +40,7 @@
             '<li><strong>Web Worker:</strong> برای محاسبات سنگین (پردازش تصویر، رمزنگاری، پارس فایل بزرگ) یک رشته‌ی جدا بساز. Worker به DOM دسترسی ندارد ولی با پیام (postMessage) با صفحه ارتباط دارد.</li>' +
             '<li><strong>Idle Callback و requestAnimationFrame:</strong> برای کارهای کم‌اهمیت در زمان بیکاری از <code>requestIdleCallback</code> و برای انیمیشن هماهنگ با نمایشگر از <code>requestAnimationFrame</code> استفاده کن.</li>' +
             '<li><strong>ستاره‌زدن در میکروتسک:</strong> اگر میکروتسکی مدام میکروتسک جدید بسازد، ماکروتسک‌ها و رندر هرگز اجرا نمی‌شوند (مثلاً حلقه‌ی بی‌پایان <code>Promise.resolve().then(...)</code>).</li>' +
-            '<li><strong>Anime/Yield:</strong> برای حلقه‌های طولانی، هر چند هزار تکرار یک بار با <code>await new Promise(r =&gt; setTimeout(r, 0))</code> یا <code>scheduler.yield()</code> کنترل را برگردان تا صفحه پاسخ‌گو بماند.</li>' +
+            '<li><strong>Yield کردن:</strong> برای حلقه‌های طولانی، هر چند هزار تکرار یک بار با <code>await new Promise(r =&gt; setTimeout(r, 0))</code> کنترل را برگردان تا صفحه پاسخ‌گو بماند. <code>scheduler.yield()</code> هم همین کار را تمیزتر می‌کند، ولی هنوز پشتیبانی همگانی ندارد و باید با feature check استفاده شود.</li>' +
             '<li><strong>در Node.js</strong> معماری مشابه است اما <code>process.nextTick</code> و فازهای صف متفاوتی دارد؛ Worker Threads برای کارهای CPU-محور استفاده می‌شود.</li>' +
             '</ul>' +
             '<div class="callout tip"><span class="ci">🛠</span><div><b>در DevTools</b><p>تب Performance را ضبط کن و دنبال «Long Task»های بیشتر از ۵۰ میلی‌ثانیه بگرد؛ هر کدام یعنی صفحه در آن بازه به کلیک کاربر جواب نمی‌دهد و باید تکه‌تکه‌اش کنی.</p></div></div>'
@@ -90,7 +90,7 @@
         {
           t: 'الگوهای هم‌زمانی و خطا',
           h: '<div class="table-wrap"><table><thead><tr><th>متد</th><th>رفتار</th><th>کاربرد</th></tr></thead><tbody>' +
-            '<tr><td><code>Promise.all</code></td><td>همه باید موفق شوند؛ با اولین خطا رد می‌شود</td><td>داده‌های وابسته به هم برای رندر صفحه</td></tr>' +
+            '<tr><td><code>Promise.all</code></td><td>همه باید موفق شوند؛ با اولین خطا رد می‌شود</td><td>چند عملیات مستقل که نتیجه‌ی همه‌شان برای ادامه لازم است</td></tr>' +
             '<tr><td><code>Promise.allSettled</code></td><td>منتظر همه می‌ماند؛ برای هرکدام وضعیت موفق/ناموفق برمی‌گرداند</td><td>ویجت‌های مستقل داشبورد</td></tr>' +
             '<tr><td><code>Promise.race</code></td><td>نتیجه‌ی اولین Promise تمام‌شده</td><td>تایم‌اوت یا رقابت دو منبع</td></tr>' +
             '<tr><td><code>Promise.any</code></td><td>اولین موفقیت؛ اگر همه شکست خوردند AggregateError</td><td>امتحان چند CDN یا میرور</td></tr>' +
@@ -179,7 +179,7 @@
             '<li>هر ماژول اسکوپ خودش را دارد؛ متغیرها آلوده‌ی سراسری نمی‌شوند.</li>' +
             '<li>همه‌ی importها در ابتدای ماژول اجرا می‌شوند (static)؛ برای بارگذاری شرطی از dynamic import استفاده کن.</li>' +
             '<li>در <code>index.html</code> با <code>&lt;script type="module"&gt;</code> یا در Vite/Next بدون نگرانی از این جزئیات کار کن.</li>' +
-            '<li>برای مسیرهای import از alias مثل <code>@/components/Button</code> استفاده کن تا مسیرهای نسبی زشت نشوند.</li>' +
+            '<li>برای مسیرهای import می‌توانی از alias مثل <code>@/components/Button</code> استفاده کنی تا مسیرهای نسبی زشت نشوند؛ فقط وقتی در bundler و <code>paths</code> در tsconfig تعریف شده باشد، چون alias قابلیت ES Modules یا مرورگر نیست. در ماژول بومی مرورگر از مسیر نسبی یا import map استفاده کن.</li>' +
             '</ul>' +
             '<div class="callout"><span class="ci">💡</span><div><b>ساختار خوب پوشه</b><p>کد را بر اساس <strong>ویژگی (feature)</strong> بچین، نه بر اساس نوع فایل. مثلاً <code>features/cart/</code> شامل کامپوننت، هوک، API و تست‌های سبد خرید باشد.</p></div></div>'
         },
@@ -196,7 +196,7 @@
         },
         {
           t: 'ابزارهای مدرن زبان که باید بشناسی',
-          h: '<pre data-lang="js"><code>// Map و Set — همیشه سریع‌تر و امن‌تر از شیء برای داده‌های پویا\nconst cache = new Map();          // هر نوع کلید، حفظ ترتیب، size\ncache.set(userObj, "داده");\nconst unique = new Set([1, 2, 2, 3]); // {1, 2, 3}\n\n// WeakMap — برای داده‌های همراه شیء (بدون جلوگیری از GC)\nconst meta = new WeakMap();\n\n// Array.prototype.at — ایندکس منفی\nconst last = items.at(-1);\n\n// Object.hasOwn — جایگزین امن hasOwnProperty\nObject.hasOwn(obj, "key");\n\n// String.replaceAll\n"a-b-c".replaceAll("-", "_");\n\n// structuredClone برای کپی عمیق\nconst clone = structuredClone(state);\n\n// Iterator helpers (مدرن)\nfunction* range(start, end) { for (let i = start; i &lt; end; i++) yield i; }\n[...range(1, 4)]; // [1, 2, 3]\n\n// Intl برای فرمت تاریخ و عدد فارسی\nnew Intl.NumberFormat("fa-IR").format(1234567);   // ۱٬۲۳۴٬۵۶۷\nnew Intl.DateTimeFormat("fa-IR", { dateStyle: "long" }).format(new Date());</code></pre>' +
+          h: '<pre data-lang="js"><code>// Map و Set — برای داده‌های پویا با کلید غیررشته‌ای و افزودن/حذف مکرر معمولاً انتخاب بهتری از شیء هستند (نه همیشه سریع‌تر)\nconst cache = new Map();          // هر نوع کلید، حفظ ترتیب، size\ncache.set(userObj, "داده");\nconst unique = new Set([1, 2, 2, 3]); // {1, 2, 3}\n\n// WeakMap — برای داده‌های همراه شیء (بدون جلوگیری از GC)\nconst meta = new WeakMap();\n\n// Array.prototype.at — ایندکس منفی\nconst last = items.at(-1);\n\n// Object.hasOwn — جایگزین امن hasOwnProperty\nObject.hasOwn(obj, "key");\n\n// String.replaceAll\n"a-b-c".replaceAll("-", "_");\n\n// structuredClone برای کپی عمیق\nconst clone = structuredClone(state);\n\n// Generator و Iterator helpers (مدرن)\nfunction* range(start, end) { for (let i = start; i &lt; end; i++) yield i; }\n[...range(1, 4)]; // [1, 2, 3]\n// متدهای تنبل روی خود iterator، بدون آرایه‌ی میانی:\n[...range(1, 10).filter((n) =&gt; n % 2 === 0).map((n) =&gt; n * n).take(2)]; // [4, 16]\n\n// Intl برای فرمت تاریخ و عدد فارسی\nnew Intl.NumberFormat("fa-IR").format(1234567);   // ۱٬۲۳۴٬۵۶۷\nnew Intl.DateTimeFormat("fa-IR", { dateStyle: "long" }).format(new Date());</code></pre>' +
             '<ul>' +
             '<li><strong>Symbol:</strong> کلید یکتا برای خاصیت‌های متادیتا یا جلوگیری از تداخل نام‌ها.</li>' +
             '<li><strong>Proxy و Reflect:</strong> پایه‌ی سیستم‌های واکنش‌پذیری مثل Vue؛ برای کد روزمره لازم نیست ولی برای درک کتابخانه‌ها مهم است.</li>' +
@@ -237,7 +237,7 @@
         {
           t: 'ابزارهای کنترل نرخ: debounce و throttle',
           h: '<p>رویدادهای پرتکرار (تایپ، اسکرول، تغییر اندازه) می‌توانند صدها بار در ثانیه اجرا شوند. دو تکنیک استاندارد داریم:</p>' +
-            '<pre data-lang="js"><code>function debounce(fn, delay = 300) {\n  let timer;\n  return function (...args) {\n    clearTimeout(timer);\n    timer = setTimeout(() =&gt; fn.apply(this, args), delay);\n  };\n}\n\nfunction throttle(fn, interval = 300) {\n  let last = 0;\n  return function (...args) {\n    const now = Date.now();\n    if (now - last &gt;= interval) {\n      last = now;\n      fn.apply(this, args);\n    }\n  };\n}\n\n// استفاده\nconst onSearch = debounce((q) =&gt; searchApi(q), 400);\ninput.addEventListener("input", (e) =&gt; onSearch(e.target.value));\nconst onScroll = throttle(updateProgressBar, 100);\nwindow.addEventListener("scroll", onScroll, { passive: true });</code></pre>' +
+            '<pre data-lang="js"><code>function debounce(fn, delay = 300) {\n  let timer;\n  return function (...args) {\n    clearTimeout(timer);\n    timer = setTimeout(() =&gt; fn.apply(this, args), delay);\n  };\n}\n\nfunction throttle(fn, interval = 300) {\n  let last = 0;\n  let timer = null;\n  let pending = null;\n  return function (...args) {\n    const now = Date.now();\n    const wait = interval - (now - last);\n    if (wait &lt;= 0) {\n      last = now;\n      fn.apply(this, args);\n    } else {\n      // trailing: آخرین رویداد داخل بازه گم نمی‌شود\n      pending = { self: this, args };\n      if (!timer) {\n        timer = setTimeout(() =&gt; {\n          timer = null;\n          last = Date.now();\n          if (pending) fn.apply(pending.self, pending.args);\n          pending = null;\n        }, wait);\n      }\n    }\n  };\n}\n\n// استفاده\nconst onSearch = debounce((q) =&gt; searchApi(q), 400);\ninput.addEventListener("input", (e) =&gt; onSearch(e.target.value));\nconst onScroll = throttle(updateProgressBar, 100);\nwindow.addEventListener("scroll", onScroll, { passive: true });</code></pre>' +
             '<div class="table-wrap"><table><thead><tr><th></th><th>debounce</th><th>throttle</th></tr></thead><tbody>' +
             '<tr><td>چه زمانی اجرا می‌شود</td><td>بعد از توقف رویدادها</td><td>حداکثر یک بار در هر بازه</td></tr>' +
             '<tr><td>مثال</td><td>جستجوی زنده، اعتبارسنجی فرم، ذخیره‌ی خودکار</td><td>اسکرول، حرکت ماوس، تغییر اندازه</td></tr>' +
@@ -286,7 +286,7 @@
         },
         {
           t: 'WeakMap و WeakSet: هرچه خارج شد، آزاد می‌شود',
-          h: '<p>کلیدهای <code>WeakMap</code> فقط شیء هستند و به‌صورت Weak نگه داشته می‌شوند: اگر شیء در جای دیگری ارجاع نداشته باشد، Garbage Collector می‌تواند آن را جمع کند و ورودی خودش هم از Map حذف می‌شود. <code>WeakMap</code> قابل شمارش و پیمایش نیست.</p>' +
+          h: '<p>کلیدهای <code>WeakMap</code> شیء هستند (از ES2023 Symbolهای ثبت‌نشده هم می‌توانند کلید باشند) و به‌صورت Weak نگه داشته می‌شوند: اگر شیء در جای دیگری ارجاع نداشته باشد، Garbage Collector می‌تواند آن را جمع کند و ورودی خودش هم از Map حذف می‌شود. <code>WeakMap</code> قابل شمارش و پیمایش نیست.</p>' +
             '<pre data-lang="js"><code>// داده‌ی خصوصی وابسته به یک شیء، بدون نشت حافظه\nconst cache = new WeakMap();\n\nfunction getExpensiveData(profile) {\n  if (!cache.has(profile)) cache.set(profile, compute(profile));\n  return cache.get(profile);\n}\n\n// در کتابخانه‌ها: نگه‌داشتن وضعیت DOM برای هر عنصر\nconst handlers = new WeakMap();\nhandlers.set(button, onClick);</code></pre>' +
             '<ul>' +
             '<li><strong>WeakMap برای:</strong> کش وابسته به شیء، داده‌ی خصوصی کلاس، متادیتای اضافه روی عناصر DOM بدون دست‌کاری خودشان.</li>' +

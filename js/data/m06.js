@@ -65,7 +65,7 @@
         {
           t: 'fetch چه چیزی را رد می‌کند و چه چیزی را نه',
           h: '<p>پرامیس <code>fetch</code> فقط وقتی reject می‌شود که درخواست در سطح شبکه شکست بخورد (قطع اینترنت، خطای DNS، CORS). پاسخ‌های ۴۰۴ و ۵۰۰ به‌عنوان «موفق» برمی‌گردند و باید <code>res.ok</code> را خودت بررسی کنی.</p>' +
-            '<pre data-lang="js"><code>async function api(path, options = {}) {\n  const res = await fetch("/api" + path, {\n    ...options,\n    headers: { "Content-Type": "application/json", ...options.headers },\n    credentials: "same-origin"\n  });\n\n  if (!res.ok) {\n    const body = await res.json().catch(() => ({}));\n    throw new ApiError(res.status, body.message ?? "خطای ناشناخته");\n  }\n\n  if (res.status === 204) return null;\n  return res.json();\n}</code></pre>' +
+            '<pre data-lang="js"><code>async function api(path, options = {}) {\n  // headers می‌تواند شیء، Headers یا آرایه باشد؛ با new Headers یکدستش کن\n  const headers = new Headers(options.headers);\n  if (!headers.has("Content-Type") &amp;&amp; !(options.body instanceof FormData)) {\n    headers.set("Content-Type", "application/json");\n  }\n  const res = await fetch("/api" + path, {\n    ...options,\n    headers,\n    credentials: "same-origin"\n  });\n\n  if (!res.ok) {\n    const body = await res.json().catch(() => ({}));\n    throw new ApiError(res.status, body.message ?? "خطای ناشناخته");\n  }\n\n  if (res.status === 204) return null;\n  return res.json();\n}</code></pre>' +
             '<ul>' +
             '<li><strong>بدنه فقط یک بار:</strong> <code>res.json()</code> یا <code>res.text()</code> جریان بدنه را مصرف می‌کند؛ بار دوم خطا می‌دهی. اگر دو شکل لازم داری، <code>res.clone()</code> بگیر.</li>' +
             '<li><strong>گزینه‌های مهم:</strong> <code>credentials</code> (ارسال کوکی)، <code>mode</code>، <code>cache</code> و <code>signal</code>.</li>' +
@@ -87,7 +87,7 @@
           t: 'Streams و Web Workers',
           h: '<h3>خواندن تدریجی پاسخ</h3>' +
             '<p>بدنه‌ی پاسخ یک <code>ReadableStream</code> است. می‌توانی پاسخ‌های بزرگ یا مدل‌های زبانی را تکه‌تکه بخوانی و همان لحظه نشان بدهی؛ کاربر لازم نیست تا پایان دانلود صبر کند.</p>' +
-            '<pre data-lang="js"><code>const res = await fetch("/api/chat", { method: "POST", body });\nconst reader = res.body.getReader();\nconst decoder = new TextDecoder();\n\nwhile (true) {\n  const { value, done } = await reader.read();\n  if (done) break;\n  renderChunk(decoder.decode(value, { stream: true }));\n}</code></pre>' +
+            '<pre data-lang="js"><code>const res = await fetch("/api/chat", { method: "POST", body });\nif (!res.ok || !res.body) throw new Error("HTTP " + res.status);\nconst reader = res.body.getReader();\nconst decoder = new TextDecoder();\n\nwhile (true) {\n  const { value, done } = await reader.read();\n  if (done) break;\n  renderChunk(decoder.decode(value, { stream: true }));\n}\nrenderChunk(decoder.decode()); // flush بایت‌های باقی‌مانده‌ی UTF-8</code></pre>' +
             '<h3>Web Worker: محاسبه‌ی سنگین بدون بلاک شدن صفحه</h3>' +
             '<p>جاوااسکریپت تک‌رشته‌ای است؛ یک حلقه‌ی سنگین، کلیک و اسکرول را قفل می‌کند. Web Worker یک رشته‌ی جدا با حافظه‌ی جداگانه است و با <code>postMessage</code> ارتباط می‌گیرد (داده کپی می‌شود یا با <code>Transferable</code> منتقل می‌شود).</p>' +
             '<pre data-lang="js"><code>// worker.js\nself.onmessage = (e) => {\n  const result = heavyProcess(e.data);\n  self.postMessage(result);\n};\n\n// main.js\nconst worker = new Worker("worker.js", { type: "module" });\nworker.postMessage(bigArray);\nworker.onmessage = (e) => show(e.data);</code></pre>' +
@@ -136,9 +136,9 @@
         {
           t: 'SSE، BroadcastChannel و گزینه‌های دیگر',
           h: '<h3>Server-Sent Events</h3>' +
-            '<p>SSE یک اتصال HTTP یک‌طرفه از سرور به کلاینت است. مرورگر اتصال را خودش دوباره وصل می‌کند و هدر <code>text/event-stream</code> دارد.</p>' +
+            '<p>SSE یک اتصال HTTP یک‌طرفه از سرور به کلاینت است. مرورگر اتصال را خودش دوباره وصل می‌کند و <code>Content-Type</code> پاسخ سرور <code>text/event-stream</code> است.</p>' +
             '<pre data-lang="js"><code>const es = new EventSource("/api/notifications");\nes.onmessage = (e) => addNotification(JSON.parse(e.data));\nes.addEventListener("price", (e) => updatePrice(e.data));\nes.onerror = () => console.warn("قطع موقت؛ مرورگر خودش وصل می‌کند");\n\n// سرور:\n// Content-Type: text/event-stream\n// data: {"text":"سلام"}\\n\\n</code></pre>' +
-            '<p>در SSE می‌توانی پیام‌های ازدست‌رفته را با هدر <code>Last-Event-ID</code> از سرور بگیری؛ برای همین برای فید خبر و اعلان عالی است.</p>' +
+            '<p>در SSE هنگام وصل‌شدن دوباره، مرورگر هدر <code>Last-Event-ID</code> را می‌فرستد؛ اما بازیابی پیام‌های ازدست‌رفته فقط وقتی کار می‌کند که سرور برای رویدادها <code>id</code> بفرستد و replay را خودش پیاده کرده باشد. با این شرط، برای فید خبر و اعلان عالی است.</p>' +
             '<h3>BroadcastChannel و ابزارهای مرتبط</h3>' +
             '<pre data-lang="js"><code>const ch = new BroadcastChannel("auth");\nch.onmessage = (e) => { if (e.data === "logout") location.reload(); };\n\n// تب دیگر:\nch.postMessage("logout");</code></pre>' +
             '<ul>' +

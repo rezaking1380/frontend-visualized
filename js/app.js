@@ -99,7 +99,7 @@
     if (kind === 'algorithms' && ALGO_ALL.length) return Promise.resolve();
     if (!bankPromises[kind]) {
       bankPromises[kind] = BANK_FILES[kind].reduce(function (chain, name) {
-        return chain.then(function () { return loadScript('js/data/' + name + '.js?v=14'); });
+        return chain.then(function () { return loadScript('js/data/' + name + '.js?v=15'); });
       }, Promise.resolve()).then(function () {
         if (kind === 'interview') buildInterview(); else buildAlgos();
         indexBankInSearch(kind);
@@ -363,7 +363,7 @@
         '<div class="how-card"><div class="hc-ico">✍️</div><h4>۳. خودت بنویس و بسنج</h4><p>در تمرین‌های کدنویسی کد بنویس و با تست‌های خودکار بسنجش کن. آخر هر درس هم آزمون کوتاه و ذخیره‌ی پیشرفت هست.</p></div>' +
       '</div>' +
 
-      '<div class="roadmap-head" id="roadmap"><h2>نقشه راه کامل</h2><p>' + fa(MODULES.length) + ' فصل، ' + fa(TOTAL) + ' درس — از پایه‌ترین مفاهیم وب تا مهارت‌های سنیور شدن. روی هر درس کلیک کن تا مستقیم بروی.</p></div>' +
+      '<div class="roadmap-head" id="roadmap"><h2>نقشه راه کامل</h2><p>' + fa(MODULES.length) + ' فصل، ' + fa(TOTAL) + ' درس — از پایه‌ترین مفاهیم وب تا مهارت‌های سینیور شدن. روی هر درس کلیک کن تا مستقیم بروی.</p></div>' +
       '<div class="roadmap">';
 
     MODULES.forEach(function (m) {

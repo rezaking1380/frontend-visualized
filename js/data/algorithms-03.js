@@ -147,7 +147,7 @@ s.getMin();   // -2`,
       complexity: '<p>هر چهار عملیات فقط چند دسترسی/درج/حذف در انتهای آرایه انجام می‌دهند (<code>O(1)</code>) و حافظه <code>O(n)</code> است (دو آرایه به اندازه‌ی تعداد اعضا). اگر حافظه‌ی کمتر خواستی، می‌توانی به جای پشته‌ی کمکی هر عضو را زوج <code>[value, minSoFar]</code> ذخیره کنی.</p>',
       trace: '<p><code>push(-2)</code> ← <code>data=[-2]</code>، <code>mins=[-2]</code>.<br><code>push(0)</code> ← <code>data=[-2,0]</code>، <code>mins=[-2,-2]</code>.<br><code>push(-3)</code> ← <code>data=[-2,0,-3]</code>، <code>mins=[-2,-2,-3]</code>؛ <code>getMin() = -3</code>.<br><code>pop()</code> ← <code>data=[-2,0]</code>، <code>mins=[-2,-2]</code>؛ <code>top()=0</code>، <code>getMin()=-2</code>.</p>',
       pitfalls: [
-        'استفاده از <code>&lt;</code> به جای <code>&lt;=</code> هنگام مقایسه با کمینه: اگر مقدار جدید مساوی کمینه باشد، با <code>&lt;</code> وارد پشته‌ی کمینه نمی‌شود و بعد از pop شدن یکی از آن‌ها، کمینه‌ی پشته اشتباه می‌شود؛ نسخه‌ی امن‌تر همان «همیشه <code>min(val, top)</code> را push کن» است.',
+        'شرط <code>&lt;</code> در برابر <code>&lt;=</code> به طراحی بستگی دارد: در طراحی این صفحه که در هر push کمینه‌ی فعلی هم push می‌شود، این شرط اصلاً وجود ندارد و تکرار کمینه مشکلی نمی‌سازد. فقط در طراحی جایگزینِ «فقط وقتی کمینه‌ی جدید آمد push کن» باید <code>&lt;=</code> باشد، وگرنه بعد از pop یکی از دو کمینه‌ی مساوی، کمینه گم می‌شود.',
         'فراموش کردن همگام‌سازی دو پشته در <code>pop</code>.',
         'فراخوانی <code>pop/top/getMin</code> روی پشته‌ی خالی؛ در مصاحبه قرارداد را بپرس.',
         'استفاده از متغیر <code>min</code> واحد: بعد از pop عضو کمینه، باید بدانی کمینه‌ی قبلی چه بود؛ پشته‌ی کمینه همین را حل می‌کند.',
@@ -257,7 +257,7 @@ dailyTemperatures([30, 60, 90]);      // [1, 1, 0]`,
             result.append(nums[dq.front])
     return result`,
       js: `function maxSlidingWindow(nums, k) {
-  const dq = [];                  // stores indices; front = head pointer
+  let dq = [];                    // stores indices; front = head pointer
   const result = [];
   let head = 0;
 
@@ -266,6 +266,11 @@ dailyTemperatures([30, 60, 90]);      // [1, 1, 0]`,
     while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();
     dq.push(i);
     if (i >= k - 1) result.push(nums[dq[head]]);
+    // فشرده‌سازی دوره‌ای: بدون آن آرایه‌ی dq تا O(n) رشد می‌کند، نه O(k)
+    if (head > 1024 && head * 2 >= dq.length) {
+      dq = dq.slice(head);
+      head = 0;
+    }
   }
   return result;
 }
@@ -274,10 +279,10 @@ maxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3);  // [3, 3, 5, 5, 6, 7]
 maxSlidingWindow([1], 1);                          // [1]
 maxSlidingWindow([9, 11], 2);                      // [11]
 maxSlidingWindow([4, -2], 2);                      // [4]`,
-      complexity: '<p>هر اندیس حداکثر یک بار به دِک اضافه و یک بار حذف می‌شود: زمان <code>O(n)</code>. حافظه <code>O(k)</code> برای دِک (در بدترین حالت وقتی پنجره نزولی است، k اندیس در آن می‌ماند). راه هیپ بیشینه <code>O(n log k)</code> و راه خام <code>O(n·k)</code> است.</p>',
+      complexity: '<p>هر اندیس حداکثر یک بار به دِک اضافه و یک بار حذف می‌شود: زمان <code>O(n)</code>. حافظه <code>O(k)</code> برای دِک (در بدترین حالت وقتی پنجره نزولی است، k اندیس زنده در آن می‌ماند)؛ دقت کن حذف از جلو فقط با <code>head++</code> به‌تنهایی کافی نیست و آرایه تا <code>O(n)</code> رشد می‌کند، برای همین کد دوره‌ای بخش مرده‌ی اول آرایه را دور می‌اندازد (هزینه‌ی سرشکن‌شده همچنان <code>O(1)</code> در هر گام است). راه هیپ بیشینه <code>O(n log k)</code> و راه خام <code>O(n·k)</code> است.</p>',
       trace: '<p><code>[1,3,-1,-3,5,3,6,7]</code>، <code>k=3</code> (دِک از چپ به راست: قدیمی‌ترین تا جدیدترین اندیس):</p><ul><li><code>i=0</code> (1): دِک <code>[0]</code>.</li><li><code>i=1</code> (3): 1 از عقب حذف می‌شود ← <code>[1]</code>.</li><li><code>i=2</code> (-1): <code>[1,2]</code>؛ <code>i &gt;= 2</code> ← بیشینه <code>nums[1]=3</code>.</li><li><code>i=3</code> (-3): اندیس خارج از پنجره نداریم (<code>3 - 3 = 0</code> و <code>0</code> در دِک نیست)؛ <code>-1 &gt; -3</code> پس چیزی حذف نمی‌شود ← <code>[1,2,3]</code>؛ بیشینه <code>nums[1]=3</code>.</li><li><code>i=4</code> (5): ابتدا اندیس 1 از جلو بیرون می‌رود (<code>1 &lt;= 4 - 3</code>)، سپس اندیس‌های 3 و 2 از عقب حذف می‌شوند (مقدارشان <code>≤ 5</code>)؛ <code>dq=[1,4]</code> با <code>head=1</code> ← بیشینه <code>nums[4]=5</code>.</li><li><code>i=5</code> (3): <code>[4,5]</code> ← بیشینه 5. <code>i=6</code> (6): اندیس‌های 5 و 4 حذف می‌شوند ← <code>[6]</code> ← بیشینه 6. <code>i=7</code> (7): 6 از عقب حذف می‌شود ← <code>[7]</code> ← بیشینه 7.</li><li>خروجی <code>[3,3,5,5,6,7]</code>.</li></ul>',
       pitfalls: [
-        'استفاده از <code>shift()</code> برای حذف از جلو در هر گام ← <code>O(n·k)</code>؛ یا از اشاره‌گر <code>head</code> استفاده کن یا دِک واقعی با لیست پیوندی.',
+        'استفاده از <code>shift()</code> برای حذف از جلو در هر گام ← <code>O(n·k)</code>؛ از اشاره‌گر <code>head</code> استفاده کن، ولی یادت باشد <code>head++</code> به‌تنهایی حافظه را <code>O(k)</code> نمی‌کند و آرایه رشد می‌کند؛ یا دوره‌ای فشرده‌سازی کن (مثل کد) یا دِک واقعی با لیست پیوندی داشته باش.',
         'شرط حذف از عقب: اگر <code>&lt;</code> بگذاری، اعضای مساوی در دِک می‌مانند و حافظه زیاد می‌شود (هنوز درست است ولی <code>&lt;=</code> بهتر است).',
         'اضافه کردن به جواب قبل از رسیدن <code>i</code> به <code>k - 1</code> ← پنجره‌های ناقص وارد خروجی می‌شوند.',
         'فراموش کردن حذف اندیس‌های بیرون از پنجره از جلو ← عضو قدیمی بیشینه‌ی غلط می‌دهد.',
@@ -372,7 +377,7 @@ function reverseListRec(head) {
         '<strong>Reverse Linked List II:</strong> معکوس کردن بازه‌ی <code>[m, n]</code> با یک گره‌ی ساختگی (dummy) و چهار اشاره‌گر؛ <code>O(n)</code>.',
         '<strong>Swap Nodes in Pairs:</strong> جابه‌جایی جفت‌های مجاور با dummy و بازآرایی اشاره‌گرها.',
         '<strong>Palindrome Linked List:</strong> وسط لیست را با slow/fast پیدا کن، نیمه‌ی دوم را معکوس کن و با نیمه‌ی اول مقایسه کن؛ <code>O(n)</code> زمان و <code>O(1)</code> حافظه.',
-        '<strong>Reverse Nodes in k-Group:</strong> هر k گره را معکوس کن و دنباله را وصل کن؛ سؤال سنیور.',
+        '<strong>Reverse Nodes in k-Group:</strong> هر k گره را معکوس کن و دنباله را وصل کن؛ سؤال سینیور.',
         '<strong>Add Two Numbers / Reorder List:</strong> ترکیب معکوس کردن با ادغام یا جابه‌جایی.'
       ]
     },
@@ -670,7 +675,7 @@ function inorderIterative(root) {
 function levelOrder(root) {
   if (!root) return [];
   const result = [];
-  const queue = [root];
+  let queue = [root];
   let head = 0;
   while (head < queue.length) {
     const size = queue.length - head;       // nodes in current level
@@ -682,6 +687,11 @@ function levelOrder(root) {
       if (node.right) queue.push(node.right);
     }
     result.push(level);
+    // فشرده‌سازی دوره‌ای: بدون آن آرایه‌ی صف تا O(n) رشد می‌کند، نه O(w)
+    if (head > 1024 && head * 2 >= queue.length) {
+      queue = queue.slice(head);
+      head = 0;
+    }
   }
   return result;
 }
@@ -696,11 +706,11 @@ inorder(tree);          // [4, 2, 5, 1, 3]
 inorderIterative(tree); // [4, 2, 5, 1, 3]
 postorder(tree);        // [4, 5, 2, 3, 1]
 levelOrder(tree);       // [[1], [2, 3], [4, 5]]`,
-      complexity: '<p>هر گره یک بار دیده می‌شود: زمان <code>O(n)</code> برای همه. حافظه: پیمایش‌های بازگشتی <code>O(h)</code> برای پشته (بدترین حالت درخت کج <code>O(n)</code>)، inorder حلقه‌ای <code>O(h)</code> و BFS <code>O(w)</code> برای صف که در بدترین حالت (درخت کامل) <code>O(n)</code> است ولی در درخت پهن معمولاً کمتر از <code>n</code> است.</p>',
+      complexity: '<p>هر گره یک بار دیده می‌شود: زمان <code>O(n)</code> برای همه. حافظه: پیمایش‌های بازگشتی <code>O(h)</code> برای پشته (بدترین حالت درخت کج <code>O(n)</code>)، inorder حلقه‌ای <code>O(h)</code> و BFS <code>O(w)</code> برای صف زنده که در بدترین حالت (درخت کامل) <code>O(n)</code> است؛ دقت کن صفِ آرایه‌ای با فقط <code>head++</code> در عمل تا <code>O(n)</code> رشد می‌کند (در درخت کج با عرض 1 هم در پایان n خانه دارد)، برای همین کد دوره‌ای بخش مرده را دور می‌اندازد تا حافظه واقعاً <code>O(w)</code> بماند.</p>',
       trace: '<p>درخت <code>1</code> با فرزندان <code>2</code> (فرزندان <code>4</code>، <code>5</code>) و <code>3</code>:</p><ul><li>Preorder: 1 ← چپ 2 ← چپ 4 ← راست 5 ← راست 3 ← <code>[1,2,4,5,3]</code>.</li><li>Inorder: چپ 2 ← چپ 4 ← 2 ← راست 5 ← 1 ← راست 3 ← <code>[4,2,5,1,3]</code>.</li><li>Postorder: 4 ← 5 ← 2 ← 3 ← 1 ← <code>[4,5,2,3,1]</code>.</li><li>BFS: سطح ۱: 1؛ سطح ۲: 2، 3؛ سطح ۳: 4، 5.</li></ul>',
       pitfalls: [
         'فراموش کردن بررسی <code>null</code> در ابتدای تابع بازگشتی ← خطای دسترسی به <code>left</code>.',
-        'استفاده از <code>queue.shift()</code> در BFS ← <code>O(n)</code> در هر بار و <code>O(n²)</code> کل؛ از اشاره‌گر <code>head</code> یا دیتابیس صف (لیست پیوندی) استفاده کن.',
+        'استفاده از <code>queue.shift()</code> در BFS ← <code>O(n)</code> در هر بار و <code>O(n²)</code> کل؛ از اشاره‌گر <code>head</code> استفاده کن و برای اینکه حافظه واقعاً <code>O(w)</code> بماند، بخش مرده‌ی اول آرایه را دوره‌ای دور بینداز (یا صف واقعی با لیست پیوندی داشته باش).',
         'اشتباه گرفتن ترتیب inorder و preorder؛ به جای حفظ کردن، ساختار «کِی ریشه را بازدید می‌کنی؟» را به خاطر بسپار: قبل (pre)، بین (in)، بعد (post).',
         'درخت کج/عمیق و بازگشت ← سرریز پشته؛ نسخه‌ی حلقه‌ای را بتوانی بنویسی امتیاز دارد.',
         'در سؤال «هم‌سطح» (level order) اگر خروجی تخت خواسته شده باشد، سطح‌ها را در یک آرایه جمع نکن؛ صورت مسئله را دقیق بخوان.',
@@ -711,7 +721,7 @@ levelOrder(tree);       // [[1], [2, 3], [4, 5]]`,
         '<strong>Right Side View / Average of Levels:</strong> در BFS آخرین یا میانگین هر سطح را بردار.',
         '<strong>Reconstruct Tree from Preorder + Inorder:</strong> ریشه اولین عضو preorder است؛ جای آن در inorder دو نیمه را می‌سازد؛ با <code>Map</code> اندیس‌ها <code>O(n)</code>.',
         '<strong>Binary Tree Paths / Root to Leaf Sums:</strong> DFS با آرایه‌ی مسیر یا مجموع جزئی.',
-        '<strong>Morris Traversal:</strong> inorder با <code>O(1)</code> حافظه اضافه و تغییر موقت اشاره‌گرها؛ سؤال سنیور.'
+        '<strong>Morris Traversal:</strong> inorder با <code>O(1)</code> حافظه اضافه و تغییر موقت اشاره‌گرها؛ سؤال سینیور.'
       ]
     },
     {
@@ -776,7 +786,7 @@ isSameTree({ val: 1, left: null, right: null }, { val: 1 });  // true`,
       complexity: '<p>هر گره یک بار دیده می‌شود: زمان <code>O(n)</code> و حافظه <code>O(h)</code> برای پشته‌ی بازگشت (میانگین <code>O(log n)</code> برای درخت متعادل، بدترین حالت <code>O(n)</code> برای درخت کج). نسخه‌ی حلقه‌ای با صف/پشته هم <code>O(n)</code> زمان و <code>O(w)</code>/<code>O(h)</code> حافظه دارد.</p>',
       trace: '<p>درخت <code>4(2(1,3), 7(6,9))</code>:</p><ul><li><code>invert(1)</code> ← <code>1</code>؛ <code>invert(3)</code> ← <code>3</code>؛ گره 2 فرزندانش جابه‌جا می‌شوند ← <code>2(3,1)</code>.</li><li><code>invert(6)</code> و <code>invert(9)</code> ← خودشان؛ گره 7 ← <code>7(9,6)</code>.</li><li>ریشه 4 ← <code>4(7(9,6), 2(3,1))</code>.</li></ul>',
       pitfalls: [
-        'جابه‌جا کردن فرزندان قبل از بازگشت: <code>node.left</code> و <code>node.right</code> را عوض کنی و بعد روی یکی دوبار تابع را صدا بزنی؛ یا نتیجه‌ها را در متغیر ذخیره کن یا هم‌زمان جابه‌جا کن (مقداردهی ساختاری راست به چپ ارزیابی می‌شود).',
+        'جابه‌جایی قبل از بازگشت به‌خودی‌خود غلط نیست: اگر فرزندان را عوض کنی و بعد روی هر دو فرزند فعلی بازگشت بزنی، نتیجه درست است. خطر واقعی بازنویسی بدون متغیر موقت است، مثل <code>node.left = node.right</code> که فرزند چپ اصلی را گم می‌کند؛ یا نتیجه‌ها را در متغیر نگه دار (مثل کد) یا جابه‌جایی هم‌زمان با destructuring انجام بده.',
         'تغییر درخت ورودی بدون اجازه در سناریوی immutable؛ اگر خواسته شد درخت اصلی سالم بماند، گره‌های جدید بساز.',
         'عمق: مقداردهی اولیه‌ی اشتباه (صفر برای گره غیرnull یا یکی برای null).',
         'درخت کج و بازگشت عمیق؛ نسخه‌ی حلقه‌ای با صف را در مصاحبه به عنوان جایگزین نام ببر.',
@@ -808,14 +818,16 @@ isSameTree({ val: 1, left: null, right: null }, { val: 1 });  // true`,
         'چپ را با بازه‌ی <code>(low, node.val)</code> و راست را با <code>(node.val, high)</code> بررسی کن؛ حاصل هر دو را <code>&amp;&amp;</code> کن.',
         'نسخه‌ی inorder: تا وقتی پشته/گره داریم، چپ‌ها را برو؛ مقدار فعلی باید از مقدار قبلی بزرگ‌تر باشد؛ بعد به راست برو.'
       ],
-      pseudo: `function isValidBST(node, low = -infinity, high = infinity):
+      pseudo: `function isValidBST(node, low = null, high = null):   // null = no bound
     if node == null: return true
-    if node.val <= low or node.val >= high: return false
+    if (low != null and node.val <= low) or (high != null and node.val >= high):
+        return false
     return isValidBST(node.left, low, node.val) and
            isValidBST(node.right, node.val, high)`,
-      js: `function isValidBST(node, low = -Infinity, high = Infinity) {
+      js: `function isValidBST(node, low = null, high = null) {   // null یعنی بدون کران
   if (!node) return true;
-  if (node.val <= low || node.val >= high) return false;
+  if (low !== null && node.val <= low) return false;
+  if (high !== null && node.val >= high) return false;
   return isValidBST(node.left, low, node.val) &&
          isValidBST(node.right, node.val, high);
 }
@@ -824,11 +836,11 @@ isSameTree({ val: 1, left: null, right: null }, { val: 1 });  // true`,
 function isValidBSTInorder(root) {
   const stack = [];
   let curr = root;
-  let prev = -Infinity;
+  let prev = null;   // null یعنی هنوز مقداری ندیده‌ایم
   while (curr || stack.length) {
     while (curr) { stack.push(curr); curr = curr.left; }
     curr = stack.pop();
-    if (curr.val <= prev) return false;
+    if (prev !== null && curr.val <= prev) return false;
     prev = curr.val;
     curr = curr.right;
   }
@@ -844,13 +856,14 @@ const bad = {
 isValidBST(ok);            // true
 isValidBST(bad);           // false
 isValidBSTInorder(bad);    // false
-isValidBST({ val: 1, right: { val: 1 } });  // false (duplicates)`,
+isValidBST({ val: 1, right: { val: 1 } });  // false (duplicates)
+isValidBST({ val: -Infinity });             // true (کران null است، نه -Infinity)`,
       complexity: '<p>هر گره یک بار بازدید می‌شود: زمان <code>O(n)</code>. در نسخه‌ی بازگشتی حافظه <code>O(h)</code> برای پشته است (بدترین حالت <code>O(n)</code> برای درخت کج) و در نسخه‌ی inorder حلقه‌ای هم <code>O(h)</code>. اگر فقط فرزندان مستقیم را چک کنی، هم زمان هنوز <code>O(n)</code> است ولی جواب غلط می‌دهد؛ همیشه نمونه‌ی نقض <code>[5,1,4,null,null,3,6]</code> را با خودت مثال بزن.</p>',
       trace: '<p>درخت <code>5(1, 4(3,6))</code>:</p><ul><li>ریشه 5 در <code>(-∞, ∞)</code> مجاز است. چپ با بازه‌ی <code>(-∞, 5)</code> بررسی می‌شود: گره 1 مجاز است.</li><li>راست با بازه‌ی <code>(5, ∞)</code> بررسی می‌شود: گره 4 در این بازه نیست (<code>4 &lt;= 5</code>) ← <code>false</code>.</li><li>نسخه‌ی inorder: ترتیب <code>[1, 5, 3, 4, 6]</code> است؛ <code>3 &lt; 5</code> ← <code>false</code>.</li></ul>',
       pitfalls: [
         'مقایسه‌ی فقط گره با فرزند چپ و راست مستقیم ← نمونه‌ی <code>[5,1,4,null,null,3,6]</code> را قبول می‌کند ولی BST نیست.',
         'رعایت نکردن اکید بودن: <code>left &lt; node &lt; right</code>؛ مقدار تکراری در BST استاندارد مجاز نیست. اگر صورت مسئله تکرار را مجاز دانست، شرط را تغییر بده.',
-        'در جاوااسکریپت استفاده از <code>Number.MIN_SAFE_INTEGER</code> و <code>MAX_SAFE_INTEGER</code> به جای <code>-Infinity/Infinity</code> ← اگر مقدار گره از آن‌ها بزرگ‌تر باشد جواب غلط می‌دهد؛ <code>±Infinity</code> امن است.',
+        'کران اولیه را عددی نگیر: <code>Number.MIN_SAFE_INTEGER</code> و <code>MAX_SAFE_INTEGER</code> برای مقدارهای بزرگ‌تر جواب غلط می‌دهند و <code>±Infinity</code> هم امن نیست، چون اگر خود مقدار گره <code>-Infinity</code> یا <code>Infinity</code> باشد رد می‌شود (تک‌گره‌ی <code>-Infinity</code> در نسخه‌ی کران‌دار غلط <code>false</code> می‌گیرد). کران را <code>null</code> بگیر یعنی «بدون کران»؛ در نسخه‌ی inorder هم <code>prev</code> را با <code>null</code> شروع کن.',
         'در نسخه‌ی inorder، مقدار <code>prev</code> را به‌روز نکردن ← مقایسه‌ها همه با یک مقدار انجام می‌شود.',
         'درخت خالی: تعریف می‌شود BST معتبر است ← <code>true</code>.'
       ],
@@ -871,7 +884,7 @@ isValidBST({ val: 1, right: { val: 1 } });  // false (duplicates)`,
       time: 'O(n) / O(h)',
       space: 'O(h) / O(1)',
       short: 'برای دو گره p و q در درخت، پایین‌ترین گرهی را پیدا کن که جد هر دو است.',
-      problem: '<p>ریشه‌ی یک درخت دودویی و دو گره <code>p</code> و <code>q</code> را داری. <strong>LCA</strong> یا نزدیک‌ترین جد مشترک، پایین‌ترین گرهی است که هم <code>p</code> و هم <code>q</code> در زیردرخت‌های آن هستند (یک گره جد خودش هم حساب می‌شود).</p><ul><li>درخت عمومی: ریشه 3 با فرزندان 5 (فرزندان 6، 2 (فرزندان 7، 4)) و 1 (فرزندان 0، 8). با <code>p = 5</code> و <code>q = 1</code> ← جواب <code>3</code>.</li><li>در BST: درخت <code>6(2(0,4(3,5)), 8(7,9))</code> با <code>p=2</code> و <code>q=8</code> ← جواب <code>6</code>.</li></ul>',
+      problem: '<p>ریشه‌ی یک درخت دودویی و دو گره <code>p</code> و <code>q</code> را داری و تضمین شده هر دو در درخت‌اند (بدون این تضمین، الگوریتم جواب غلطِ ظاهراً معقول می‌دهد). <strong>LCA</strong> یا نزدیک‌ترین جد مشترک، پایین‌ترین گرهی است که هم <code>p</code> و هم <code>q</code> در زیردرخت‌های آن هستند (یک گره جد خودش هم حساب می‌شود).</p><ul><li>درخت عمومی: ریشه 3 با فرزندان 5 (فرزندان 6، 2 (فرزندان 7، 4)) و 1 (فرزندان 0، 8). با <code>p = 5</code> و <code>q = 1</code> ← جواب <code>3</code>.</li><li>در BST: درخت <code>6(2(0,4(3,5)), 8(7,9))</code> با <code>p=2</code> و <code>q=8</code> ← جواب <code>6</code>.</li></ul>',
       idea: '<p>برای <strong>BST</strong> خیلی راحت است: چون چپ همه‌چیز کوچک‌تر و راست همه‌چیز بزرگ‌تر است، از ریشه پایین می‌رویم؛ اگر هم <code>p</code> و هم <code>q</code> از گره فعلی کوچک‌تر بودند به چپ می‌رویم، اگر هر دو بزرگ‌تر بودند به راست، و وگرنه این گره همان جد مشترک است (یکی در چپ و یکی در راست یا یکی برابر خود گره). این <code>O(h)</code> است و با حلقه <code>O(1)</code> حافظه.</p><p>برای <strong>درخت دودویی عمومی</strong>، از پایین به بالا فکر کن: در گره فعلی، اگر خودش <code>p</code> یا <code>q</code> باشد یا <code>null</code> باشد، همان را برگردان؛ وگرنه LCA را در زیردرخت چپ و راست دنبال کن. اگر هر دو طرف نتیجه‌ی غیرnull دادند یعنی <code>p</code> و <code>q</code> در دو زیردرخت جدا هستند و گره فعلی LCA است. اگر فقط یک طرف نتیجه داد، جواب همان طرف است. هر گره یک بار بازدید می‌شود: <code>O(n)</code> زمان و <code>O(h)</code> حافظه‌ی پشته.</p>',
       steps: [
         '<strong>BST:</strong> <code>node = root</code>؛ تا وقتی node غیرnull است: اگر هم p و هم q کوچک‌تر از node هستند <code>node = node.left</code>؛ اگر هر دو بزرگ‌ترند <code>node = node.right</code>؛ وگرنه <code>node</code> را برگردان.',
@@ -945,14 +958,14 @@ lowestCommonAncestor(root, p2, root.left.right).val;  // 5`,
         'مقایسه‌ی <code>root.val === p.val</code> به جای <code>root === p</code> در درخت عمومی: مقدارها می‌توانند تکراری باشند؛ گره‌ها با مرجع مقایسه شوند. (در صورت مسئله‌ی BST با مقادیر یکتا، مقایسه‌ی مقدار هم مشکلی ندارد.)',
         'فراموش کردن اینکه ممکن است یکی از گره‌ها جد خودش باشد (<code>p === root</code> ← همان گره جواب است).',
         'در BST شرط‌های <code>&lt;</code> و <code>&gt;</code> را با پرش از حالت «یکی چپ یکی راست» ننوشتن ← باید در حالت بعدی <code>return node</code> انجام شود.',
-        'اگر گره‌ها در درخت نباشند، رفتار الگوریتم تعریف‌شده نیست؛ صورت مسئله معمولاً تضمین می‌کند هر دو در درخت‌اند.'
+        '<strong>پیش‌شرط حیاتی:</strong> هر دو گره باید واقعاً در درخت باشند؛ صورت مسئله معمولاً همین را تضمین می‌کند و باید در مصاحبه صریح بگویی. اگر یکی نباشد، الگوریتم خطا نمی‌دهد بلکه جواب ظاهراً معقول ولی غلط برمی‌گرداند: در درخت <code>3(5,1)</code> با <code>q</code> خارج از درخت خروجی 5 می‌شود و در نسخه‌ی BST با مقدار ناموجود ممکن است ریشه برگردد. اگر تضمین نبود، اول حضور هر دو را بررسی کن (پرچم found) و در نبودنشان <code>null</code> برگردان.'
       ],
       variants: [
         '<strong>LCA with Parent Pointers:</strong> دو مسیر تا ریشه را بساز و از انتها اولین گره مشترک را پیدا کن؛ <code>O(h)</code> زمان و حافظه.',
         '<strong>Distance Between Two Nodes:</strong> <code>depth(p) + depth(q) - 2 × depth(lca)</code>؛ با یک DFS عمق‌ها را حساب کن.',
         '<strong>LCA of Deepest Leaves:</strong> هم‌زمان با بازگشت ارتفاع و LCA را نگه دار.',
         '<strong>Lowest Common Ancestor of a BST II:</strong> با اشاره‌گر والد و بدون دسترسی به ریشه؛ از p و q به سمت بالا برو.',
-        '<strong>Range Minimum Query در Euler Tour:</strong> برای پاسخ‌های زیاد، LCA را به RMQ تبدیل کن؛ سؤال سنیور.'
+        '<strong>Range Minimum Query در Euler Tour:</strong> برای پاسخ‌های زیاد، LCA را به RMQ تبدیل کن؛ سؤال سینیور.'
       ]
     },
     {
@@ -1032,13 +1045,13 @@ diameterOfBinaryTree({ val: 1 });       // 0`,
       time: 'O(n)',
       space: 'O(n)',
       short: 'درخت را به رشته تبدیل کن و از همان رشته دوباره درخت را بساز؛ هر دو در O(n).',
-      problem: '<p>دو تابع طراحی کن: <code>serialize(root)</code> که درخت دودویی را به یک رشته تبدیل می‌کند و <code>deserialize(data)</code> که از آن رشته دقیقاً همان ساختار درخت را برمی‌گرداند. قالب دقیق رشته مهم نیست؛ فقط باید خودت بتوانی برگردانی و برای هر درختی یکتا باشد.</p>',
-      idea: '<p>یک قالب ساده و در عین حال کامل: <strong>پیمایش preorder با علامت تهی</strong>. هر گره را به صورت <code>val</code> و هر جای خالی (<code>null</code>) را با علامت <code>#</code> در یک آرایه‌ی توکن می‌نویسیم و در پایان با کاما به هم وصل می‌کنیم. چرا این قالب کافی است؟ چون preorder ترتیب «ریشه، چپ، راست» است و با داشتن علامت <code>#</code> برای تهی، مرز زیردرخت‌ها مشخص است. در بازسازی هم توکن‌ها را از اول می‌خوانیم: اگر <code>#</code> بود <code>null</code>؛ وگرنه گره‌ای با آن مقدار بساز، بعد <em>به ترتیب</em> زیردرخت چپ و راست را با ادامه‌ی توکن‌ها بساز. یک شمارنده‌ی مشترک (<code>index</code>) نشان می‌دهد کجا هستیم. ساختن رشته با الحاق پشت سر هم در بازگشت در بدترین حالت <code>O(n²)</code> می‌شود؛ پس توکن‌ها را در آرایه جمع کن و یک بار <code>join</code> بزن.</p>',
+      problem: '<p>دو تابع طراحی کن: <code>serialize(root)</code> که درخت دودویی را به یک رشته تبدیل می‌کند و <code>deserialize(data)</code> که از آن رشته دقیقاً همان ساختار درخت را برمی‌گرداند. قالب دقیق رشته مهم نیست؛ فقط باید خودت بتوانی برگردانی و برای هر درختی یکتا باشد. مقدار گره‌ها در کد این صفحه با <code>JSON.stringify</code> توکن می‌شوند، پس رشته، عدد و هر مقدار JSON‌پذیر دیگر بدون تغییر نوع برمی‌گردد.</p>',
+      idea: '<p>یک قالب ساده و در عین حال کامل: <strong>پیمایش preorder با علامت تهی</strong>. هر گره را به صورت توکن <code>JSON.stringify(val)</code> و هر جای خالی (<code>null</code>) را با علامت <code>#</code> در یک آرایه‌ی توکن می‌نویسیم و در پایان با newline به هم وصل می‌کنیم. JSON بودن توکن مهم است: با توکن خام، مقدار رشته‌ای <code>\'abc\'</code> هنگام بازسازی <code>NaN</code> می‌شد، <code>\'12\'</code> به عدد 12 تبدیل می‌شد، <code>\'#\'</code> کل درخت را گم می‌کرد و مقدار حاوی کاما ساختار را می‌شکست. چرا این قالب کافی است؟ چون preorder ترتیب «ریشه، چپ، راست» است و با داشتن علامت <code>#</code> برای تهی، مرز زیردرخت‌ها مشخص است. در بازسازی هم توکن‌ها را از اول می‌خوانیم: اگر <code>#</code> بود <code>null</code>؛ وگرنه گره‌ای با آن مقدار بساز، بعد <em>به ترتیب</em> زیردرخت چپ و راست را با ادامه‌ی توکن‌ها بساز. یک شمارنده‌ی مشترک (<code>index</code>) نشان می‌دهد کجا هستیم. ساختن رشته با الحاق پشت سر هم در بازگشت در بدترین حالت <code>O(n²)</code> می‌شود؛ پس توکن‌ها را در آرایه جمع کن و یک بار <code>join</code> بزن.</p>',
       steps: [
-        '<code>serialize</code>: آرایه‌ی <code>tokens</code> بساز؛ تابع <code>walk(node)</code> بنویس: اگر null بود <code>"#"</code> اضافه کن؛ وگرنه مقدار گره را به رشته تبدیل و اضافه کن، بعد <code>walk(node.left)</code> و <code>walk(node.right)</code>.',
-        'در پایان <code>tokens.join(",")</code> را برگردان.',
+        '<code>serialize</code>: آرایه‌ی <code>tokens</code> بساز؛ تابع <code>walk(node)</code> بنویس: اگر null بود <code>"#"</code> اضافه کن؛ وگرنه <code>JSON.stringify(node.val)</code> را اضافه کن، بعد <code>walk(node.left)</code> و <code>walk(node.right)</code>.',
+        'در پایان <code>tokens.join(\'\\n\')</code> را برگردان (newline جداکننده‌ی امنی است، چون داخل توکن JSON به صورت literal نمی‌آید).',
         '<code>deserialize</code>: اگر رشته خالی بود <code>null</code> برگردان؛ <code>tokens = data.split(",")</code> و <code>index = 0</code>.',
-        'تابع <code>build()</code>: <code>token = tokens[index++]</code>؛ اگر <code>#</code> بود null برگردان؛ گره‌ای با مقدار عددی توکن بساز؛ <code>node.left = build()</code>؛ <code>node.right = build()</code>؛ گره را برگردان.',
+        'تابع <code>build()</code>: <code>token = tokens[index++]</code>؛ اگر توکن تمام شده بود خطا بده (ورودی ناقص)؛ اگر <code>#</code> بود null برگردان؛ گره‌ای با مقدار <code>JSON.parse(token)</code> بساز؛ <code>node.left = build()</code>؛ <code>node.right = build()</code>؛ گره را برگردان. در پایان هم چک کن همه‌ی توکن‌ها مصرف شده باشند، وگرنه ورودی اضافه/خراب است.',
         '<code>build()</code> را صدا بزن و نتیجه را برگردان.'
       ],
       pseudo: `function serialize(root):
@@ -1051,7 +1064,7 @@ diameterOfBinaryTree({ val: 1 });       // 0`,
         walk(node.left)
         walk(node.right)
     walk(root)
-    return join(tokens, ",")
+    return join(tokens, "\n")
 
 function deserialize(data):
     if data == "": return null
@@ -1069,27 +1082,30 @@ function deserialize(data):
   const tokens = [];
   function walk(node) {
     if (!node) { tokens.push('#'); return; }
-    tokens.push(String(node.val));
+    tokens.push(JSON.stringify(node.val));   // نوع مقدار حفظ شود
     walk(node.left);
     walk(node.right);
   }
   walk(root);
-  return tokens.join(',');
+  return tokens.join('\\n');   // جداکننده newline: داخل توکن JSON هرگز literal نمی‌آید
 }
 
 function deserialize(data) {
   if (!data) return null;
-  const tokens = data.split(',');
+  const tokens = data.split('\\n');
   let index = 0;
   function build() {
     const token = tokens[index++];
+    if (token === undefined) throw new Error('ورودی ناقص است: توکن کم آمد');
     if (token === '#') return null;
-    const node = { val: Number(token), left: null, right: null };
+    const node = { val: JSON.parse(token), left: null, right: null };
     node.left = build();
     node.right = build();
     return node;
   }
-  return build();
+  const root = build();
+  if (index !== tokens.length) throw new Error('ورودی خراب است: توکن اضافه مانده');
+  return root;
 }
 
 const tree = {
@@ -1098,20 +1114,21 @@ const tree = {
   right: { val: 3, left: { val: 4 }, right: { val: 5 } },
 };
 const data = serialize(tree);
-data;                          // '1,2,#,#,3,4,#,#,5,#,#'
+data;                          // '1\\n2\\n#\\n#\\n3\\n4\\n#\\n#\\n5\\n#\\n#'
 const copy = deserialize(data);
 copy.val;                      // 1
 copy.right.left.val;           // 4
 serialize(copy) === data;      // true
 deserialize(serialize(null));  // null
-serialize(null);               // '#'`,
+serialize(null);               // '#'
+deserialize(serialize({ val: 'a,b', left: { val: '#' } })).val;  // 'a,b'`,
       complexity: '<p>هر گره و هر اشاره‌گر تهی یک بار در serialize و یک بار در deserialize دیده می‌شود: زمان <code>O(n)</code> (با جمع کردن توکن‌ها در آرایه، نه الحاق مکرر رشته) و حافظه <code>O(n)</code> برای توکن‌ها، رشته و پشته‌ی بازگشت. اگر درخت خیلی کج باشد ممکن است پشته‌ی بازگشتی سرریز کند؛ نسخه‌ی تکرارشونده با پشته‌ی صریح هم ممکن است.</p>',
-      trace: '<p>درخت <code>1(2, 3(4,5))</code>:</p><ul><li>walk: 1 ← چپ 2 ← تهی‌های 2 ← راست 3 ← چپ 4 ← تهی‌های 4 ← راست 5 ← تهی‌های 5.</li><li>رشته: <code>1,2,#,#,3,4,#,#,5,#,#</code>.</li><li>بازسازی: 1 (گره)، بعد 2 (گره، دو فرزندش # #)، بعد 3 (گره)، 4 (گره، # #)، 5 (گره، # #) ← همان درخت.</li></ul>',
+      trace: '<p>درخت <code>1(2, 3(4,5))</code>:</p><ul><li>walk: 1 ← چپ 2 ← تهی‌های 2 ← راست 3 ← چپ 4 ← تهی‌های 4 ← راست 5 ← تهی‌های 5.</li><li>توکن‌ها به ترتیب: <code>1, 2, #, #, 3, 4, #, #, 5, #, #</code> (در رشته‌ی نهایی با newline به هم وصل می‌شوند، چون کاما ممکن است داخل مقدار رشته‌ای باشد ولی newline literal داخل توکن JSON نمی‌آید).</li><li>بازسازی: 1 (گره)، بعد 2 (گره، دو فرزندش # #)، بعد 3 (گره)، 4 (گره، # #)، 5 (گره، # #) ← همان درخت.</li></ul>',
       pitfalls: [
         'فراموش کردن علامت تهی برای همه‌ی <code>null</code>ها ← ساختار درخت از رشته قابل بازیابی نیست.',
         'الحاق رشته در هر گام بازگشتی (<code>result += ...</code>) ← در بدترین حالت <code>O(n²)</code>؛ آرایه + <code>join</code> بهتر است.',
         'شمارنده‌ی <code>index</code> را به عنوان مقدار پاس بدهی نه مرجع؛ در جاوااسکریپت عدد اولیه کپی می‌شود و بازسازی به هم می‌ریزد. از متغیر بسته (closure) یا یک شیء <code>{ i: 0 }</code> استفاده کن.',
-        'مقادیر گره ممکن است رشته یا عدد حاوی کاما باشند؛ برای مسئله‌ی عمومی از JSON یا جداکننده‌ی امن/فرار استفاده کن. اگر فقط اعداد صحیح‌اند، قالب بالا امن است.',
+        'توکن خام برای مقدار عمومی امن نیست: رشته‌ی <code>\'abc\'</code> با <code>Number(token)</code> می‌شود <code>NaN</code>، <code>\'12\'</code> تغییر نوع می‌دهد، <code>\'#\'</code> با علامت تهی اشتباه گرفته می‌شود و کاما داخل مقدار توکن‌ها را می‌شکند. کد این صفحه برای همین هر مقدار را <code>JSON.stringify</code> می‌کند؛ محدودیتش این است که مقدار باید JSON‌پذیر باشد (undefined و تابع و BigInt نه). اگر صورت مسئله فقط اعداد متناهی تضمین می‌کند، توکن خام هم کافی است ولی آن دامنه را صریح بگو.',
         'برای BST می‌توان بدون علامت <code>#</code> و فقط با preorder سریال کرد (چون بازه‌ها مشخص‌اند)؛ برای درخت عمومی این کار کافی نیست.',
         'رشته‌ی خالی: <code>deserialize("")</code> باید <code>null</code> بدهد؛ <code>serialize(null)</code> در نسخه‌ی بالا <code>"#"</code> می‌دهد و برگرداندنش <code>null</code> است.'
       ],
@@ -1223,7 +1240,7 @@ trie.startsWith('banana'); // false`,
         'فراموش کردن <code>isEnd</code> ← <code>search</code> و <code>startsWith</code> یکی می‌شوند و <code>search("app")</code> بعد از درج <code>apple</code> غلط <code>true</code> می‌دهد.',
         'استفاده از یک پرچم در ریشه یا گره‌های میانی به جای گره‌ی پایانی.',
         'در <code>insert</code> اگر <code>children.set</code> را در همه‌ی مسیرها صدا بزنی ← گره‌های قبلی را بازنویسی می‌کنی و واژه‌های قبلی از بین می‌روند؛ فقط وقتی نبود بساز.',
-        'برای <code>Map</code> به جای <code>Object</code>: کلیدهای کاراکتری مثل <code>__proto__</code> یا <code>constructor</code> در شیء ساده دردسر می‌سازند؛ <code>Map</code> امن است.',
+        '<code>Map</code> به جای <code>Object</code> برای فرزندان: دلیلش کلید <code>__proto__</code> نیست، چون کلید اینجا همیشه یک کاراکتر است و هیچ‌وقت آن رشته نمی‌شود؛ دلیل واقعی این است که <code>Map</code> برای کلید دلخواه یونیکد تمیزتر است، اندازه و پیمایش آماده دارد و با پراپرتی‌های ارثی شیء قاطی نمی‌شود.',
         'واژه‌ی خالی: <code>insert("")</code> ریشه را <code>isEnd</code> می‌کند؛ <code>search("")</code> بعد از آن درست است ولی <code>startsWith("")</code> همیشه <code>true</code> است.',
         'حذف (delete) را در صورت سؤال اضافه کن: <code>isEnd=false</code> و برگرداندن گره‌های بی‌فرزند به سمت بالا.'
       ],

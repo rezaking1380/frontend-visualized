@@ -50,7 +50,7 @@
 subarraySum([1, 1, 1], 2);          // 2
 subarraySum([1, 2, 3], 3);          // 2  ([3], [1,2])
 subarraySum([-1, -1, 1], 0);        // 1  ([-1,1])`,
-      complexity: '<p>یک عبور روی آرایه و عملیات <code>O(1)</code> میانگین روی <code>Map</code>: زمان <code>O(n)</code> و حافظه <code>O(n)</code> (در بدترین حالت همه‌ی جمع‌های پیشوندی متمایزند). راه دو حلقه‌ای <code>O(n²)</code> است؛ راه بهینه‌ی دیگر prefix sum + binary search برای «تعداد جفت‌های با اختلاف k» است که <code>O(n log n)</code> می‌شود.</p>',
+      complexity: '<p>یک عبور روی آرایه و عملیات <code>O(1)</code> میانگین روی <code>Map</code>: زمان <code>O(n)</code> و حافظه <code>O(n)</code> (در بدترین حالت همه‌ی جمع‌های پیشوندی متمایزند). راه دو حلقه‌ای <code>O(n²)</code> است؛ دقت کن prefix sum + binary search اینجا راه‌حل نیست: جمع‌های پیشوندی مرتب نیستند و مرتب‌کردنشان قید ترتیب اندیس‌ها را از بین می‌برد و جفت‌های نامعتبر می‌شمارد (مثلاً <code>nums=[1,-1]</code> و <code>k=1</code> جواب درست 1 است، ولی پیشوندهای مرتب‌شده‌ی <code>[0,0,1]</code> دو جفت می‌شمارند).</p>',
       trace: '<p><code>nums = [1, 1, 1]</code>، <code>k = 2</code>، <code>seen = {0: 1}</code>:</p><ul><li><code>num = 1</code>: <code>sum = 1</code>؛ <code>seen[1-2] = seen[-1]</code> نیست ← count=0؛ <code>seen = {0:1, 1:1}</code>.</li><li><code>num = 1</code>: <code>sum = 2</code>؛ <code>seen[0] = 1</code> ← count=1؛ <code>seen = {0:1, 1:1, 2:1}</code>.</li><li><code>num = 1</code>: <code>sum = 3</code>؛ <code>seen[1] = 1</code> ← count=2؛ <code>seen = {0:1, 1:1, 2:1, 3:1}</code>.</li><li>خروجی 2.</li></ul>',
       pitfalls: [
         'فراموش کردن <code>seen[0] = 1</code>: زیرآرایه‌هایی را که از ابتدای آرایه شروع می‌شوند (مثل <code>[1, 2]</code> با جمع 3 در مثال دوم) از دست می‌دهی.',
@@ -198,7 +198,7 @@ topKFrequent([4, 4, 4, 2, 2, 9], 2);       // [4, 2]`,
         '<strong>Kth Largest Element in an Array:</strong> با Quickselect <code>O(n)</code> میانگین یا با هیپ <code>O(n log k)</code>؛ ببین الگوریتم Heap.',
         '<strong>Sort Characters By Frequency:</strong> همان شمارش + سطل‌ها؛ خروجی رشته است نه آرایه.',
         '<strong>Top K Frequent Words:</strong> هیپ یا مرتب‌سازی با کلید <code>(count desc, word asc)</code>؛ در جاوااسکریپت <code>localeCompare</code> را در نظر بگیر.',
-        '<strong>K Most Frequent in a Stream:</strong> تقریباً با هیپ + شمارش یا ساختارهای سنگین‌تر مثل Count-Min Sketch (در مصاحبه‌ی سنیور به عنوان ایده مطرح می‌شود).'
+        '<strong>K Most Frequent in a Stream:</strong> تقریباً با هیپ + شمارش یا ساختارهای سنگین‌تر مثل Count-Min Sketch (در مصاحبه‌ی سینیور به عنوان ایده مطرح می‌شود).'
       ]
     },
     {
@@ -499,7 +499,7 @@ searchRotated([1], 0);                      // -1`,
       lvl: 'junior',
       tags: ['sorting', 'basics'],
       time: 'O(n²)',
-      space: 'O(1)',
+      space: 'O(n) (copy)',
       short: 'سه مرتب‌سازی ساده‌ی درجا: حبابی، انتخابی و درجی؛ تفاوت‌ها، پایداری و اینکه هر کدام کجا خوب‌اند.',
       problem: '<p>آرایه‌ای از اعداد را بدون استفاده از تابع مرتب‌سازی آماده، صعودی مرتب کن.</p><ul><li><strong>Bubble Sort:</strong> در هر دور، عضوهای مجاور را مقایسه و جابه‌جا کن تا بزرگ‌ترین به انتها برود.</li><li><strong>Selection Sort:</strong> در هر دور، کوچک‌ترین عضو باقی‌مانده را پیدا کن و به ابتدای بخش مرتب‌نشده بیاور.</li><li><strong>Insertion Sort:</strong> عضوها را یکی‌یکی بردار و در جای درست در بخش مرتب‌شده‌ی سمت چپ قرار بده.</li></ul>',
       idea: '<p>هر سه الگوریتم با <code>O(n²)</code> مرتب می‌کنند ولی شخصیت متفاوتی دارند. <strong>حبابی</strong> پایدار است و با یک پرچم «جابه‌جایی شد؟» روی ورودی مرتب <code>O(n)</code> می‌شود، اما جابه‌جایی‌های زیادی دارد. <strong>انتخابی</strong> همیشه <code>O(n²)</code> است (حتی روی ورودی مرتب) ولی تعداد جابه‌جایی‌هایش حداکثر <code>n - 1</code> است و پایدار نیست. <strong>درجی</strong> پایدار و در بهترین حالت (ورودی تقریباً مرتب) <code>O(n)</code> است؛ به همین دلیل کتابخانه‌های واقعی (مثل TimSort در V8) برای زیرآرایه‌های کوچک از insertion sort استفاده می‌کنند. در مصاحبه اگر گفتند «ساده‌ترین مرتب‌سازی» یا «بهترین برای آرایه‌ی کوچک/تقریباً مرتب»، درجی معمولاً بهترین انتخاب است.</p>',
@@ -510,6 +510,7 @@ searchRotated([1], 0);                      // -1`,
       ],
       pseudo: `// 1) Bubble Sort — stable, O(n) on already sorted with flag
 function bubbleSort(a):
+    a = copy of a            // input is not mutated; sorted copy is returned
     n = length(a)
     for i from 0 to n - 2:
         swapped = false
@@ -521,6 +522,7 @@ function bubbleSort(a):
 
 // 2) Selection Sort — unstable, at most n - 1 swaps
 function selectionSort(a):
+    a = copy of a
     n = length(a)
     for i from 0 to n - 2:
         minIdx = i
@@ -531,6 +533,7 @@ function selectionSort(a):
 
 // 3) Insertion Sort — stable, O(n) on nearly sorted input
 function insertionSort(a):
+    a = copy of a
     for i from 1 to length(a) - 1:
         key = a[i]
         j = i - 1
@@ -582,13 +585,13 @@ function insertionSort(a) {
 bubbleSort([5, 1, 4, 2, 8]);       // [1, 2, 4, 5, 8]
 selectionSort([5, 1, 4, 2, 8]);    // [1, 2, 4, 5, 8]
 insertionSort([5, 1, 4, 2, 8]);    // [1, 2, 4, 5, 8]`,
-      complexity: '<div class="table-wrap"><table><thead><tr><th>الگوریتم</th><th>بهترین</th><th>میانگین</th><th>بدترین</th><th>حافظه</th><th>پایدار؟</th><th>نکته</th></tr></thead><tbody><tr><td>Bubble</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>بله</td><td>با پرچم روی ورودی مرتب خطی می‌شود؛ در عمل کم استفاده است.</td></tr><tr><td>Selection</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>خیر</td><td>حداکثر <code>n-1</code> جابه‌جایی؛ خوب وقتی جابه‌جایی گران است.</td></tr><tr><td>Insertion</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>بله</td><td>برای آرایه‌ی کوچک یا تقریباً مرتب بهترین انتخاب است.</td></tr></tbody></table></div><p>«پایدار» یعنی اعضای با کلید برابر ترتیب نسبی‌شان حفظ می‌شود. هر سه درجا هستند و حافظه‌ی اضافه‌ی <code>O(1)</code> دارند.</p>',
+      complexity: '<div class="table-wrap"><table><thead><tr><th>الگوریتم</th><th>بهترین</th><th>میانگین</th><th>بدترین</th><th>حافظه</th><th>پایدار؟</th><th>نکته</th></tr></thead><tbody><tr><td>Bubble</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>بله</td><td>با پرچم روی ورودی مرتب خطی می‌شود؛ در عمل کم استفاده است.</td></tr><tr><td>Selection</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>خیر</td><td>حداکثر <code>n-1</code> جابه‌جایی؛ خوب وقتی جابه‌جایی گران است.</td></tr><tr><td>Insertion</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>بله</td><td>برای آرایه‌ی کوچک یا تقریباً مرتب بهترین انتخاب است.</td></tr></tbody></table></div><p>«پایدار» یعنی اعضای با کلید برابر ترتیب نسبی‌شان حفظ می‌شود. خود الگوریتم‌ها درجا هستند و حافظه‌ی اضافه‌شان <code>O(1)</code> است، ولی پیاده‌سازی این صفحه اول از ورودی کپی می‌گیرد و کپی مرتب‌شده را برمی‌گرداند تا آرایه‌ی اصلی دست‌نخورده بماند؛ پس حافظه‌ی واقعی این کد <code>O(n)</code> است. جدول، حافظه‌ی خود الگوریتم را نشان می‌دهد.</p>',
       trace: '<p><code>[5, 1, 4, 2, 8]</code> با Insertion Sort:</p><ul><li><code>key=1</code>: <code>[1, 5, 4, 2, 8]</code>.</li><li><code>key=4</code>: <code>[1, 4, 5, 2, 8]</code>.</li><li><code>key=2</code>: <code>[1, 2, 4, 5, 8]</code>.</li><li><code>key=8</code>: تغییری لازم نیست ← خروجی <code>[1, 2, 4, 5, 8]</code>.</li></ul>',
       pitfalls: [
         'محدوده‌ی حلقه‌ی حبابی: <code>j</code> تا <code>n - 2 - i</code> است، نه <code>n - 1</code>؛ وگرنه <code>a[j+1]</code> از آرایه بیرون می‌زند.',
         'درجی: جابه‌جا کردن آرایه بدون نگه داشتن <code>key</code> ← مقدار از دست می‌رود؛ اول <code>key</code> را ذخیره کن و در پایان <code>a[j+1] = key</code>.',
         'درجی: شرط <code>j &gt;= 0</code> باید اول بیاید تا <code>a[j]</code> روی اندیس منفی خوانده نشود (کوتاه‌سازی مدار).',
-        'فراموش کردن قرارداد «آرایه را تغییر بده یا کپی برگردان»؛ در مصاحبه مشخص کن که آیا آرایه‌ی ورودی را درجا تغییر می‌دهی یا کپی می‌گیری. آخرین نسخه‌ی نمایشی با <code>arr.sort()</code> در عمل از TimSort استفاده می‌کند که پایدار و <code>O(n log n)</code> است.',
+        'قرارداد این صفحه: هر سه تابع از ورودی کپی می‌گیرند و آرایه‌ی مرتب‌شده‌ی جدید برمی‌گردانند (ورودی تغییر نمی‌کند) و برای همین حافظه‌شان <code>O(n)</code> است، هرچند خود الگوریتم‌ها درجا و <code>O(1)</code>‌اند. در مصاحبه همین قرارداد را صریح بگو. آخرین نسخه‌ی نمایشی با <code>arr.sort()</code> در عمل از TimSort استفاده می‌کند که پایدار و <code>O(n log n)</code> است.',
         'برای اشیاء یا اعداد اعشاری، مقایسه‌گر را درست بنویس (مثلاً به جای <code>&gt;</code> از مقایسه‌ی کلید استفاده کن).'
       ],
       variants: [
@@ -663,7 +666,7 @@ merge([1, 3, 5], [2, 4, 6]);            // [1, 2, 3, 4, 5, 6]`,
       pitfalls: [
         'فراموش کردن کپی کردن باقی‌مانده‌ی یکی از دو نیمه بعد از حلقه‌ی اصلی.',
         'استفاده از <code>&lt;</code> به جای <code>&lt;=</code> در مقایسه ← ناپایدار شدن؛ در تساوی باید عضو نیمه‌ی چپ اول بیاید.',
-        'ساختن آرایه‌های کمکی در هر بار ادغام و نگرانی از حافظه؛ در مصاحبه می‌توانی نسخه‌ی in-place با یک آرایه‌ی کمکی مشترک را هم نام ببری، ولی نسخه‌ی خوانا بالا کافی است.',
+        'ساختن آرایه‌های کمکی در هر بار ادغام و نگرانی از حافظه؛ در مصاحبه می‌توانی نسخه‌ی با یک بافر کمکی مشترک را هم نام ببری تا تخصیص‌های تکراری کم شود، ولی آن بافر همچنان <code>Θ(n)</code> است و merge sort روی آرایه درجا (in-place) نیست؛ نسخه‌ی خوانای بالا کافی است.',
         'تقسیم نادرست هنگام طول فرد: <code>mid = floor(len / 2)</code> و <code>slice(mid)</code> درست است؛ <code>len/2</code> بدون <code>floor</code> ممکن است در زبان‌های دیگر خطا بدهد.',
         'در مصاحبه نپرسیدن «آیا می‌توانم حافظه‌ی اضافه استفاده کنم؟»؛ merge sort به <code>O(n)</code> حافظه نیاز دارد و این trade-off با quick sort است.'
       ],
@@ -681,68 +684,73 @@ merge([1, 3, 5], [2, 4, 6]);            // [1, 2, 3, 4, 5, 6]`,
       lvl: 'mid',
       tags: ['sorting', 'divide and conquer', 'partition'],
       time: 'O(n log n) avg',
-      space: 'O(log n)',
+      space: 'O(log n) expected',
       short: 'یک عضو را به عنوان محور (pivot) بردار، کوچک‌ترها را چپ و بزرگ‌ترها را راست بگذار، بعد دو طرف را بازگشتی مرتب کن. درجا و در عمل سریع.',
       problem: '<p>آرایه را با Quicksort مرتب کن. بعد نشان بده چطور با تغییر کوچکی در همان ایده، مسئله‌ی «پیدا کردن Kاُمین عضو بزرگ» (Quickselect) در <code>O(n)</code> میانگین حل می‌شود.</p>',
-      idea: '<p>یک عضو را به عنوان محور انتخاب می‌کنیم و آرایه را طوری جابه‌جا می‌کنیم که همه‌ی اعضای کوچک‌تر از محور سمت چپ، محور در جای نهایی خودش و بزرگ‌ترها سمت راست باشند (عمل <code>partition</code>). بعد همین کار را بازگشتی برای دو طرف انجام می‌دهیم. برخلاف merge sort که اول می‌شکند بعد ادغام می‌کند، quicksort اول محور را سر جای نهایی می‌نشاند و بعد طرفین را مرتب می‌کند. اگر محور بد انتخاب شود (مثلاً همیشه آخرین عضو روی آرایه‌ی مرتب) پیچیدگی بدترین حالت <code>O(n²)</code> می‌شود؛ با انتخاب تصادفی محور یا میانه‌ی سه عضو، این حالت در عمل از بین می‌رود. quicksort پایدار نیست و درجا کار می‌کند (حافظه‌ی <code>O(log n)</code> برای پشته‌ی بازگشت در حالت میانگین).</p>',
+      idea: '<p>یک عضو را به عنوان محور انتخاب می‌کنیم و آرایه را طوری جابه‌جا می‌کنیم که همه‌ی اعضای کوچک‌تر از محور سمت چپ، محور در جای نهایی خودش و بزرگ‌ترها سمت راست باشند (عمل <code>partition</code>). بعد همین کار را بازگشتی برای دو طرف انجام می‌دهیم. برخلاف merge sort که اول می‌شکند بعد ادغام می‌کند، quicksort اول محور را سر جای نهایی می‌نشاند و بعد طرفین را مرتب می‌کند. اگر محور بد انتخاب شود پیچیدگی بدترین حالت <code>O(n²)</code> می‌شود؛ محور تصادفی برای مقادیر متمایز این احتمال را ناچیز می‌کند، ولی روی آرایه‌ی پرتکرار به‌تنهایی کافی نیست: با partition معمولیِ Lomuto، آرایه‌ی همه‌مساوی قطعی <code>Θ(n²)</code> زمان و <code>Θ(n)</code> عمق پشته می‌دهد و سرریز می‌کند. برای همین کد این صفحه از <strong>partition سه‌بخشی</strong> (Dutch National Flag) استفاده می‌کند: سه ناحیه‌ی کوچک‌تر، برابر و بزرگ‌تر از محور؛ ناحیه‌ی برابر دیگر بازگشتی مرتب نمی‌شود و آرایه‌ی همه‌مساوی در یک عبور تمام می‌شود. quicksort پایدار نیست و درجا کار می‌کند؛ حافظه‌ی پشته در حالت مورد انتظار <code>O(log n)</code> و در بدترین حالت <code>O(n)</code> است.</p>',
       steps: [
         'حالت پایه: اگر <code>lo &gt;= hi</code> بود، برگرد.',
         'یک اندیس تصادفی بین <code>lo</code> و <code>hi</code> انتخاب کن و عضو آن را با <code>arr[hi]</code> جابه‌جا کن تا محور، آخرین عضو باشد.',
-        '<code>p = partition(arr, lo, hi)</code>: <code>pivot = arr[hi]</code>، <code>i = lo</code>؛ برای <code>j</code> از <code>lo</code> تا <code>hi-1</code> اگر <code>arr[j] &lt; pivot</code> بود <code>arr[i]</code> و <code>arr[j]</code> را جابه‌جا کن و <code>i++</code>؛ در پایان <code>arr[i]</code> و <code>arr[hi]</code> را جابه‌جا کن و <code>i</code> را برگردان.',
-        'بازگشتی: <code>quickSort(arr, lo, p - 1)</code> و <code>quickSort(arr, p + 1, hi)</code>. محور در جای نهایی است و دوباره مرتب نمی‌شود.',
+        '<code>[lt, gt] = partition(arr, lo, hi)</code> سه‌بخشی: محور را تصادفی انتخاب کن؛ <code>lt = lo</code>، <code>i = lo</code>، <code>gt = hi</code>؛ تا وقتی <code>i &lt;= gt</code>: اگر <code>arr[i] &lt; pivot</code> بود با <code>arr[lt]</code> جابه‌جا کن و هر دو را جلو ببر؛ اگر بزرگ‌تر بود با <code>arr[gt]</code> جابه‌جا کن و <code>gt--</code> (بدون جلو بردن <code>i</code>)؛ اگر برابر بود فقط <code>i++</code>. در پایان بازه‌ی <code>lt..gt</code> همه برابر محور و سر جای نهایی‌اند.',
+        'بازگشتی: <code>quickSort(arr, lo, lt - 1)</code> و <code>quickSort(arr, gt + 1, hi)</code>. ناحیه‌ی برابر محور در جای نهایی است و دوباره مرتب نمی‌شود.',
         'در پایان آرایه مرتب است.'
       ],
       pseudo: `function quickSort(arr, lo, hi):
     if lo >= hi: return
-    p = partition(arr, lo, hi)        // arr[p] is in its final place
-    quickSort(arr, lo, p - 1)
-    quickSort(arr, p + 1, hi)
+    [lt, gt] = partition(arr, lo, hi) // arr[lt..gt] all equal pivot, final place
+    quickSort(arr, lo, lt - 1)
+    quickSort(arr, gt + 1, hi)
 
-function partition(arr, lo, hi):
-    pivotIndex = random integer in [lo, hi]
-    swap arr[pivotIndex], arr[hi]     // move pivot to the end
-    pivot = arr[hi]
-    i = lo
-    for j from lo to hi - 1:
-        if arr[j] < pivot:
-            swap arr[i], arr[j]
+function partition(arr, lo, hi):      // three-way (Dutch National Flag)
+    pivot = arr[random integer in [lo, hi]]
+    lt = lo; i = lo; gt = hi
+    while i <= gt:
+        if arr[i] < pivot:
+            swap arr[lt], arr[i]; lt = lt + 1; i = i + 1
+        else if arr[i] > pivot:
+            swap arr[i], arr[gt]; gt = gt - 1   // do not advance i
+        else:
             i = i + 1
-    swap arr[i], arr[hi]              // put pivot in its final place
-    return i`,
+    return [lt, gt]`,
       js: `function quickSort(arr, lo = 0, hi = arr.length - 1) {
   if (lo >= hi) return arr;
-  const p = partition(arr, lo, hi);
-  quickSort(arr, lo, p - 1);
-  quickSort(arr, p + 1, hi);
+  const [lt, gt] = partition(arr, lo, hi);
+  quickSort(arr, lo, lt - 1);
+  quickSort(arr, gt + 1, hi);
   return arr;
 }
 
+// partition سه‌بخشی: [lt, gt] ناحیه‌ی برابر محور است و دیگر مرتب نمی‌شود؛
+// روی آرایه‌ی همه‌مساوی کل بازه در یک عبور تمام می‌شود (نه Θ(n²) و سرریز پشته).
 function partition(arr, lo, hi) {
-  const pivotIndex = lo + Math.floor(Math.random() * (hi - lo + 1));
-  [arr[pivotIndex], arr[hi]] = [arr[hi], arr[pivotIndex]];
-  const pivot = arr[hi];
-  let i = lo;
-  for (let j = lo; j < hi; j++) {
-    if (arr[j] < pivot) {
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+  const pivot = arr[lo + Math.floor(Math.random() * (hi - lo + 1))];
+  let lt = lo, i = lo, gt = hi;
+  while (i <= gt) {
+    if (arr[i] < pivot) {
+      [arr[lt], arr[i]] = [arr[i], arr[lt]];
+      lt++; i++;
+    } else if (arr[i] > pivot) {
+      [arr[i], arr[gt]] = [arr[gt], arr[i]];
+      gt--;                    // i جلو نمی‌رود: عضو تازه هنوز بررسی نشده
+    } else {
       i++;
     }
   }
-  [arr[i], arr[hi]] = [arr[hi], arr[i]];
-  return i;
+  return [lt, gt];
 }
 
 quickSort([7, 2, 1, 6, 8, 5, 3, 4]);   // [1, 2, 3, 4, 5, 6, 7, 8]
 quickSort([]);                          // []
-quickSort([1]);                         // [1]`,
-      complexity: '<p>میانگین <code>O(n log n)</code> (هر تقسیم متعادل، عمق <code>O(log n)</code> و کار <code>O(n)</code> در هر سطح)؛ بدترین حالت <code>O(n²)</code> وقتی محور همیشه کوچک‌ترین یا بزرگ‌ترین عضو باشد (مثلاً آرایه‌ی مرتب با محور انتهایی). با انتخاب تصادفی محور، احتمال بدترین حالت ناچیز است و انتظار زمانی <code>O(n log n)</code> می‌شود. حافظه‌ی کمکی <code>O(log n)</code> برای پشته‌ی بازگشت در حالت میانگین و <code>O(n)</code> در بدترین حالت است (با بازگشت روی نیمه‌ی کوچک‌تر اول می‌توان بدترین حافظه را هم <code>O(log n)</code> کرد). quicksort ناپایدار است.</p>',
-      trace: '<p><code>[7, 2, 1, 6, 8, 5, 3, 4]</code>، محور 4 (فرض کن آخرین عضو):</p><ul><li><code>j</code> روی 7: بزرگ‌تر، رد. <code>2 &lt; 4</code> ← جابه‌جا با 7 ← <code>[2, 7, 1, 6, 8, 5, 3, 4]</code>، <code>i=1</code>.</li><li><code>1 &lt; 4</code> ← <code>[2, 1, 7, 6, 8, 5, 3, 4]</code>، <code>i=2</code>. 6، 8، 5 بزرگ‌ترند. <code>3 &lt; 4</code> ← <code>[2, 1, 3, 6, 8, 5, 7, 4]</code>، <code>i=3</code>.</li><li>در پایان جابه‌جایی <code>arr[3]</code> و محور ← <code>[2, 1, 3, 4, 8, 5, 7, 6]</code>؛ <code>p = 3</code>، محور 4 سر جای نهایی.</li><li>بعد بازگشتی چپ <code>[2,1,3]</code> و راست <code>[8,5,7,6]</code> مرتب می‌شوند.</li></ul>',
+quickSort([1]);                         // [1]
+quickSort([7, 7, 7, 7]);                // [7, 7, 7, 7]  (یک عبور، بدون بازگشت)`,
+      complexity: '<p>میانگین <code>O(n log n)</code> (هر تقسیم متعادل، عمق <code>O(log n)</code> و کار <code>O(n)</code> در هر سطح)؛ بدترین حالت <code>O(n²)</code> وقتی محور همیشه کوچک‌ترین یا بزرگ‌ترین عضو باشد (مثلاً آرایه‌ی مرتب با محور انتهایی). با محور تصادفی و مقادیر متمایز، احتمال بدترین حالت ناچیز و زمان مورد انتظار <code>O(n log n)</code> است؛ این ادعا بدون partition سه‌بخشی برای ورودی پرتکرار برقرار نیست و آرایه‌ی همه‌مساوی با Lomuto قطعی <code>Θ(n²)</code> می‌شود، ولی با سه‌بخشی همان ورودی <code>O(n)</code> است. حافظه‌ی کمکی پشته در حالت مورد انتظار <code>O(log n)</code> و در بدترین حالت <code>O(n)</code> است (با بازگشت روی نیمه‌ی کوچک‌تر اول می‌توان بدترین حافظه را هم <code>O(log n)</code> کرد). quicksort ناپایدار است.</p>',
+      trace: '<p><code>[7, 2, 1, 6, 8, 5, 3, 4]</code>، فرض کن محور 4 انتخاب شده؛ <code>lt=0</code>، <code>i=0</code>، <code>gt=7</code>:</p><ul><li><code>7 &gt; 4</code> ← جابه‌جا با <code>arr[gt]</code> ← <code>[4, 2, 1, 6, 8, 5, 3, 7]</code>، <code>gt=6</code>؛ حالا <code>arr[0]=4</code> برابر محور است ← <code>i=1</code>.</li><li><code>2 &lt; 4</code> و <code>1 &lt; 4</code> به ناحیه‌ی چپ می‌روند ← <code>[2, 1, 4, 6, 8, 5, 3, 7]</code>، <code>lt=2</code>، <code>i=3</code>.</li><li><code>6 &gt; 4</code> ← جابه‌جا با <code>arr[6]=3</code> ← <code>[2, 1, 4, 3, 8, 5, 6, 7]</code>، <code>gt=5</code>؛ <code>3 &lt; 4</code> ← <code>[2, 1, 3, 4, 8, 5, 6, 7]</code>، <code>lt=3</code>، <code>i=4</code>.</li><li><code>8 &gt; 4</code> و <code>5 &gt; 4</code> به راست رانده می‌شوند تا <code>gt=3</code> و <code>i=4 &gt; gt</code>؛ ناحیه‌ی برابر فقط اندیس 3 است و 4 سر جای نهایی است.</li><li>بعد بازگشتی چپ <code>[2,1,3]</code> و راست <code>[8,5,6,7]</code> مرتب می‌شوند. روی آرایه‌ی همه‌مساوی، کل بازه در همین یک عبور ناحیه‌ی برابر می‌شود و بازگشتی در کار نیست.</li></ul>',
       pitfalls: [
         'انتخاب محور همیشه اولین یا آخرین عضو روی ورودی مرتب یا معکوس ← <code>O(n²)</code> و احتمال پشته‌ی عمیق؛ محور تصادفی یا «میانه‌ی سه عضو» را در مصاحبه نام ببر.',
-        'فراموش کردن جابه‌جایی نهایی محور با <code>arr[i]</code> در <code>partition</code> ← محور سر جای نهایی نمی‌نشیند و مرتب‌سازی غلط می‌شود.',
-        'بازگشتی روی <code>p</code> به جای <code>p - 1</code>/<code>p + 1</code> ← حلقه‌ی بی‌پایان.',
+        'در partition سه‌بخشی، بعد از جابه‌جایی با <code>arr[gt]</code> نباید <code>i</code> را جلو ببری، چون عضو تازه‌آمده هنوز بررسی نشده است؛ و بازگشت نباید وارد ناحیه‌ی برابر <code>lt..gt</code> شود.',
+        'بازگشتی روی بازه‌ای که ناحیه‌ی برابر را هم شامل شود ← کار تکراری یا حلقه‌ی بی‌پایان؛ مرزها <code>lt - 1</code> و <code>gt + 1</code>‌اند.',
         'در مصاحبه، پایدار نبودن quicksort و اینکه <code>Array.prototype.sort</code> در جاوااسکریپت پایدار و معمولاً TimSort است را بدان (برای توضیح trade-offها).',
-        'حساسیت به تکراری‌های زیاد: نسخه‌ی Lomuto روی آرایه‌ی پرتکرار کند می‌شود؛ پارتیشن سه‌بخشی (Dutch National Flag) را به عنوان بهبود نام ببر.'
+        'حساسیت به تکراری‌های زیاد: نسخه‌ی Lomuto روی آرایه‌ی همه‌مساوی قطعی <code>Θ(n²)</code> زمان و <code>Θ(n)</code> پشته می‌دهد و با محور تصادفی هم درست نمی‌شود؛ برای همین این صفحه partition سه‌بخشی دارد. در مصاحبه همین را بگو: محور تصادفی برای مقادیر متمایز، سه‌بخشی برای تکراری‌ها.'
       ],
       variants: [
         '<strong>Quickselect:</strong> فقط در نیمه‌ای که Kاُمین عضو را دارد ادامه بده؛ <code>O(n)</code> میانگین؛ الگوریتم بعدی.',
@@ -758,70 +766,79 @@ quickSort([1]);                         // [1]`,
       lvl: 'mid',
       tags: ['quickselect', 'partition', 'heap'],
       time: 'O(n) avg',
-      space: 'O(1)',
+      space: 'O(n) (copy)',
       short: 'Kاُمین عضو بزرگ (یا کوچک) آرایه را بدون مرتب‌سازی کامل، در O(n) میانگین پیدا کن.',
       problem: '<p>آرایه‌ی <code>nums</code> و عدد <code>k</code> داری. <code>k</code>اُمین عضو بزرگ را برگردان (k از ۱ شروع می‌شود). مثلاً در <code>[3,2,1,5,6,4]</code> با <code>k = 2</code> جواب <code>5</code> است (مرتب نزولی: 6، 5، ...).</p>',
-      idea: '<p>مرتب‌سازی کامل <code>O(n log n)</code> است ولی ما فقط یک عضو را می‌خواهیم. در <code>partition</code> کوئیک‌سورت، محور بعد از پارتیشن در <em>جای نهایی</em> خودش در آرایه‌ی مرتب قرار می‌گیرد. اگر جای محور برابر جایگاه هدف باشد، جواب همان است؛ اگر محور بزرگ‌تر از هدف باشد فقط در سمت چپ ادامه می‌دهیم؛ وگرنه فقط سمت راست. چون هر بار فقط یک طرف را دنبال می‌کنیم، مجموع کار <code>n + n/2 + n/4 + ...</code> می‌شود <code>O(n)</code> در حالت میانگین. Kاُمین عضو بزرگ معادل اندیس <code>n - k</code> در آرایه‌ی صعودی است. با محور تصادفی، انتظار زمانی <code>O(n)</code> است؛ بدترین حالت <code>O(n²)</code>.</p>',
+      idea: '<p>مرتب‌سازی کامل <code>O(n log n)</code> است ولی ما فقط یک عضو را می‌خواهیم. در <code>partition</code> کوئیک‌سورت، محور بعد از پارتیشن در <em>جای نهایی</em> خودش در آرایه‌ی مرتب قرار می‌گیرد. اگر جای محور برابر جایگاه هدف باشد، جواب همان است؛ اگر محور بزرگ‌تر از هدف باشد فقط در سمت چپ ادامه می‌دهیم؛ وگرنه فقط سمت راست. چون هر بار فقط یک طرف را دنبال می‌کنیم، مجموع کار <code>n + n/2 + n/4 + ...</code> می‌شود <code>O(n)</code> در حالت مورد انتظار. Kاُمین عضو بزرگ معادل اندیس <code>n - k</code> در آرایه‌ی صعودی است. با محور تصادفی و مقادیر متمایز انتظار زمانی <code>O(n)</code> است و بدترین حالت <code>O(n²)</code>؛ روی ورودی پرتکرار، partition سه‌بخشی لازم است، وگرنه آرایه‌ی همه‌مساوی قطعی <code>Θ(n²)</code> می‌شود. کد این صفحه از ورودی کپی می‌گیرد تا آن را تغییر ندهد، پس حافظه‌اش <code>O(n)</code> است؛ نسخه‌ی درجا روی خود آرایه <code>O(1)</code> حافظه‌ی اضافه دارد.</p>',
       steps: [
         'جایگاه هدف در آرایه‌ی مرتب صعودی را حساب کن: <code>target = nums.length - k</code>.',
         '<code>lo = 0</code>، <code>hi = n - 1</code>.',
-        'در یک حلقه‌ی بی‌نهایت: <code>p = partition(nums, lo, hi)</code> (با محور تصادفی).',
-        'اگر <code>p === target</code> بود <code>nums[p]</code> را برگردان.',
-        'اگر <code>p &lt; target</code> بود <code>lo = p + 1</code>؛ وگرنه <code>hi = p - 1</code>.',
+        'اول گارد بگذار: اگر <code>k</code> بین 1 و <code>n</code> نبود خطا بده، وگرنه حلقه هیچ‌وقت تمام نمی‌شود. بعد در حلقه: <code>[lt, gt] = partition(arr, lo, hi)</code> سه‌بخشی با محور تصادفی، روی کپی ورودی.',
+        'اگر <code>target</code> داخل ناحیه‌ی برابر <code>lt..gt</code> بود، <code>arr[target]</code> جواب است.',
+        'اگر <code>target &gt; gt</code> بود <code>lo = gt + 1</code>؛ وگرنه <code>hi = lt - 1</code>.',
         'همان <code>partition</code> را از Quick Sort داری؛ می‌توانی آن را تابع جدا بنویسی.'
       ],
       pseudo: `function quickSelect(nums, k):          // k-th largest, 1-indexed
-    target = length(nums) - k          // index in ascending order
+    if k < 1 or k > length(nums): throw error
+    arr = copy of nums                  // input is not mutated: O(n) space
+    target = length(arr) - k            // index in ascending order
     lo = 0
-    hi = length(nums) - 1
+    hi = length(arr) - 1
     while true:
-        p = partition(nums, lo, hi)    // pivot placed at its final index
-        if p == target: return nums[p]
-        else if p < target: lo = p + 1
-        else: hi = p - 1`,
+        [lt, gt] = partition(arr, lo, hi)  // three-way: arr[lt..gt] == pivot
+        if target < lt: hi = lt - 1
+        else if target > gt: lo = gt + 1
+        else: return arr[target]`,
       js: `function findKthLargest(nums, k) {
-  const arr = [...nums];
+  if (!Number.isInteger(k) || k < 1 || k > nums.length) {
+    throw new RangeError('k باید بین 1 و طول آرایه باشد');
+  }
+  const arr = [...nums];   // کپی: ورودی تغییر نمی‌کند، پس حافظه O(n) است
   const target = arr.length - k;       // k-th largest = (n-k)-th smallest
 
   let lo = 0;
   let hi = arr.length - 1;
 
   while (true) {
-    const p = partition(arr, lo, hi);
-    if (p === target) return arr[p];
-    if (p < target) lo = p + 1;
-    else hi = p - 1;
+    const [lt, gt] = partition(arr, lo, hi);
+    if (target < lt) hi = lt - 1;
+    else if (target > gt) lo = gt + 1;
+    else return arr[target];   // target داخل ناحیه‌ی برابر محور است
   }
 }
 
+// partition سه‌بخشی (همان Quick Sort): روی همه‌مساوی در یک عبور تمام می‌شود.
 function partition(arr, lo, hi) {
-  const pivotIndex = lo + Math.floor(Math.random() * (hi - lo + 1));
-  [arr[pivotIndex], arr[hi]] = [arr[hi], arr[pivotIndex]];
-  const pivot = arr[hi];
-  let i = lo;
-  for (let j = lo; j < hi; j++) {
-    if (arr[j] < pivot) {
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+  const pivot = arr[lo + Math.floor(Math.random() * (hi - lo + 1))];
+  let lt = lo, i = lo, gt = hi;
+  while (i <= gt) {
+    if (arr[i] < pivot) {
+      [arr[lt], arr[i]] = [arr[i], arr[lt]];
+      lt++; i++;
+    } else if (arr[i] > pivot) {
+      [arr[i], arr[gt]] = [arr[gt], arr[i]];
+      gt--;
+    } else {
       i++;
     }
   }
-  [arr[i], arr[hi]] = [arr[hi], arr[i]];
-  return i;
+  return [lt, gt];
 }
 
 findKthLargest([3, 2, 1, 5, 6, 4], 2);   // 5
 findKthLargest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4);  // 4
 findKthLargest([1], 1);                   // 1
+findKthLargest([7, 7, 7], 1);             // 7  (یک عبور، نه Θ(n²))
 
 // راه دوم: هیپ کمینه به اندازه‌ی k (پیاده‌سازی کامل MinHeap در الگوریتم Heap همین دسته)`,
-      complexity: '<p>میانگین <code>O(n)</code> با محور تصادفی (هر سطح نصف اندازه‌ی قبلی را نگه می‌دارد و فقط یک طرف دنبال می‌شود)، بدترین حالت <code>O(n²)</code>. حافظه‌ی کمکی <code>O(1)</code> چون تکرارشونده (iterative) است و درجا تغییر می‌دهد. راه هیپ کمینه‌ی k عنصری <code>O(n log k)</code> زمان و <code>O(k)</code> حافظه دارد و برای داده‌ی جریانی (stream) بهتر است؛ راه مرتب‌سازی <code>O(n log n)</code> ساده‌ترین ولی کندترین است.</p>',
-      trace: '<p><code>[3,2,1,5,6,4]</code>، <code>k = 2</code> ← <code>target = 6 - 2 = 4</code> (اندیس ۴ در آرایه‌ی صعودی).</p><ul><li>فرض کن محور 4 (آخرین عضو) باشد: پارتیشن آرایه را به <code>[3,2,1,4,6,5]</code> می‌رساند و <code>p = 3</code>. چون <code>p &lt; 4</code> ← <code>lo = 4</code>.</li><li>در بازه‌ی <code>[4..5]</code> یعنی <code>[6,5]</code> محور 5: پارتیشن <code>p = 4</code>، <code>arr[4] = 5</code>.</li><li><code>p === target</code> ← خروجی <code>5</code>.</li></ul>',
+      complexity: '<p>میانگین <code>O(n)</code> با محور تصادفی (هر سطح نصف اندازه‌ی قبلی را نگه می‌دارد و فقط یک طرف دنبال می‌شود)، بدترین حالت <code>O(n²)</code>. حافظه‌ی این پیاده‌سازی <code>O(n)</code> است، چون از ورودی کپی می‌گیرد تا آن را تغییر ندهد؛ خود حلقه تکرارشونده است و اگر روی خود آرایه کار کنی حافظه‌ی اضافه <code>O(1)</code> می‌شود. روی ورودی همه‌مساوی با partition سه‌بخشی همان عبور اول جواب را می‌دهد؛ بدون آن قطعی <code>Θ(n²)</code> بود. راه هیپ کمینه‌ی k عنصری <code>O(n log k)</code> زمان و <code>O(k)</code> حافظه دارد و برای داده‌ی جریانی (stream) بهتر است؛ راه مرتب‌سازی <code>O(n log n)</code> ساده‌ترین ولی کندترین است.</p>',
+      trace: '<p><code>[3,2,1,5,6,4]</code>، <code>k = 2</code> ← <code>target = 6 - 2 = 4</code> (اندیس ۴ در آرایه‌ی صعودی).</p><ul><li>فرض کن محور 4 انتخاب شود: partition سه‌بخشی آرایه را به <code>[3,2,1,4,5,6]</code> می‌رساند و ناحیه‌ی برابر <code>lt = gt = 3</code> است. چون <code>target = 4 &gt; gt</code> ← <code>lo = 4</code>.</li><li>در بازه‌ی <code>[4..5]</code> یعنی <code>[5,6]</code>، فرض کن محور 6 باشد: ناحیه‌ی برابر <code>lt = gt = 5</code>؛ <code>target &lt; lt</code> ← <code>hi = 4</code>.</li><li>حالا فقط اندیس 4 مانده و <code>arr[4] = 5</code> ← خروجی <code>5</code>. روی آرایه‌ی همه‌مساوی، همان partition اول کل بازه را ناحیه‌ی برابر می‌کند و جواب همان‌جا پیدا می‌شود.</li></ul>',
       pitfalls: [
         'اشتباه گرفتن kاُمین بزرگ با kاُمین کوچک: <code>target = n - k</code> برای بزرگ (با k از ۱) و <code>k - 1</code> برای کوچک.',
         'فراموش کردن محور تصادفی ← روی ورودی مرتب یا معکوس <code>O(n²)</code> می‌شود.',
         'استفاده از بازگشت برای هر دو طرف (مثل quicksort) ← <code>O(n log n)</code> می‌شود و خاصیت Quickselect از دست می‌رود؛ فقط یک طرف را ادامه بده.',
         'مقایسه‌ی نادرست در <code>partition</code>: برای Kاُمین بزرگ با پارتیشن صعودی، شرط <code>arr[j] &lt; pivot</code> درست است و بعد با <code>target</code> مقایسه می‌شود.',
-        'تکراری‌های زیاد: با پارتیشن سه‌بخشی یا نسخه‌ی Hoare رفتار بهتری می‌گیری؛ در غیر این صورت بدترین حالت ممکن است پیش بیاید.'
+        'تکراری‌های زیاد: بدون partition سه‌بخشی، آرایه‌ی همه‌مساوی با <code>k = 1</code> قطعی <code>Θ(n²)</code> است و محور تصادفی هم نجاتش نمی‌دهد؛ کد این صفحه سه‌بخشی است. گارد <code>k</code> را هم فراموش نکن: <code>k</code> بیرون از <code>1..n</code> بدون گارد یعنی حلقه‌ی بی‌نهایت.'
       ],
       variants: [
         '<strong>Kth Largest in a Stream:</strong> هیپ کمینه به اندازه‌ی k نگه دار؛ هر عدد جدید را اضافه کن و اگر اندازه از k بیشتر شد، سر هیپ (کوچک‌ترینِ بین k بزرگ‌ترین) را حذف کن؛ سر هیپ همان kاُمین بزرگ است و هر عدد <code>O(log k)</code> هزینه دارد.',
@@ -842,7 +859,7 @@ findKthLargest([1], 1);                   // 1
       problem: '<p>یک صف اولویت (Priority Queue) با هیپ کمینه طراحی کن که این عملیات را پشتیبانی کند: <code>push(value)</code>، <code>pop()</code> (حذف و برگرداندن کوچک‌ترین)، <code>peek()</code> (دیدن کوچک‌ترین بدون حذف)، <code>size()</code> و ساخت هیپ از آرایه‌ی اولیه در <code>O(n)</code>.</p><p>کاربردها: K بزرگ‌ترین عناصر، ادغام K لیست مرتب، میانه‌ی جریان داده، Dijkstra و زمان‌بندی وظایف.</p>',
       idea: '<p>هیپ دودویی یک درخت دودویی کامل است که در آن هر گره از فرزندانش کوچک‌تر یا مساوی است (هیپ کمینه). آن را در آرایه ذخیره می‌کنیم: فرزندان گره <code>i</code> در اندیس‌های <code>2i+1</code> و <code>2i+2</code> و والدش در <code>floor((i-1)/2)</code> است. پس آرایه‌ی ساده هم ساختار درخت را نگه می‌دارد. <code>push</code> عضو را ته آرایه می‌گذارد و با «بالا بردن» (sift up) تا جای درست می‌آورد. <code>pop</code> عضو آخر را جای ریشه می‌گذارد و با «پایین بردن» (sift down) تا جای درست پایین می‌برد. چون ارتفاع درخت <code>log n</code> است هر دو عملیات <code>O(log n)</code>. ساختن هیپ از یک آرایه‌ی نامرتب با sift down از میانه به اول فقط <code>O(n)</code> است (نه <code>O(n log n)</code>)، چون بیشتر گره‌ها نزدیک برگ‌ها هستند.</p>',
       steps: [
-        'کلاس <code>MinHeap</code> با آرایه‌ی داخلی <code>data</code> بساز.',
+        'کلاس <code>MinHeap</code> با آرایه‌ی داخلی <code>data</code> و یک <code>compare</code> اختیاری بساز؛ پیش‌فرض <code>(a, b) =&gt; a - b</code> برای اعداد است. برای جفت یا شیء حتماً comparator بده، وگرنه مقایسه‌ی مستقیم آرایه‌ها در جاوااسکریپت رشته‌ای می‌شود و ترتیب غلط درمی‌آید.',
         '<code>push</code>: عضو را به انتهای آرایه اضافه کن و تا وقتی از والدش کوچک‌تر است با والد جابه‌جا کن (sift up).',
         '<code>pop</code>: اگر خالی بود <code>null</code> برگردان؛ ریشه را نگه دار؛ آخرین عضو را به ریشه بیاور و آرایه را کوچک کن؛ بعد sift down کن.',
         '<code>siftDown(i)</code>: بین خود گره و دو فرزندش کوچک‌ترین را پیدا کن؛ اگر خودش کوچک‌ترین بود تمام؛ وگرنه جابه‌جا کن و ادامه بده.',
@@ -851,6 +868,7 @@ findKthLargest([1], 1);                   // 1
       ],
       pseudo: `class MinHeap:
     data = []
+    compare = (a, b) -> a - b    // default: numbers; pass your own for pairs/objects
 
     size(): return length(data)
     peek(): return data[0] if data is not empty else null
@@ -860,7 +878,7 @@ findKthLargest([1], 1);                   // 1
         i = length(data) - 1
         while i > 0:
             parent = floor((i - 1) / 2)
-            if data[parent] <= data[i]: break
+            if compare(data[parent], data[i]) <= 0: break
             swap data[parent], data[i]
             i = parent
 
@@ -879,8 +897,8 @@ findKthLargest([1], 1);                   // 1
             left = 2 * i + 1
             right = 2 * i + 2
             smallest = i
-            if left < n and data[left] < data[smallest]: smallest = left
-            if right < n and data[right] < data[smallest]: smallest = right
+            if left < n and compare(data[left], data[smallest]) < 0: smallest = left
+            if right < n and compare(data[right], data[smallest]) < 0: smallest = right
             if smallest == i: break
             swap data[i], data[smallest]
             i = smallest
@@ -890,7 +908,10 @@ findKthLargest([1], 1);                   // 1
         for i from floor(length(data) / 2) - 1 down to 0:
             siftDown(i)`,
       js: `class MinHeap {
-  constructor(items = []) {
+  // compare پیش‌فرض برای اعداد است؛ برای جفت/شیء comparator بده،
+  // وگرنه مقایسه‌ی مستقیم آرایه‌ها رشته‌ای می‌شود و ترتیب غلط درمی‌آید.
+  constructor(items = [], compare = (a, b) => a - b) {
+    this.compare = compare;
     this.data = [...items];
     for (let i = Math.floor(this.data.length / 2) - 1; i >= 0; i--) {
       this._siftDown(i);
@@ -905,7 +926,7 @@ findKthLargest([1], 1);                   // 1
     let i = this.data.length - 1;
     while (i > 0) {
       const parent = Math.floor((i - 1) / 2);
-      if (this.data[parent] <= this.data[i]) break;
+      if (this.compare(this.data[parent], this.data[i]) <= 0) break;
       [this.data[parent], this.data[i]] = [this.data[i], this.data[parent]];
       i = parent;
     }
@@ -928,8 +949,8 @@ findKthLargest([1], 1);                   // 1
       const left = 2 * i + 1;
       const right = 2 * i + 2;
       let smallest = i;
-      if (left < n && this.data[left] < this.data[smallest]) smallest = left;
-      if (right < n && this.data[right] < this.data[smallest]) smallest = right;
+      if (left < n && this.compare(this.data[left], this.data[smallest]) < 0) smallest = left;
+      if (right < n && this.compare(this.data[right], this.data[smallest]) < 0) smallest = right;
       if (smallest === i) break;
       [this.data[i], this.data[smallest]] = [this.data[smallest], this.data[i]];
       i = smallest;
@@ -955,22 +976,29 @@ function kLargest(nums, k) {
   return heap.data.slice().sort((a, b) => b - a);   // optional: sorted desc
 }
 
-kLargest([3, 1, 5, 12, 2, 11], 3);   // [12, 11, 5]`,
+kLargest([3, 1, 5, 12, 2, 11], 3);   // [12, 11, 5]
+
+// جفت (فاصله، گره) برای Dijkstra: comparator روی فاصله لازم است
+const pq = new MinHeap([], (a, b) => a[0] - b[0]);
+pq.push([10, 'a']); pq.push([2, 'b']); pq.push([3, 'c']);
+pq.pop();   // [2, 'b']
+pq.pop();   // [3, 'c']
+pq.pop();   // [10, 'a']`,
       complexity: '<p><code>push</code> و <code>pop</code> هر کدام <code>O(log n)</code> (ارتفاع درخت)، <code>peek</code> و <code>size</code> <code>O(1)</code>، ساختن هیپ از آرایه <code>O(n)</code> و حافظه‌ی کل <code>O(n)</code>. <strong>Heap Sort</strong> با هیپ بیشینه درجا: ساخت هیپ <code>O(n)</code>، بعد <code>n</code> بار جابه‌جایی ریشه با آخر و sift down ← <code>O(n log n)</code> در همه‌ی حالت‌ها و <code>O(1)</code> حافظه، ولی ناپایدار. K بزرگ‌ترین با هیپ کمینه‌ی k عنصری <code>O(n log k)</code> زمان و <code>O(k)</code> حافظه دارد.</p>',
-      trace: '<p>هیپ کمینه با درج 5، 3، 8، 1:</p><ul><li><code>push(5)</code> ← <code>[5]</code>.</li><li><code>push(3)</code>: <code>[5,3]</code>؛ <code>3 &lt; 5</code> ← جابه‌جا ← <code>[3,5]</code>.</li><li><code>push(8)</code> ← <code>[3,5,8]</code>؛ والد 5 از 8 کوچک‌تر است، توقف.</li><li><code>push(1)</code> ← <code>[3,5,8,1]</code>؛ والد <code>5 &gt; 1</code> ← جابه‌جا ← <code>[3,1,8,5]</code>؛ والد <code>3 &gt; 1</code> ← جابه‌جا ← <code>[1,3,8,5]</code>.</li><li><code>pop()</code>: 1 برمی‌گردد؛ آخرین (5) به ریشه می‌آید ← <code>[5,3,8]</code>؛ sift down: کوچک‌ترین فرزند 3 ← <code>[3,5,8]</code>.</li></ul>',
+      trace: '<p>هیپ کمینه با درج 5، 3، 8، 1:</p><ul><li><code>push(5)</code> ← <code>[5]</code>.</li><li><code>push(3)</code>: <code>[5,3]</code>؛ <code>3 &lt; 5</code> ← جابه‌جا ← <code>[3,5]</code>.</li><li><code>push(8)</code> ← <code>[3,5,8]</code>؛ والد اندیس 2 گره‌ی اندیس 0 با مقدار 3 است و از 8 کوچک‌تر است، توقف.</li><li><code>push(1)</code> ← <code>[3,5,8,1]</code>؛ والد <code>5 &gt; 1</code> ← جابه‌جا ← <code>[3,1,8,5]</code>؛ والد <code>3 &gt; 1</code> ← جابه‌جا ← <code>[1,3,8,5]</code>.</li><li><code>pop()</code>: 1 برمی‌گردد؛ آخرین (5) به ریشه می‌آید ← <code>[5,3,8]</code>؛ sift down: کوچک‌ترین فرزند 3 ← <code>[3,5,8]</code>.</li></ul>',
       pitfalls: [
         'فراموش کردن sift down بعد از pop ← هیپ خراب می‌شود و popهای بعدی غلط می‌شوند.',
         'استفاده از <code>shift()</code> برای حذف ریشه در آرایه ← <code>O(n)</code> در هر بار؛ ریشه را با آخرین عضو عوض کن و <code>pop()</code> کن.',
         'اشتباه در فرمول فرزندان: <code>2i+1</code> و <code>2i+2</code> (نه <code>2i</code> و <code>2i+1</code> که برای هیپ ۱پایه است).',
         'ساختن هیپ با <code>n</code> بار <code>push</code> <code>O(n log n)</code> است؛ برای <code>heapify</code> از sift down از میانه به اول استفاده کن تا <code>O(n)</code> شود.',
         'برای K بزرگ‌ترین‌ها از هیپ کمینه به اندازه‌ی k استفاده کن (ریشه کوچک‌ترینِ بین k بزرگ‌ترین است)؛ هیپ بیشینه روی همه‌ی عناصر حافظه‌ی <code>O(n)</code> می‌گیرد.',
-        'جاوااسکریپت Priority Queue بومی ندارد؛ در مصاحبه اگر گفتی «از heap استفاده می‌کنم» باید بتوانی همین کلاس را سریع بنویسی.'
+        'جاوااسکریپت Priority Queue بومی ندارد؛ در مصاحبه اگر گفتی «از heap استفاده می‌کنم» باید بتوانی همین کلاس را سریع بنویسی. برای عضو غیرعددی (جفت فاصله و گره در Dijkstra، شیء وظیفه و غیره) comparator بده؛ مقایسه‌ی پیش‌فرض فقط اعداد را درست مرتب می‌کند و روی آرایه‌ها به مقایسه‌ی رشته‌ای تبدیل می‌شود (<code>[10,\'a\']</code> قبل از <code>[2,\'b\']</code> می‌آید).'
       ],
       variants: [
         '<strong>Kth Largest / Top K Frequent:</strong> با هیپ کمینه به اندازه‌ی k؛ <code>O(n log k)</code>.',
         '<strong>Merge K Sorted Lists:</strong> اول عضو هر لیست را در هیپ کمینه بریز و هر بار کوچک‌ترین را بردار و عضو بعدی همان لیست را اضافه کن؛ <code>O(N log k)</code>.',
         '<strong>Find Median from Data Stream:</strong> دو هیپ: بیشینه برای نیمه‌ی کوچک و کمینه برای نیمه‌ی بزرگ؛ اختلاف اندازه حداکثر ۱؛ میانه از ریشه‌ها به دست می‌آید.',
-        '<strong>Dijkstra:</strong> هیپ کمینه از جفت <code>(فاصله، گره)</code>؛ به الگوریتم کوتاه‌ترین مسیر نگاه کن.',
+        '<strong>Dijkstra:</strong> هیپ کمینه از جفت <code>[فاصله, گره]</code> با comparator روی فاصله: <code>new MinHeap([], (a, b) =&gt; a[0] - b[0])</code>؛ بدون comparator ترتیب غلط می‌شود. به الگوریتم کوتاه‌ترین مسیر نگاه کن.',
         '<strong>Heap Sort:</strong> نسخه‌ی مرتب‌سازی درجا با هیپ بیشینه؛ در مصاحبه به عنوان «مرتب‌سازی با تضمین O(n log n) و حافظه‌ی O(1)» مطرح می‌شود، هرچند در عمل merge/quick سریع‌ترند.'
       ]
     }

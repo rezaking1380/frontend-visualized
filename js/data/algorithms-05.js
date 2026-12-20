@@ -100,12 +100,12 @@ function climbStairs(n) {
 }
 climbStairs(3);     // 3
 climbStairs(5);     // 8`,
-      complexity: '<p>بازگشت خام <code>O(2ⁿ)</code> زمان و <code>O(n)</code> پشته. با memoization یا جدول: <code>O(n)</code> زمان و <code>O(n)</code> حافظه. با نسخه‌ی دو متغیره: <code>O(n)</code> زمان و <code>O(1)</code> حافظه. در مصاحبه این سه سطح را نام ببر و بگو چرا نسخه‌ی خام کند است.</p>',
+      complexity: '<p>بازگشت خام <code>O(φⁿ)</code> زمان دارد (φ نسبت طلایی؛ معمولاً شل‌تر <code>O(2ⁿ)</code> گفته می‌شود) و <code>O(n)</code> پشته. با memoization یا جدول: <code>O(n)</code> زمان و <code>O(n)</code> حافظه. با نسخه‌ی دو متغیره: <code>O(n)</code> زمان و <code>O(1)</code> حافظه. در مصاحبه این سه سطح را نام ببر و بگو چرا نسخه‌ی خام کند است.</p>',
       trace: '<p>فیبوناچی از پایه: <code>F(0)=0, F(1)=1, F(2)=1, F(3)=2, F(4)=3, F(5)=5, F(6)=8, F(7)=13, F(8)=21, F(9)=34, F(10)=55</code>.</p><p><code>fib(5)</code> با دو متغیر: <code>prev2=0, prev1=1</code> ← i=2: cur=1؛ i=3: cur=2؛ i=4: cur=3؛ i=5: cur=5 ← خروجی 5.</p>',
       pitfalls: [
         'استفاده از بازگشت خام در مصاحبه ← درخواست <code>fib(50)</code> عملاً هیچ‌وقت تمام نمی‌شود؛ حتماً memo یا جدول.',
         'فراموش کردن حالت‌های پایه (<code>n = 0</code> و <code>n = 1</code>) یا شرط منفی؛ در صورت مسئله معمولاً <code>n &gt;= 0</code> است.',
-        'در memo با آرایه، مقدار اولیه‌ی <code>-1</code> یا <code>null</code> را با «0 واقعی» اشتباه گرفتن؛ برای فیبوناچی <code>fib(0)=0</code> پس <code>if (memo[n])</code> جواب غلط می‌دهد؛ از <code>Map</code> یا مقدار سنتینل <code>-1</code> استفاده کن.',
+        'در memo با آرایه، چک <code>if (memo[n])</code> برای فیبوناچی جواب غلط نمی‌دهد، چون حالت‌های پایه قبل از memo بررسی می‌شوند و تنها مقدار صفر <code>fib(0)</code> است؛ حداکثر همان یک بار دوباره حساب می‌شود. با این حال سنتینل روشن (<code>-1</code> یا <code>null</code>) یا <code>Map</code> خواناتر است، مخصوصاً وقتی صفر جواب معتبر زیرمسئله‌های دیگر هم هست.',
         'مقدار اولیه‌ی <code>prev2/prev1</code> در نسخه‌ی <code>O(1)</code> را اشتباه گذاشتن؛ برای فیبوناچی <code>0,1</code> و برای climbing stairs <code>1,2</code>.',
         'عمق بازگشت در memo برای n خیلی بزرگ (مثلاً ۱۰⁵) ← ممکن است پشته سرریز کند؛ نسخه‌ی حلقه‌ای امن است.',
         'اعداد فیبوناچی از <code>n = 79</code> به بعد از محدوده‌ی دقیق <code>Number</code> جاوااسکریپت بیرون می‌زنند؛ اگر مسئله گفت «جواب در محدوده‌ی ۳۲بیتی» مشکلی نیست، وگرنه باید از <code>BigInt</code> یا ماژول استفاده کنی.'
@@ -116,7 +116,7 @@ climbStairs(5);     // 8`,
         '<strong>Tribonacci:</strong> سه جمله‌ی قبلی؛ همان الگو با سه متغیر.',
         '<strong>House Robber:</strong> انتخاب عضوهای غیرمجاور؛ الگوریتم بعدی در همین دسته.',
         '<strong>Decode Ways / Jump Game:</strong> شمارش راه‌ها روی رشته/آرایه با انتقال‌های شرطی.',
-        '<strong>فیبوناچی با ضرب ماتریسی:</strong> <code>O(log n)</code>؛ برای مصاحبه‌ی سنیور به عنوان بهبود جالب.'
+        '<strong>فیبوناچی با ضرب ماتریسی:</strong> <code>O(log n)</code>؛ برای مصاحبه‌ی سینیور به عنوان بهبود جالب.'
       ]
     },
     {
@@ -186,7 +186,7 @@ robCircular([1, 2, 3, 1]);        // 4`,
         'فراموش کردن ذخیره‌ی مقدار قبلی <code>prev1</code> در <code>prev2</code> ← به‌روزرسانی‌ها غلط می‌شوند (باید هم‌زمان و با ترتیب درست باشد).',
         'مقداردهی اولیه‌ی <code>prev1 = nums[0]</code> و حلقه از اندیس 1: درست است ولی حالت آرایه‌ی خالی را باید جدا بررسی کنی؛ نسخه‌ی <code>0,0</code> از اول همه‌چیز را ساده می‌کند.',
         'اگر اعداد می‌توانند منفی باشند، صورت مسئله معمولاً می‌گوید «پول غیرمنفی» است؛ با منفی‌ها، «هیچ خانه‌ای را نبر» جواب 0 می‌دهد که در این مسئله مجاز است، پس کد بالا درست است.',
-        'در House Robber II فراموش کردن حالت تک‌خانه‌ای و برخورد دو بازه با یک خانه؛ و دایره‌ای بودن را با «خانه‌ی اول و آخر مجاورند» اشتباه نگیر.',
+        'در House Robber II فراموش کردن حالت تک‌خانه‌ای؛ دایره‌ای بودن یعنی خانه‌ی اول و آخر مجاورند، پس دو حالت «اولی را نبر» و «آخری را نبر» را جدا حساب کن و برای یک خانه همان مبلغ را برگردان.',
         'در نسخه‌ی بازگشتی، ممکن است زیرمسئله‌ها دو بار حل شوند؛ از memo استفاده کن یا نسخه‌ی حلقه‌ای را بنویس.',
         'اشتباه گرفتن با «حداکثر مجموع زیرآرایه» (Kadane): اینجا اعضای مجاور ممنوع‌اند و انتخاب‌ها می‌توانند فاصله‌های بیشتر داشته باشند.'
       ],
@@ -628,7 +628,7 @@ function canPartition(nums):
 }
 
 knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7);   // 9  (items 3 + 4)
-knapsack([2, 2, 3, 3], [2, 2, 4, 4], 5);   // 4
+knapsack([2, 2, 3, 3], [2, 2, 4, 4], 5);   // 6  (وزن‌های 2 + 3، ارزش‌های 2 + 4)
 knapsack([1, 2, 3], [10, 20, 30], 0);      // 0
 
 // Subset Sum: آیا زیرمجموعه‌ای با مجموع target هست؟
@@ -668,7 +668,7 @@ function unboundedKnapsack(weights, values, W) {
 }
 unboundedKnapsack([1, 3, 4], [10, 40, 50], 8);  // 100`,
       complexity: '<p>کوله 0/1 و Subset Sum: زمان <code>O(n × W)</code> (n تعداد اعضا، W ظرفیت/هدف) و حافظه <code>O(W)</code> با آرایه‌ی یک‌بعدی (نسخه‌ی دو‌بعدی <code>O(n × W)</code> حافظه). این پیچیدگی «شبه‌چندجمله‌ای» است؛ اگر W خیلی بزرگ و n کوچک باشد، عددی به اندازه‌ی W مهم است. Subset Sum با bitset (در جاوااسکریپت با اعداد بیتی یا <code>BigInt</code>) می‌تواند سریع‌تر شود، ولی در مصاحبه همان DP استاندارد کافی است.</p>',
-      trace: '<p><code>weights = [1,3,4,5]</code>، <code>values = [1,4,5,7]</code>، <code>W = 7</code> (آرایه‌ی <code>dp</code> از 0 تا 7):</p><ul><li>شیء (1,1): <code>dp = [0,1,1,1,1,1,1,1]</code>.</li><li>شیء (3,4): <code>dp[7]=max(1, dp[4]+4=5)=5</code>؛ <code>dp[6]=4? max(1, dp[3]+4=5)=5</code>؛ <code>dp[5]=5</code>؛ <code>dp[4]=5</code>؛ <code>dp[3]=max(1, dp[0]+4)=4</code> ← <code>[0,1,1,4,5,5,5,5]</code>.</li><li>شیء (4,5): <code>dp[7]=max(5, dp[3]+5=9)=9</code>؛ <code>dp[6]=max(5, dp[2]+5=6)=6</code>؛ <code>dp[5]=max(5, dp[1]+5=6)=6</code>؛ <code>dp[4]=max(5, dp[0]+5)=5</code> ← <code>[0,1,1,4,5,6,6,9]</code>.</li><li>شیء (5,7): <code>dp[7]=max(9, dp[2]+7=8)=9</code>؛ <code>dp[6]=max(6, dp[1]+7=8)=8</code>؛ <code>dp[5]=max(6, dp[0]+7)=7</code> ← خروجی <code>dp[7] = 9</code>.</li></ul>',
+      trace: '<p><code>weights = [1,3,4,5]</code>، <code>values = [1,4,5,7]</code>، <code>W = 7</code> (آرایه‌ی <code>dp</code> از 0 تا 7):</p><ul><li>شیء (1,1): <code>dp = [0,1,1,1,1,1,1,1]</code>.</li><li>شیء (3,4): <code>dp[7]=max(1, dp[4]+4=5)=5</code>؛ <code>dp[6]=max(1, dp[3]+4=5)=5</code>؛ <code>dp[5]=5</code>؛ <code>dp[4]=5</code>؛ <code>dp[3]=max(1, dp[0]+4)=4</code> ← <code>[0,1,1,4,5,5,5,5]</code>.</li><li>شیء (4,5): <code>dp[7]=max(5, dp[3]+5=9)=9</code>؛ <code>dp[6]=max(5, dp[2]+5=6)=6</code>؛ <code>dp[5]=max(5, dp[1]+5=6)=6</code>؛ <code>dp[4]=max(5, dp[0]+5)=5</code> ← <code>[0,1,1,4,5,6,6,9]</code>.</li><li>شیء (5,7): <code>dp[7]=max(9, dp[2]+7=8)=9</code>؛ <code>dp[6]=max(6, dp[1]+7=8)=8</code>؛ <code>dp[5]=max(6, dp[0]+7)=7</code> ← خروجی <code>dp[7] = 9</code>.</li></ul>',
       pitfalls: [
         'در کوله 0/1 حلقه‌ی <code>w</code> را صعودی نوشتن ← یک شیء چند بار استفاده می‌شود (جواب کوله‌پشتی نامحدود). برای هر شیء یک بار، همیشه از <code>W</code> به پایین.',
         'قاطی کردن «یک‌بعدی روی ظرفیت» با «یک‌بعدی روی اشیاء»: <code>dp[w]</code> فقط وقتی درست است که در هر تکرار شیء، <code>w</code> نزولی باشد.',
@@ -693,7 +693,7 @@ unboundedKnapsack([1, 3, 4], [10, 40, 50], 8);  // 100`,
       en: 'Word Break',
       lvl: 'mid',
       tags: ['dynamic programming', 'strings', 'hash set'],
-      time: 'O(n² · L)',
+      time: 'O(n · L²)',
       space: 'O(n)',
       short: 'بررسی کن آیا می‌شود رشته را به دنباله‌ای از واژه‌های موجود در دیکشنری تقسیم کرد یا نه.',
       problem: '<p>رشته‌ی <code>s</code> و فهرست واژه‌های <code>wordDict</code> داری. اگر بتوان <code>s</code> را به یک یا چند واژه از دیکشنری (با استفاده‌ی چندباره از واژه‌ها) تقسیم کرد <code>true</code> برگردان.</p><p>مثال: <code>"leetcode"</code>، <code>["leet","code"]</code> ← <code>true</code>. <code>"applepenapple"</code>، <code>["apple","pen"]</code> ← <code>true</code>. <code>"catsandog"</code>، <code>["cats","dog","sand","and","cat"]</code> ← <code>false</code>.</p>',
@@ -702,7 +702,7 @@ unboundedKnapsack([1, 3, 4], [10, 40, 50], 8);  // 100`,
         '<code>dict = new Set(wordDict)</code> بساز؛ رشته‌ی خالی (<code>n = 0</code>) همیشه قابل تشکیل است و <code>true</code> برمی‌گرداند.',
         '<code>n = s.length</code>؛ آرایه‌ی <code>dp</code> به طول <code>n + 1</code> از <code>false</code> و <code>dp[0] = true</code>.',
         'برای <code>i</code> از 1 تا n:',
-        'برای <code>j</code> از 0 تا i-1: اگر <code>dp[j]</code> درست است و <code>dict.has(s.slice(j, i))</code> بود، <code>dp[i] = true</code> بگذار و <code>break</code>.',
+        'برای <code>j</code> از <code>max(0, i - maxLen)</code> تا i-1 (maxLen طول بلندترین واژه): اگر <code>dp[j]</code> درست است و <code>dict.has(s.slice(j, i))</code> بود، <code>dp[i] = true</code> بگذار و <code>break</code>.',
         'در پایان <code>dp[n]</code> را برگردان.'
       ],
       pseudo: `function wordBreak(s, wordDict):
@@ -718,12 +718,14 @@ unboundedKnapsack([1, 3, 4], [10, 40, 50], 8);  // 100`,
     return dp[n]`,
       js: `function wordBreak(s, wordDict) {
   const dict = new Set(wordDict);
+  const maxLen = wordDict.reduce((m, w) => Math.max(m, w.length), 0);
   const n = s.length;
   const dp = new Array(n + 1).fill(false);
   dp[0] = true;
 
   for (let i = 1; i <= n; i++) {
-    for (let j = 0; j < i; j++) {
+    // j را به طول بلندترین واژه محدود کن: برش بلندتر از آن هیچ‌وقت در dict نیست
+    for (let j = Math.max(0, i - maxLen); j < i; j++) {
       if (dp[j] && dict.has(s.slice(j, i))) {
         dp[i] = true;
         break;
@@ -761,7 +763,7 @@ function wordBreakAll(s, wordDict) {
 }
 wordBreakAll('catsanddog', ['cat', 'cats', 'and', 'sand', 'dog']);
 // ['cat sand dog', 'cats and dog']`,
-      complexity: '<p>حلقه‌ی دوگانه <code>O(n²)</code> بار بررسی می‌کند و هر بررسی <code>s.slice(j, i)</code> و هش کردن آن تا <code>O(L)</code> طول رشته است: زمان <code>O(n² · L)</code> (در برخی تحلیل‌ها <code>O(n³)</code>). با محدود کردن <code>j</code> به طول بیشینه‌ی واژه، عملاً <code>O(n · maxLen)</code> بررسی می‌شود. حافظه <code>O(n)</code> برای <code>dp</code> به‌علاوه‌ی <code>O(total words)</code> برای <code>Set</code>. Word Break II در بدترین حالت همه‌ی جملات ممکن را تولید می‌کند (نمایی) و memo جلوی تکرار را می‌گیرد.</p>',
+      complexity: '<p>اگر <code>L</code> طول بلندترین واژه‌ی دیکشنری باشد، کد <code>j</code> را به <code>i - L</code> محدود می‌کند، پس برای هر <code>i</code> حداکثر <code>L</code> بررسی داریم و هر بررسی (<code>s.slice(j, i)</code> و هش آن) تا <code>O(L)</code> هزینه دارد: زمان <code>O(n · L²)</code>. بدون این محدودسازی بدترین حالت <code>O(n³)</code> بود. دقت کن <code>O(n · L)</code> ادعای درستی نیست، چون هزینه‌ی slice و هش خود زیررشته هم باید حساب شود. حافظه <code>O(n)</code> برای <code>dp</code> به‌علاوه‌ی <code>O(total words)</code> برای <code>Set</code>. Word Break II در بدترین حالت همه‌ی جملات ممکن را تولید می‌کند (نمایی) و memo جلوی تکرار را می‌گیرد.</p>',
       trace: '<p><code>s = "leetcode"</code>، <code>dict = {"leet", "code"}</code>:</p><ul><li><code>dp[0]=true</code>.</li><li><code>i=1..3</code>: هیچ برشی <code>j</code> با <code>dp[j]=true</code> واژه نمی‌دهد ← <code>dp[1..3]=false</code>.</li><li><code>i=4</code>: <code>j=0</code> ← <code>dp[0]</code> و <code>"leet"</code> در دیکشنری ← <code>dp[4]=true</code>.</li><li><code>i=5..7</code>: از <code>j=4</code> زیررشته‌های <code>"l"</code>، <code>"le"</code>، <code>"lee"</code> واژه نیستند ← <code>false</code>.</li><li><code>i=8</code>: <code>j=4</code> ← <code>dp[4]=true</code> و <code>"code"</code> در دیکشنری ← <code>dp[8]=true</code>. خروجی <code>true</code>.</li></ul>',
       pitfalls: [
         'فراموش کردن <code>dp[0] = true</code> ← هیچ تقسیمی شروع نمی‌شود.',
@@ -841,7 +843,7 @@ function eraseOverlapIntervals(intervals) {
   return intervals.length - maxActivities(intervals);
 }
 eraseOverlapIntervals([[1, 2], [2, 3], [3, 4], [1, 3]]);  // 1`,
-      complexity: '<p>مرتب‌سازی <code>O(n log n)</code> و عبور <code>O(n)</code>: زمان <code>O(n log n)</code>. کد بالا برای دست‌نخورده ماندن ورودی یک کپی می‌گیرد و مرتب‌سازی هم حافظه لازم دارد، پس حافظه <code>O(n)</code> است؛ اگر آرایه را درجا مرتب کنی حافظه‌ی کمکی <code>O(1)</code> می‌شود. راه DP وزنی (هر بازه وزن داشته باشد) با مرتب‌سازی و binary search + DP حل می‌شود.</p>',
+      complexity: '<p>مرتب‌سازی <code>O(n log n)</code> و عبور <code>O(n)</code>: زمان <code>O(n log n)</code>. کد بالا برای دست‌نخورده ماندن ورودی یک کپی می‌گیرد، پس حافظه <code>O(n)</code> است. حتی اگر روی خود ورودی مرتب کنی، «مرتب‌سازی درجا یعنی حافظه‌ی کمکی <code>O(1)</code>» در جاوااسکریپت تضمین‌شده نیست: TimSort در V8 تا <code>O(n)</code> حافظه‌ی موقت می‌خواهد؛ پس حافظه‌ی کمکی را <code>O(n)</code> در بدترین حالت اعلام کن، مگر مرتب‌سازی واقعاً درجا پیاده کرده باشی. راه DP وزنی (هر بازه وزن داشته باشد) با مرتب‌سازی و binary search + DP حل می‌شود.</p>',
       trace: '<p><code>[[1,2], [2,3], [3,4], [1,3]]</code> مرتب بر اساس پایان: <code>[1,2]</code>، <code>[2,3]</code>، <code>[1,3]</code>، <code>[3,4]</code>.</p><ul><li><code>[1,2]</code>: <code>1 &gt;= -∞</code> ← انتخاب، <code>lastEnd=2</code>، <code>count=1</code>.</li><li><code>[2,3]</code>: <code>2 &gt;= 2</code> ← انتخاب، <code>lastEnd=3</code>، <code>count=2</code>.</li><li><code>[1,3]</code>: <code>1 &lt; 3</code> ← رد.</li><li><code>[3,4]</code>: <code>3 &gt;= 3</code> ← انتخاب، <code>count=3</code>.</li></ul>',
       pitfalls: [
         'مرتب‌سازی بر اساس <code>start</code> به جای <code>end</code> ← انتخاب‌های نادرست؛ مثال <code>[[1,10],[2,3],[4,5]]</code> اگر اول <code>[1,10]</code> را برداری فقط ۱ می‌گیری ولی جواب ۲ است.',
@@ -927,7 +929,8 @@ function jump(nums) {
 jump([2, 3, 1, 1, 4]);   // 2  (0 -> 1 -> 4)
 jump([2, 3, 0, 1, 4]);   // 2
 jump([0]);                // 0
-// توجه: jump فرض می‌کند رسیدن به آخر ممکن است (طبق صورت مسئله‌ی استاندارد)`,
+// پیش‌شرط jump: رسیدن به آخر ممکن است (صورت مسئله‌ی استاندارد)؛
+// روی [0, 1] بدون این پیش‌شرط، 1 برمی‌گرداند که غلط است، نه بی‌نهایت`,
       complexity: '<p>یک عبور روی آرایه: زمان <code>O(n)</code> و حافظه‌ی <code>O(1)</code> برای هر دو. راه DP از انتها <code>O(n²)</code> و راه بازگشت نمایی است. BFS لایه‌ای روی پرش‌ها هم <code>O(n²)</code> در بدترین حالت می‌شود؛ حریصانه‌ی بالا <code>O(n)</code> است.</p>',
       trace: '<p><strong>canJump</strong> روی <code>[2,3,1,1,4]</code>:</p><ul><li><code>i=0</code>: <code>i &lt;= farthest=0</code>؛ <code>farthest = max(0, 0+2) = 2</code>.</li><li><code>i=1</code>: <code>1 &lt;= 2</code>؛ <code>farthest = max(2, 1+3) = 4</code> ← <code>4 &gt;= 4</code> ← <code>true</code>.</li></ul><p><strong>canJump</strong> روی <code>[3,2,1,0,4]</code>: <code>i=0</code> ← farthest 3؛ <code>i=1</code> ← 3؛ <code>i=2</code> ← 3؛ <code>i=3</code> ← 3؛ <code>i=4</code>: <code>4 &gt; 3</code> ← <code>false</code>.</p><p><strong>jump</strong> روی <code>[2,3,1,1,4]</code>: <code>i=0</code>: farthest=2؛ <code>i=currentEnd=0</code> ← <code>jumps=1, currentEnd=2</code>. <code>i=1</code>: farthest=max(2,4)=4. <code>i=2=currentEnd</code> ← <code>jumps=2, currentEnd=4</code>؛ <code>currentEnd &gt;= n - 1</code> ← توقف ← خروجی 2.</p>',
       pitfalls: [
@@ -935,7 +938,7 @@ jump([0]);                // 0
         'مقایسه‌ی <code>farthest &gt;= n - 1</code> به جای <code>&gt; n - 1</code> (اندیس آخر خودش هم قابل قبول است).',
         'آرایه‌ی تک‌عضوی <code>[0]</code> ← از قبل در آخر هستی ← <code>true</code> (و <code>jump = 0</code>).',
         'در Jump Game II، حلقه را تا <code>n - 1</code> به جای <code>n - 2</code> بردن ← ممکن است یک پرش اضافه بشماری (چون <code>currentEnd</code> به آخر می‌رسد و بعد یک بار دیگر شرط صادق می‌شود).',
-        'اگر به آخر نتوان رسید (مثل <code>[0,1]</code>)، Jump Game II بی‌نهایت/جواب نامعتبر می‌دهد؛ صورت مسئله‌ی استاندارد تضمین می‌کند همیشه می‌شود رسید (یا باید <code>currentEnd</code> را بررسی کنی و <code>-1</code> برگردانی).',
+        'پیش‌شرط Jump Game II این است که رسیدن به آخر ممکن باشد (صورت مسئله‌ی استاندارد همین را تضمین می‌کند)؛ این پیش‌شرط را صریح بگو، چون روی ورودی دست‌نیافتنی مثل <code>[0,1]</code> تابع بی‌نهایت نمی‌شود بلکه عدد ظاهراً معتبر ولی غلط <code>1</code> برمی‌گرداند. اگر تضمین نبود، اول با <code>canJump</code> چک کن یا وقتی <code>farthest</code> از <code>currentEnd</code> جلوتر نرفت <code>-1</code> برگردان. آرایه‌ی خالی هم قرارداد جدا می‌خواهد: <code>canJump([])</code> در کد فعلی <code>true</code> می‌دهد؛ اگر مصاحبه‌گر چیز دیگری خواست همان‌جا مشخص کن.',
         'قاطی کردن با «کمترین تعداد پرش» و «حداکثر پوشش»: هر دو حریصانه‌اند ولی شمارش پرش‌ها با لایه‌بندی <code>currentEnd</code> انجام می‌شود.'
       ],
       variants: [
@@ -955,7 +958,7 @@ jump([0]);                // 0
       time: 'O(n)',
       space: 'O(1)',
       short: 'در هر ایستگاه gas[i] بنزین می‌گیری و cost[i] خرج رفتن به ایستگاه بعد است؛ اندیس شروع مناسب برای یک دور کامل را پیدا کن.',
-      problem: '<p>n ایستگاه در یک حلقه داری. <code>gas[i]</code> بنزینی است که در ایستگاه i می‌گیری و <code>cost[i]</code> بنزین لازم برای رفتن از ایستگاه i به i+1 است. با باک خالی از یک ایستگاه شروع می‌کنی. اگر بتوانی یک دور کامل بزنی و به ایستگاه شروع برگردی، آن اندیس را برگردان؛ در غیر این صورت <code>-1</code>. اگر جواب وجود داشته باشد، یکتاست.</p><p>مثال: <code>gas = [1,2,3,4,5]</code>، <code>cost = [3,4,5,1,2]</code> ← <code>3</code>.</p>',
+      problem: '<p>n ایستگاه در یک حلقه داری. <code>gas[i]</code> بنزینی است که در ایستگاه i می‌گیری و <code>cost[i]</code> بنزین لازم برای رفتن از ایستگاه i به i+1 است. با باک خالی از یک ایستگاه شروع می‌کنی. اگر بتوانی یک دور کامل بزنی و به ایستگاه شروع برگردی، آن اندیس را برگردان؛ در غیر این صورت <code>-1</code>. صورت مسئله‌ی کلاسیک (LeetCode) تضمین می‌کند جواب اگر باشد یکتاست؛ این قید ورودی است، نه قضیه‌ی عمومی: با <code>gas = [1,1]</code> و <code>cost = [1,1]</code> هر دو شروع معتبرند و الگوریتم یکی از آن‌ها (اولی) را برمی‌گرداند.</p><p>مثال: <code>gas = [1,2,3,4,5]</code>، <code>cost = [3,4,5,1,2]</code> ← <code>3</code>.</p>',
       idea: '<p>دو مشاهده‌ی کلیدی: (۱) اگر مجموع <code>gas</code> کمتر از مجموع <code>cost</code> باشد، هیچ دور کاملی ممکن نیست (بنزین کل کم است) ← <code>-1</code>. (۲) اگر از ایستگاه <code>i</code> شروع کنیم و در جایی باک منفی شود، آن‌گاه <strong>هیچ ایستگاهی بین i و آن نقطه هم نمی‌تواند شروع معتبر باشد</strong>؛ چون از هر کدام از آن‌ها شروع می‌کردیم، در همان مسیر با کمبود بنزین بیشتری روبه‌رو می‌شدیم (بنزین کمتری داشتیم). پس می‌توانیم همه‌ی آن‌ها را رد کنیم و از ایستگاه بعدی شروع کنیم. با یک عبور، <code>tank</code> را به‌روز می‌کنیم؛ اگر منفی شد <code>start = i + 1</code> و <code>tank = 0</code>. در پایان، اگر مجموع کل کافی بود، <code>start</code> جواب است.</p>',
       steps: [
         '<code>total = 0</code>، <code>tank = 0</code>، <code>start = 0</code> بگذار.',
@@ -1003,7 +1006,7 @@ canCompleteCircuit([5], [6]);                           // -1`,
         'برگرداندن <code>start</code> بدون بررسی <code>total &lt; 0</code>؛ اگر بنزین کل کم باشد، <code>start</code> ممکن است عددی مثل n (بیرون از بازه) شود.',
         'فراموش کردن صفر کردن <code>tank</code> بعد از شکست ← محاسبه‌ی بعدی آلوده می‌شود.',
         'فکر کردن اینکه وقتی باک منفی شد فقط باید یک ایستگاه جلو رفت؛ در واقع همه‌ی ایستگاه‌های بین start تا i رد می‌شوند و باید از i+1 شروع کرد.',
-        'در صورت مسئله‌ی غیرحلقه‌ای یا با ظرفیت باک محدود، این حریصانه کافی نیست؛ آنجا DP/بازه‌ای لازم است (Gas Station با ظرفیت باک محدود: سؤال سنیور).',
+        'در صورت مسئله‌ی غیرحلقه‌ای یا با ظرفیت باک محدود، این حریصانه کافی نیست؛ آنجا DP/بازه‌ای لازم است (Gas Station با ظرفیت باک محدود: سؤال سینیور).',
         'حالت تک‌ایستگاه: <code>gas[0] &gt;= cost[0]</code> ← 0، وگرنه -1.',
         'استفاده از <code>Math.max</code>؟ نه؛ جمع ساده‌ی diff‌ها دقیق‌تر است.'
       ],
@@ -1012,7 +1015,7 @@ canCompleteCircuit([5], [6]);                           // -1`,
         '<strong>Minimum Number of Refueling Stops:</strong> حریصانه با هیپ بیشینه: هر جا لازم شد از بیشترین سوخت‌های دیده‌شده استفاده کن.',
         '<strong>Lemonade Change / Gas Station variants:</strong> حریصانه‌ی ساده با شمارش اسکناس‌ها.',
         '<strong>Circular Tour در گراف:</strong> نسخه‌ی گراف/جاده‌ای همین مسئله با دایجسترا و محدودیت باک.',
-        '<strong>سؤال بعدی:</strong> «چطور ثابت می‌کنی جواب یکتاست؟» ← اگر از دو ایستگاه مختلف شروع شود و هر دو معتبر باشند، در نقطه‌ی تلاقی تناقض باک پیش می‌آید؛ یا جمع کل صفر است و در نقاط مینیمم جواب‌های ممکن فقط یک نقطه‌ی شروع بعد از کمترین باک است.'
+        '<strong>سؤال بعدی:</strong> «چطور درستی الگوریتم را ثابت می‌کنی؟» ← دو نکته: اگر جمع کل <code>gas - cost</code> منفی باشد هیچ شروعی ممکن نیست؛ و اگر از یک شروع در ایستگاه <code>i</code> باک منفی شد، هیچ ایستگاهی بین شروع فعلی و <code>i</code> هم جواب نیست، چون از هرکدامشان با باک کمتر یا مساوی به همان نقطه می‌رسی؛ پس شروع بعدی <code>i + 1</code> است. یکتایی جواب را ثابت نکن، چون عموماً درست نیست و فقط قید صورت مسئله‌ی کلاسیک است.'
       ]
     }
   ]
@@ -1062,8 +1065,14 @@ function missingNumber(nums):
     return result`,
       js: `// 1) Single Number — every element appears twice except one
 function singleNumber(nums) {
+  // دامنه: اعداد صحیح ۳۲بیتی علامت‌دار؛ XOR بیت‌های بالاتر را دور می‌ریزد
   let result = 0;
-  for (const num of nums) result ^= num;      // x ^ x = 0, x ^ 0 = x
+  for (const num of nums) {
+    if (!Number.isInteger(num) || num < -(2 ** 31) || num > 2 ** 31 - 1) {
+      throw new RangeError('singleNumber فقط برای اعداد صحیح ۳۲بیتی است');
+    }
+    result ^= num;      // x ^ x = 0, x ^ 0 = x
+  }
   return result;
 }
 singleNumber([4, 1, 2, 1, 2]);   // 4
@@ -1081,8 +1090,11 @@ function countBits(n) {
 countBits(5);    // [0, 1, 1, 2, 1, 2]
 countBits(2);    // [0, 1, 1]
 
-// 3) Power of Two
+// 3) Power of Two — دامنه: اعداد صحیح ۳۲بیتی؛ بیرون از آن خطا می‌دهد
 function isPowerOfTwo(n) {
+  if (!Number.isInteger(n) || n > 2 ** 31 - 1) {
+    throw new RangeError('isPowerOfTwo فقط برای اعداد صحیح تا 2^31 - 1 است');
+  }
   return n > 0 && (n & (n - 1)) === 0;
 }
 isPowerOfTwo(16);   // true   (10000 & 01111 = 0)
@@ -1104,6 +1116,10 @@ missingNumber([0]);         // 1
 
 // Hamming weight (number of 1 bits) with n & (n - 1)
 function hammingWeight(n) {
+  // دامنه: 0 تا 2^32 - 1؛ بالاتر از آن بیت‌ها دور ریخته می‌شوند
+  if (!Number.isInteger(n) || n < 0 || n > 2 ** 32 - 1) {
+    throw new RangeError('hammingWeight فقط برای 0 تا 2^32 - 1 است');
+  }
   let count = 0;
   while (n !== 0) {
     n = n & (n - 1);             // clear the lowest set bit
@@ -1115,8 +1131,8 @@ hammingWeight(11);   // 3  (1011)`,
       complexity: '<p>Single Number: زمان <code>O(n)</code> و حافظه <code>O(1)</code> (راه هش‌مپ هم <code>O(n)</code> است ولی حافظه‌ی <code>O(n)</code> می‌خواهد). Counting Bits: <code>O(n)</code> زمان و <code>O(n)</code> حافظه برای خروجی. Power of Two و Missing Number: <code>O(1)</code> و <code>O(n)</code> با حافظه‌ی <code>O(1)</code>. Hamming Weight: <code>O(تعداد بیت‌های 1)</code> که حداکثر ۳۲ است.</p>',
       trace: '<p><strong>Single Number</strong> روی <code>[4,1,2,1,2]</code>: <code>0^4=4</code>؛ <code>4^1=5</code>؛ <code>5^2=7</code>؛ <code>7^1=6</code>؛ <code>6^2=4</code> ← خروجی 4.</p><p><strong>Counting Bits</strong> برای n=5: <code>bits[0]=0</code>؛ <code>bits[1]=bits[0]+1=1</code>؛ <code>bits[2]=bits[1]+0=1</code>؛ <code>bits[3]=bits[1]+1=2</code>؛ <code>bits[4]=bits[2]+0=1</code>؛ <code>bits[5]=bits[2]+1=2</code> ← <code>[0,1,1,2,1,2]</code>.</p><p><strong>Missing Number</strong> روی <code>[0,1,3]</code>: <code>result=3</code> (n)؛ <code>i=0: 3^0^0=3</code>؛ <code>i=1: 3^1^1=3</code>؛ <code>i=2: 3^2^3 = 2</code> ← خروجی 2.</p>',
       pitfalls: [
-        'در جاوااسکریپت عملگرهای بیتی روی اعداد ۳۲بیتی علامت‌دار کار می‌کنند؛ برای اعداد بزرگ‌تر از <code>2^31 - 1</code> نتیجه ممکن است منفی/غلط شود. از <code>&gt;&gt;&gt; 0</code> (unsigned shift) بعد از عملیات یا از <code>BigInt</code> برای اعداد بزرگ استفاده کن.',
-        '<code>n &amp; (n - 1)</code> برای <code>n = 0</code> هم صفر می‌دهد؛ به همین دلیل شرط <code>n &gt; 0</code> را در Power of Two نگذار ← صفر را اشتباه «توان دو» می‌شمارد.',
+        'دامنه‌ی همه‌ی این ترفندها اعداد ۳۲بیتی است، چون عملگرهای بیتی جاوااسکریپت اول عدد را به int32 تبدیل می‌کنند و بیت‌های بالاتر از ۳۲ دور ریخته می‌شوند: <code>isPowerOfTwo(3 * 2**32)</code> غلط <code>true</code> می‌دهد، <code>singleNumber([2**31])</code> مقدار <code>-2147483648</code> برمی‌گرداند و <code>hammingWeight(2**32 + 1)</code> به جای 2 مقدار 1 می‌دهد. <code>&gt;&gt;&gt; 0</code> این را درست نمی‌کند، چون بیت‌های دورریخته‌شده برنمی‌گردند؛ یا دامنه‌ی ۳۲بیتی را صریح اعلام و با guard رد کن (مثل کد)، یا نسخه‌ی <code>BigInt</code> بنویس.',
+        '<code>n &amp; (n - 1)</code> برای <code>n = 0</code> هم صفر می‌دهد؛ به همین دلیل شرط <code>n &gt; 0</code> در Power of Two را حذف نکن، وگرنه صفر اشتباه «توان دو» شمرده می‌شود.',
         'در Single Number اگر هر عدد سه بار تکرار شود (Single Number II)، XOR ساده کار نمی‌کند؛ باید تعداد بیت‌های هر موقعیت را mod 3 بشماری.',
         'در Missing Number فراموش کردن عدد n در XOR (چون بازه 0 تا n است) یا جمع زدن اشتباه؛ راه مجموع: <code>n*(n+1)/2 - sum(nums)</code>.',
         'اعداد منفی در شمارش بیت‌ها؛ صورت مسئله معمولاً n غیرمنفی است وگرنه باید تعریف ۳۲بیتی (two complement) را در نظر بگیری.',
@@ -1182,8 +1198,9 @@ gcd(48, 18);   // 6
 gcd(17, 13);   // 1
 gcd(0, 5);     // 5
 
-const lcm = (a, b) => Math.abs(a / gcd(a, b) * b);
+const lcm = (a, b) => (a === 0 || b === 0 ? 0 : Math.abs(a / gcd(a, b) * b));
 lcm(4, 6);     // 12
+lcm(0, 0);     // 0  (بدون guard، تقسیم بر gcd صفر NaN می‌داد)
 
 function gcdArray(nums) {
   return nums.reduce((g, x) => gcd(g, x), 0);
@@ -1226,7 +1243,7 @@ gcdOfStrings('LEET', 'CODE');    // ''`,
         'در غربال از <code>j = 2 * i</code> شروع کردن هم درست کار می‌کند ولی کمی کندتر است؛ از <code>i * i</code> شروع کن. شرط حلقه‌ی بیرونی <code>i * i &lt; n</code> کافی است (لازم نیست تا n بروی).',
         'فراموش کردن <code>isPrime[0] = isPrime[1] = false</code> ← 0 و 1 را اول می‌شمارد.',
         'در GCD اعداد منفی: <code>a % b</code> در جاوااسکریپت علامت دلخواه می‌دهد؛ <code>Math.abs</code> ورودی‌ها را امن می‌کند. حالت <code>gcd(0, 0) = 0</code>.',
-        '<code>lcm = a * b / gcd</code> برای اعداد بزرگ ممکن است سرریز کند؛ اول تقسیم کن: <code>(a / gcd) * b</code>.',
+        '<code>lcm = a * b / gcd</code> برای اعداد بزرگ ممکن است سرریز کند؛ اول تقسیم کن: <code>(a / gcd) * b</code>. حالت صفر را هم جدا هندل کن: <code>lcm(0, 0)</code> بدون guard تقسیم بر صفر و <code>NaN</code> می‌دهد؛ قرارداد رایج برگرداندن 0 است.',
         'در GCD of Strings فراموش کردن شرط <code>str1 + str2 === str2 + str1</code> ← ممکن است طول درست باشد ولی رشته‌ها الگوی مشترک نداشته باشند.',
         'شرط <code>n &lt;= 2</code> در countPrimes: تعداد اعداد اول کمتر از 2 صفر و کمتر از 3 یک است (2)؛ حواست به «کمتر از n» در برابر «تا n» باشد.',
         'غربال برای n خیلی بزرگ (مثلاً ۱۰⁹) حافظه‌ی زیادی می‌گیرد؛ آنجا غربال قطعه‌ای یا آزمون تقسیم تا جذر را مطرح کن.'
@@ -1281,6 +1298,7 @@ function mySqrt(x):
             hi = mid - 1
     return ans`,
       js: `function myPow(x, n) {
+  if (!Number.isInteger(n)) throw new RangeError('توان باید عدد صحیح باشد');
   let exp = Math.abs(n);
   let base = x;
   let result = 1;
@@ -1299,6 +1317,7 @@ myPow(5, 0);     // 1
 
 // recursive version (handles negative exponent via exp = |n|)
 function powRec(x, n) {
+  if (!Number.isInteger(n)) throw new RangeError('توان باید عدد صحیح باشد');
   const exp = Math.abs(n);
   if (exp === 0) return 1;
   const half = powRec(x, Math.floor(exp / 2));
@@ -1309,6 +1328,7 @@ powRec(2, 10);   // 1024
 powRec(2, -2);   // 0.25
 
 function mySqrt(x) {
+  if (!Number.isInteger(x) || x < 0) throw new RangeError('mySqrt فقط برای عدد صحیح نامنفی است');
   let lo = 0;
   let hi = x;
   let ans = 0;
@@ -1332,6 +1352,7 @@ mySqrt(2147395599);  // 46339
 
 // Newton method for sqrt
 function mySqrtNewton(x) {
+  if (!Number.isInteger(x) || x < 0) throw new RangeError('mySqrtNewton فقط برای عدد صحیح نامنفی است');
   if (x < 2) return x;
   let r = x;
   while (r * r > x) r = Math.floor((r + Math.floor(x / r)) / 2);
@@ -1345,7 +1366,7 @@ mySqrtNewton(8);   // 2`,
         'در محاسبه‌ی <code>exp = Math.abs(n)</code> با n خیلی منفی در زبان‌های ۳۲بیتی سرریز می‌شود؛ در جاوااسکریپت اعداد اعشاری ۵۳بیتی هستند و برای ورودی‌های متعارف مشکلی نیست.',
         'در جذر، شرط <code>mid * mid &lt;= x</code> با <code>mid * mid &lt; x</code> اشتباه نشود؛ برای مربع کامل باید خود mid جواب باشد.',
         'در زبان‌هایی که سرریز عدد صحیح دارند، <code>mid * mid</code> ممکن است سرریز کند؛ از <code>mid &lt;= x / mid</code> استفاده کن.',
-        'حالت <code>x = 0</code> در mySqrt: حلقه با <code>lo=0, hi=0</code> یک بار اجرا می‌شود و <code>ans=0</code> برمی‌گرداند (درست).',
+        'پیش‌شرط‌ها را اعمال کن، وگرنه جواب ظاهراً معقول ولی غلط می‌گیری: <code>myPow(2, 0.5)</code> بدون guard مقدار 1 می‌داد و <code>mySqrt(-4)</code> مقدار 0 در حالی که نسخه‌ی نیوتون <code>-4</code> برمی‌گرداند. کد این صفحه برای توان غیرصحیح و جذر منفی/غیرصحیح خطا می‌دهد. حالت <code>x = 0</code> در mySqrt هم درست است: حلقه با <code>lo=0, hi=0</code> یک بار اجرا می‌شود و <code>ans=0</code> برمی‌گرداند.',
         'برای توان با اعداد خیلی بزرگ یا مبنای اعشاری، دقت <code>Number</code> محدود است؛ در صورت مسئله‌های واقعی از <code>BigInt</code> یا محاسبه‌ی ماژولار استفاده کن.',
         'در myPow(1, n) یا myPow(-1, n) کد بالا سریع و درست است؛ ولی myPow(0, -1) تعریف‌نشده (تقسیم بر صفر) است؛ صورت مسئله معمولاً n منفی با x=0 را نمی‌دهد.'
       ],

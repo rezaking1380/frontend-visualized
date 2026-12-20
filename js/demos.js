@@ -111,7 +111,7 @@
           p.classList.toggle('done', s.on.indexOf(i) === -1 && i < s.on[s.on.length - 1]);
         });
         card.innerHTML = '<b>مرحله ' + F(idx + 1) + ' از ' + F(steps.length) + ' — ' + s.t + '</b>' + s.d;
-        note.textContent = idx === steps.length - 1 ? 'نکته: تغییر رنگ یا transform فقط Composite را تکرار می‌کند، اما تغییر width یا font-size کل مسیر Layout و Paint را دوباره اجرا می‌کند — به همین دلیل انیمیشن با transform سریع‌تر است.' : 'در DevTools → تب Performance می‌توانی همین مراحل را برای سایت‌های واقعی ببینی.';
+        note.textContent = idx === steps.length - 1 ? 'نکته: تغییر transform و opacity معمولاً فقط Composite را تکرار می‌کند؛ تغییر color یا background باعث Paint (repaint) می‌شود ولی Layout را تکرار نمی‌کند؛ و تغییر width یا font-size کل مسیر Layout و Paint را دوباره اجرا می‌کند — به همین دلیل انیمیشن با transform و opacity سریع‌تر است.' : 'در DevTools → تب Performance می‌توانی همین مراحل را برای سایت‌های واقعی ببینی.';
       }
       el.querySelector('#rpNext').addEventListener('click', function () { if (cur < steps.length - 1) paint(cur + 1); });
       el.querySelector('#rpPrev').addEventListener('click', function () { if (cur > 0) paint(cur - 1); });
@@ -144,7 +144,7 @@
         '</div>' +
         '<div class="d-row"><button class="d-btn primary" id="ccRun">ارسال درخواست ▶</button></div>' +
         '<div class="d-cache-result"><b id="ccMs">—</b><span>میلی‌ثانیه</span><em id="ccWhere"></em></div>' +
-        '<p class="d-note" id="ccNote">هر لایه‌ای که کش داشته باشد، درخواست را همان‌جا جواب می‌دهد و بقیه مسیر طی نمی‌شود.</p>';
+        '<p class="d-note" id="ccNote">هر لایه‌ای که کش داشته باشد، درخواست را همان‌جا جواب می‌دهد و بقیه مسیر طی نمی‌شود. عددهای میلی‌ثانیه شبیه‌سازی و مثال‌اند، نه اندازه‌گیری واقعی؛ فقط نسبت لایه‌ها مهم است.</p>';
 
       var layerEls = Array.prototype.slice.call(el.querySelectorAll('.d-cache-layer'));
       var ms = el.querySelector('#ccMs'), where = el.querySelector('#ccWhere'), note = el.querySelector('#ccNote'), btn = el.querySelector('#ccRun');
@@ -191,7 +191,7 @@
             timers.push(setTimeout(function () {
               running = false; btn.disabled = false;
               layerEls.forEach(function (l) { if (l.classList.contains('hit')) l.classList.remove('on'); });
-              note.innerHTML = '<b>جمع: ' + F(total) + ' میلی‌ثانیه</b> — با تغییر کلیدها و ارسال دوباره، اثر هر لایه کش را مقایسه کن.';
+              note.innerHTML = '<b>جمع تقریبی (شبیه‌سازی): ' + F(total) + ' میلی‌ثانیه</b> — با تغییر کلیدها و ارسال دوباره، اثر هر لایه کش را مقایسه کن.';
             }, 700));
           }
         }
@@ -572,7 +572,7 @@
             '</div>' +
           '</div>' +
         '</div>' +
-        '<p class="d-note">نمودار روی محور عمودی لگاریتمی است تا هر پنج منحنی کنار هم دیده شوند. تفاوت واقعی وقتی n بزرگ شود معلوم می‌شود: مثلاً برای n=۶۴، O(n²) یعنی ۴٬۰۹۶ عملیات اما O(n) فقط ۶۴ عملیات.</p>';
+        '<p class="d-note">نمودار روی محور عمودی لگاریتمی است تا هر پنج منحنی کنار هم دیده شوند. تفاوت واقعی وقتی n بزرگ شود معلوم می‌شود: منحنی‌ها توابع نماینده‌اند، نه شمارش دقیق عملیات هر الگوریتم؛ مثلاً برای n=۶۴ مقدار تابع n² برابر ۴٬۰۹۶ و مقدار تابع n برابر ۶۴ است و همین نسبت رشد مهم است، نه عدد دقیق.</p>';
 
       var range = el.querySelector('#bgRange'), guide = el.querySelector('#bgGuide');
       var dotEls = Array.prototype.slice.call(el.querySelectorAll('.bgdot'));
@@ -612,11 +612,11 @@
         '<input class="d-deb-input" id="dtInput" type="text" placeholder="اینجا تایپ کن… (مثلاً جستجوی محصول)" autocomplete="off" />' +
         '<div class="d-deb-panels">' +
           panel('dtDeb', 'debounce', '400ms', 'بعد از توقف تایپ اجرا می‌شود') +
-          panel('dtThr', 'throttle', '400ms', 'حداکثر یک بار در هر ۴۰۰ms') +
+          panel('dtThr', 'throttle', '400ms', 'حداکثر یک بار در هر ۴۰۰ms (نسخه‌ی leading-only)') +
         '</div>' +
         '<div class="d-row"><button class="d-btn primary" id="dtAuto">تایپ خودکار ▶</button><span class="d-label">هر تیک = یک رویداد input</span></div>' +
         '<div class="d-deb-ticks" id="dtTicks"></div>' +
-        '<p class="d-note" id="dtNote">debounce برای «وقتی کاربر تمام کرد» عالی است (جستجو، اعتبارسنجی فرم). throttle برای «در حین انجام شدن، مرتب» عالی است (اسکرول، حرکت ماوس).</p>';
+        '<p class="d-note" id="dtNote">debounce برای «وقتی کاربر تمام کرد» عالی است (جستجو، اعتبارسنجی فرم). throttle برای «در حین انجام شدن، مرتب» عالی است (اسکرول، حرکت ماوس). دقت کن throttle این دمو leading-only است: اولین رویداد اجرا می‌شود و رویدادهای داخل کول‌داون دور ریخته می‌شوند، از جمله آخری؛ نسخه‌های کامل معمولاً یک اجرای trailing هم دارند تا وضعیت نهایی گم نشود.</p>';
 
       var input = el.querySelector('#dtInput');
       var dP = el.querySelector('#dtDeb'), tP = el.querySelector('#dtThr');
@@ -742,7 +742,7 @@
         note.innerHTML = '<b>count = ' + F(count) + '</b> → App دوباره رندر شد و بچه‌ها هم دوباره اجرا شدند: Header و Footer هرچند propsشان ثابت است، بدون memo باز اجرا می‌شوند. Counter هم چون مقدار prop‌اش عوض شده رندر شد.' + (memoOn ? ' ولی Footer چون داخل <code>React.memo</code> است و props‌اش عوض نشده، رندر نشد. ✓' : '');
       });
       el.querySelector('#rrSame').addEventListener('click', function () {
-        note.innerHTML = 'React مقدار جدید را با قبلی مقایسه می‌کند (با <code>Object.is</code>). چون <b>count = ' + F(count) + '</b> برابر قبلی است، از رندر کردن صرف‌نظر می‌کند — هیچ شمارنده‌ای بالا نرفت.';
+        note.innerHTML = 'React مقدار جدید را با قبلی مقایسه می‌کند (با <code>Object.is</code>). چون <b>count = ' + F(count) + '</b> برابر قبلی است، بچه‌ها دوباره رندر نمی‌شوند و هیچ شمارنده‌ای در این دمو بالا نرفت؛ در React واقعی ممکن است خود کامپوننت یک بار رندر شود و بعد bail out کند، ولی بچه‌ها اجرا نمی‌شوند.';
       });
       el.querySelector('#rrReset').addEventListener('click', reset);
       el.querySelector('#rrMemo').addEventListener('change', function (e) {
@@ -790,7 +790,7 @@
         '<div class="d-code" id="efCode"></div>' +
         '<div class="d-effect-warn" id="efWarn"></div>' +
         '<div class="d-effect-log" id="efLog"></div>' +
-        '<p class="d-note" id="efNote">effect اول بار که کامپوننت ساخته می‌شود یک بار اجرا می‌شود. بعد از آن فقط وقتی دوباره اجرا می‌شود که یکی از مقدارهای آرایه‌ی وابستگی عوض شده باشد.</p>';
+        '<p class="d-note" id="efNote">effect بعد از اولین paint اجرا می‌شود، نه هنگام ساخته شدن کامپوننت. بعد از آن فقط وقتی دوباره اجرا می‌شود که یکی از مقدارهای آرایه‌ی وابستگی عوض شده باشد. دقت کن تیک زدن و برداشتن وابستگی در این دمو مدل آموزشی است؛ در React واقعی اندازه‌ی آرایه‌ی وابستگی نباید بین رندرها عوض شود و React برایش هشدار می‌دهد.</p>';
 
       var note = el.querySelector('#efNote'), warnEl = el.querySelector('#efWarn');
 
@@ -865,7 +865,7 @@
         c.addEventListener('change', function () {
           depOn[c.getAttribute('data-dep')] = c.checked;
           render(null);
-          note.innerHTML = c.checked ? '«' + c.getAttribute('data-dep') + '» به آرایه اضافه شد و effect دوباره اجرا شد (آرایه عوض شده).' : '«' + c.getAttribute('data-dep') + '» از آرایه حذف شد.';
+          note.innerHTML = c.checked ? 'در مدل این دمو «' + c.getAttribute('data-dep') + '» به آرایه اضافه شد و effect دوباره اجرا شد؛ در React واقعی عوض کردن اندازه‌ی آرایه‌ی وابستگی بین رندرها مجاز نیست و هشدار می‌دهد.' : '«' + c.getAttribute('data-dep') + '» از آرایه حذف شد (مدل آموزشی دمو؛ در React واقعی اندازه‌ی آرایه ثابت می‌ماند).';
         });
       });
       el.querySelector('#efNoArr').addEventListener('change', function (e) {
@@ -899,7 +899,7 @@
         '</div>' +
         '<div class="d-swr-bar"><i id="swrBar"></i><span>staleTime = ' + F(STALE) + ' ثانیه</span></div>' +
         '<div class="d-row">' +
-          '<button class="d-btn primary" id="swrFetch">واکشی (useQuery) ▶</button>' +
+          '<button class="d-btn primary" id="swrFetch">واکشی خودکار (mount/focus) ▶</button>' +
           '<button class="d-btn" id="swrAgeUp">+۱۰ ثانیه زمان</button>' +
           '<button class="d-btn" id="swrReset">از اول</button>' +
         '</div>' +
@@ -931,13 +931,13 @@
         if (busy) return;
         var st = status();
         if (st.k === 'fresh') {
-          setResult('<b>✅ از کش خواند (تازه)</b><span>پاسخ در ۰ms — هیچ درخواستی به سرور نرفت.</span>');
+          setResult('<b>✅ از کش خواند (تازه)</b><span>پاسخ فوری از کش (عددها شبیه‌سازی‌اند) — در واکشی خودکار هیچ درخواستی به سرور نرفت. دقت کن refetch صریح در TanStack Query حتی با داده‌ی fresh هم شبکه را صدا می‌زند؛ staleTime فقط واکشی خودکار را می‌بندد.</span>');
           addLog('واکشی → کش تازه بود → پاسخ فوری از کش، بدون درخواست شبکه.');
           return;
         }
         if (st.k === 'stale') {
           var oldV = cached.v;
-          setResult('<b>⚡ داده‌ی کهنه فوراً نشان داده شد (نسخه ' + F(oldV) + ')</b><span>پاسخ در ۵ms از کش. حالا در پس‌زمینه از سرور تازه‌سازی می‌شود…</span>');
+          setResult('<b>⚡ داده‌ی کهنه فوراً نشان داده شد (نسخه ' + F(oldV) + ')</b><span>پاسخ فوری از کش (زمان‌ها شبیه‌سازی‌اند). حالا در پس‌زمینه از سرور تازه‌سازی می‌شود…</span>');
           addLog('واکشی → کش کهنه است → نسخه ' + F(oldV) + ' فوری نمایش داده شد، درخواست در پس‌زمینه شروع شد.');
           busy = true;
           later(function () {
@@ -1082,7 +1082,7 @@
         laneEls[L.id] = node;
         lanesEl.appendChild(node);
         if (lanes.length > 5) { var old = lanes.shift(); if (laneEls[old.id]) { if (laneEls[old.id].parentNode) lanesEl.removeChild(laneEls[old.id]); delete laneEls[old.id]; } }
-        if (aborted) note.innerHTML = '<b>درخواست قبلی با AbortController لغو شد.</b> پاسخش هیچ‌وقت به صفحه نمی‌رسد — نه شبکه هدر می‌رود، نه UI خراب می‌شود.';
+        if (aborted) note.innerHTML = '<b>درخواست قبلی با AbortController لغو شد.</b> پاسخش به صفحه نمی‌رسد و UI خراب نمی‌شود؛ ولی درخواست ممکن است قبلاً ارسال و روی سرور پردازش شده باشد — abort فقط انتظار کلاینت را قطع می‌کند و کار انجام‌شده‌ی سرور را برنمی‌گرداند.';
         else if (!abortOn) note.innerHTML = 'درخواست بدون Abort فرستاده شد. حالا درخواست بعدی را هم بفرست و ببین کدام زودتر برمی‌گردد.';
         timers[L.id] = setTimeout(function () {
           if (L.state !== 'pending') return;
@@ -1182,8 +1182,8 @@
         compile.className = 'd-ts-card'; runtime.className = 'd-ts-card';
         if (isUnknown && !guard) {
           compile.classList.add('fail');
-          compile.innerHTML = '<b>کامپایلر TypeScript: ✗ خطا</b><span class="d-ts-ltr">error TS18046: \'data\' is of type \'unknown\'.</span><span>کد حتی اجرا هم نمی‌شود. باید اول تایپش را با <code>typeof</code> یا <code>in</code> محدود کنی.</span>';
-          runtime.innerHTML = '<b>زمان اجرا</b><span>— اجرا نشد (کد کامپایل نشد).</span>';
+          compile.innerHTML = '<b>کامپایلر TypeScript: ✗ خطا</b><span class="d-ts-ltr">error TS18046: \'data\' is of type \'unknown\'.</span><span>در پروژه‌ای که خطای تایپ جلوی بیلد را می‌گیرد، این کد به اجرا نمی‌رسد؛ باید اول تایپش را با <code>typeof</code> یا <code>in</code> محدود کنی. (خود tsc به‌صورت پیش‌فرض با وجود خطا هم JS تولید می‌کند، مگر noEmitOnError روشن باشد.)</span>';
+          runtime.innerHTML = '<b>زمان اجرا</b><span>— در بیلد سالم به اجرا نمی‌رسد (خطای تایپ جلویش را می‌گیرد).</span>';
           note.innerHTML = '<b>unknown امن است:</b> TypeScript نمی‌گذارد بدون بررسی از <code>data</code> استفاده کنی.';
           return;
         }
@@ -1200,7 +1200,7 @@
         } else {
           runtime.classList.add('fail');
           runtime.innerHTML = '<b>زمان اجرا: ✗ کرش</b><span class="d-ts-ltr">TypeError: data.toUpperCase is not a function</span><span>مقدار از API عدد ۴۲ بود. چون <code>any</code> هیچ هشداری نداد، خطا فقط موقع اجرا و جلوی چشم کاربر معلوم شد.</span>';
-          note.innerHTML = '<b>خطر <code>any</code>:</b> کامپایلر ساکت بود، ولی برنامه در زمان اجرا ترکید. با <code>unknown</code> این کد اصلاً کامپایل نمی‌شد.';
+          note.innerHTML = '<b>خطر <code>any</code>:</b> کامپایلر ساکت بود، ولی برنامه در زمان اجرا ترکید. با <code>unknown</code> کامپایلر همان اول خطا می‌داد و در بیلد سالم این کد به اجرا نمی‌رسید.';
         }
       }
 
@@ -1391,13 +1391,13 @@
         });
         list.innerHTML = html;
         sum.innerHTML =
-          '<div class="d-dk-stat ' + (secs > 20 ? 'warn' : 'good') + '"><small>زمان بیلد</small><b>' + F(secs) + ' ثانیه</b></div>' +
+          '<div class="d-dk-stat ' + (secs > 20 ? 'warn' : 'good') + '"><small>زمان بیلد (شبیه‌سازی)</small><b>' + F(secs) + ' ثانیه</b></div>' +
           '<div class="d-dk-stat"><small>لایه‌های بازسازی‌شده</small><b>' + F(rebuilt) + ' از ' + F(set.layers.length) + '</b></div>' +
           '<div class="d-dk-stat good"><small>لایه‌های کش‌شده</small><b>' + F(set.layers.length - rebuilt) + ' لایه</b></div>';
         note.innerHTML = first === -1
           ? '<b>هیچ چیز عوض نشده:</b> همه‌ی لایه‌ها از کش می‌آیند و بیلد تقریباً فوری است.'
           : mode === 'good'
-            ? '<b>ترتیب بهینه:</b> Docker از اولین لایه‌ی تغییر‌یافته به بعد را از نو می‌سازد. چون <code>package*.json</code> و <code>npm ci</code> قبل از کپی کد آمده‌اند، تغییر کد فقط لایه‌های آخر را بازسازی می‌کند.'
+            ? '<b>ترتیب بهینه:</b> Docker از اولین لایه‌ی تغییر‌یافته به بعد را از نو می‌سازد. چون <code>package*.json</code> و <code>npm ci</code> قبل از کپی کد آمده‌اند، تغییر کد فقط لایه‌های آخر را بازسازی می‌کند. زمان‌های این دمو مثال و شبیه‌سازی‌اند. دقت کن <code>npm ci</code> به <code>package-lock.json</code> نیاز دارد و بدون آن خطا می‌دهد؛ برای همین <code>COPY package*.json</code> باید lockfile را هم بیاورد.'
             : '<b>ترتیب بد:</b> چون <code>COPY . .</code> قبل از <code>npm ci</code> است، هر تغییر کوچک در کد، لایه‌ی نصب وابستگی‌ها را هم باطل می‌کند و بیلد چند برابر طول می‌کشد. حالا دکمه‌ی «Dockerfile بهینه» را ببین.';
       }
 
